@@ -4,7 +4,7 @@
  *
  * The station and its owner's character have fixed in-game IDs, so their
  * object IDs are derived, not stored. This example currently runs on localnet
- * only: Cycle 8's contracts are not yet on a public server.
+ * only: Cycle 8's contracts are not yet publicly deployed.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

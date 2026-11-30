@@ -2,7 +2,7 @@
 
 An example for building on EVE Frontier's **Cycle 8 world contracts** ([world-contracts](https://github.com/evefrontier/world-contracts)). It runs on a local Sui network that you start with one command, and every step checks its own result, so you can confirm it works before you change anything.
 
-> **Early.** Cycle 8 is not yet live, and its contracts are not yet on a public server, so this example runs on a local network only. It is pinned to one world-contracts snapshot image (see [`examples/world.env`](../world.env)) and tested against it.
+> **Early.** Cycle 8's world contracts are still in development and not yet publicly deployed, so this example runs on a local network only. It is pinned to one world-contracts snapshot image (see [`examples/world.env`](../world.env)) and tested against it.
 
 Everything in this README runs from this folder:
 
@@ -109,7 +109,7 @@ vendor/            created by localnet:start: deployment details, Move sources, 
 
 ## Public servers
 
-Cycle 8's contracts are not yet on a public server, so this example currently runs on localnet only. The scripts already take `--network testnet` (for example `pnpm publish:trade --network testnet`) and read [`scripts/testnet.example.json`](scripts/testnet.example.json) for a server on Sui testnet, but that path is not yet verified. With `--network testnet`, `publish:trade` uses your own Sui CLI and stops unless its active environment is `testnet`. On a real server, the game does everything `game:setup` does, so you skip that step and fill in your own object IDs.
+Cycle 8's contracts are not yet publicly deployed, so this example currently runs on localnet only. The scripts already take `--network testnet` (for example `pnpm publish:trade --network testnet`) and read [`scripts/testnet.example.json`](scripts/testnet.example.json) for a server on Sui testnet, but that path is not yet verified. With `--network testnet`, `publish:trade` uses your own Sui CLI and stops unless its active environment is `testnet`. On a real server, the game does everything `game:setup` does, so you skip that step and fill in your own object IDs.
 
 ## Wallets
 

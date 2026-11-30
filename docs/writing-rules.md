@@ -1,7 +1,7 @@
 # Writing Your Own Rules
 
 > [!WARNING]
-> This page describes the world contracts in the snapshot the examples run against, `v1.1.20` (set in [`examples/world.env`](../examples/world.env)). Cycle 8 is not yet live, so details may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.20` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so details may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 The game's requirements decide **what** an action does: which items move, how much fuel goes in. Your own requirement type decides **who** may use it, **when**, or **at what price**. This page shows how to write one, using the trading post's two rules as worked examples: an allowlist and an EVE payment. Both are tested code in [`examples/trading-post/move/trade`](../examples/trading-post/move/trade/).
 

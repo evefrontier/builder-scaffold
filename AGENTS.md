@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repository. People are welcome to 
 
 Templates, examples and reference docs for building on EVE Frontier: Move contracts that extend the game's structures, scripts that call them, and dApps.
 
-This is the `cycle-8` branch. It merges into `main` when Cycle 8 goes live. The current game's code (Cycle 7) is on `main`.
+This is the `cycle-8` branch. Cycle 8's world contracts are still in development and not yet publicly deployed; the branch merges into `main` when they are deployed. The current game's code (Cycle 7) is on `main`.
 
 In Cycle 8, builders can program **storage** (inventories) and **power** (power grids, generators and fuel). Gates, turrets and network nodes are not part of the Cycle 8 contracts, so don't write code for them. Extensions are replaced by **actions and requirements**: see [`examples/trading-post`](examples/trading-post/README.md) and [Writing Your Own Rules](docs/writing-rules.md).
 
@@ -17,7 +17,7 @@ Work in `examples/` and use the docs in `docs/`. `dapps/` is a template not yet 
 - **Examples:** each folder in [`examples/`](examples/) is one example, with a `README.md` (the short version) and a `TUTORIAL.md` (the full walkthrough). Start with [`examples/trading-post/`](examples/trading-post/README.md).
 - **Reference:** [`docs/`](docs/README.md) has the detailed Cycle 8 reference, such as [items, fuel and units](docs/items-fuel-and-units.md). Each page names the world-contracts snapshot it describes.
 - **The world-contracts version:** [`examples/world.env`](examples/world.env) sets the snapshot image all the examples run against, and they share one local network ([`examples/localnet/`](examples/localnet/)). Once it has started, `examples/vendor/` holds the world's Move sources and SDK for that snapshot. Read those, not a newer world-contracts checkout, when you need the exact code.
-- **High-level docs:** the builder documentation at https://docs.evefrontier.com/cycle/8 explains the ideas, such as entities, components, actions and requirements, and links back here for detail. The `/cycle/8/` pages go live when Cycle 8's docs are published. To read the docs site:
+- **High-level docs:** the builder documentation at https://docs.evefrontier.com/cycle/8 explains the ideas, such as entities, components, actions and requirements, and links back here for detail. The `/cycle/8/` pages appear once Cycle 8's docs are published. To read the docs site:
   - Every page is also served as Markdown: add `.md` to its URL.
   - https://docs.evefrontier.com/llms.txt lists every page.
   - Its MCP server, at https://docs.evefrontier.com/~gitbook/mcp, searches and reads the docs.
@@ -46,7 +46,7 @@ To check a change, run `pnpm typecheck`, `pnpm move:test` and `pnpm all`. If an 
 - **Localnet first.** Build and test on the local network. Its test accounts' private keys are public: never use them on any other network.
 - **Never put a private key or seed phrase in chat,** in a file you commit, or in a command line. If the user pastes one, tell them to treat it as exposed.
 - **Check what you sign.** Before publishing a package or sending a transaction on a public network, say which network, which address signs, and what the transaction does, and wait for the user to confirm. `publish:trade` prints the network first; on testnet it stops unless the Sui CLI's active environment is `testnet`.
-- Cycle 8's contracts are not yet on a public server, so the examples currently run on localnet only.
+- Cycle 8's world contracts are not yet publicly deployed, so the examples currently run on localnet only.
 
 ## Conventions
 

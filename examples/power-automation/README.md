@@ -2,7 +2,7 @@
 
 A script that watches a structure's power grid and keeps its modules powered in the owner's chosen order. When the station loses power, it switches off what no longer fits, starting from the end of the order, and switches the grid back on. When power comes back, it switches modules on again, one at a time, with a check that can't trip the grid.
 
-> **Early.** Cycle 8 is not yet live, and its contracts are not yet on a public server, so this example runs on a local network only. It is pinned to the snapshot set in [`examples/world.env`](../world.env), and tested against it.
+> **Early.** Cycle 8's world contracts are still in development and not yet publicly deployed, so this example runs on a local network only. It is pinned to the snapshot set in [`examples/world.env`](../world.env), and tested against it.
 
 The full walkthrough is **[Tutorial: Automate a Power Grid](TUTORIAL.md)**. This README is the short version.
 

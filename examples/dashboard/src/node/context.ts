@@ -1,8 +1,8 @@
 /**
  * Everything the scripts need on localnet: the world config, a client, the
  * test accounts' keys, the depot's IDs, and where to read events. This
- * example currently runs on localnet only: Cycle 8's contracts are not yet on
- * a public server.
+ * example currently runs on localnet only: Cycle 8's contracts are not yet
+ * publicly deployed.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,9 +1,9 @@
 # Tutorial: Automate a Power Grid
 
 > [!WARNING]
-> This tutorial uses Cycle 8's world contracts. Cycle 8 is not yet live, so details may still change. The example code is pinned to the world-contracts snapshot set in [`examples/world.env`](../world.env), and tested against it; where this tutorial and the code disagree, the code is correct.
+> This tutorial uses Cycle 8's world contracts, which are still in development and not yet publicly deployed, so details may still change. The example code is pinned to the world-contracts snapshot set in [`examples/world.env`](../world.env), and tested against it; where this tutorial and the code disagree, the code is correct.
 >
-> It runs on a **local Sui network** only: Cycle 8's contracts are not yet on a public server.
+> It runs on a **local Sui network** only.
 
 In this tutorial you write a script that looks after a structure's power. When there isn't enough power for every module, it decides which modules keep it, in an order you choose, and it never lets the grid trip while switching modules back on.
 

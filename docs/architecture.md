@@ -1,7 +1,7 @@
 # Architecture: Entities, Actions and Requests
 
 > [!WARNING]
-> This page describes the world contracts in the snapshot the examples run against, `v1.1.20` (set in [`examples/world.env`](../examples/world.env)). Cycle 8 is not yet live, so names and signatures may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.20` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so names and signatures may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 This is the detailed reference for Cycle 8's modular architecture: the core types, how an action runs step by step, a worked example, and how a client calls actions. For the ideas and why the design changed, read [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture) in the builder documentation first.
 

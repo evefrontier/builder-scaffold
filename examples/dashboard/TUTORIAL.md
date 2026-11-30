@@ -1,9 +1,9 @@
 # Tutorial: Build a Dashboard with Alerts
 
 > [!WARNING]
-> This tutorial uses Cycle 8's world contracts. Cycle 8 is not yet live, so details may still change. The example code is pinned to the world-contracts snapshot set in [`examples/world.env`](../world.env), and tested against it; where this tutorial and the code disagree, the code is correct.
+> This tutorial uses Cycle 8's world contracts, which are still in development and not yet publicly deployed, so details may still change. The example code is pinned to the world-contracts snapshot set in [`examples/world.env`](../world.env), and tested against it; where this tutorial and the code disagree, the code is correct.
 >
-> It runs on a **local Sui network** only: Cycle 8's contracts are not yet on a public server.
+> It runs on a **local Sui network** only.
 
 In this tutorial you build a dashboard for a storage structure, a depot: what it holds, how long its fuel lasts, and what has happened to it lately. It raises alerts when the fuel is about to run out or stock drops below a minimum, on a web page and from a script a scheduled job or a bot can run.
 

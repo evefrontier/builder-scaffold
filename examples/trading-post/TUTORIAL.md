@@ -1,9 +1,9 @@
 # Tutorial: Trade at a Trading Post
 
 > [!WARNING]
-> This tutorial uses Cycle 8's world contracts ([world-contracts](https://github.com/evefrontier/world-contracts)). Cycle 8 is not yet live, so details may still change. The example code is pinned to one world-contracts snapshot and tested against it; where this tutorial and the code disagree, the code is correct.
+> This tutorial uses Cycle 8's world contracts ([world-contracts](https://github.com/evefrontier/world-contracts)), which are still in development and not yet publicly deployed, so details may still change. The example code is pinned to one world-contracts snapshot and tested against it; where this tutorial and the code disagree, the code is correct.
 >
-> It runs on a **local Sui network** only: Cycle 8's contracts are not yet on a public server.
+> It runs on a **local Sui network** only.
 
 In this tutorial you turn a storage structure into a **trading post** that other players trade with when they dock. You build it in four steps, each adding one idea:
 
@@ -775,7 +775,7 @@ More ideas are on [Modularity Use Cases](https://docs.evefrontier.com/cycle/8/sm
 
 ### On a public server
 
-Cycle 8's contracts are not yet on a public server. The scripts already take `--network testnet` and read a config file with your own object IDs ([`scripts/testnet.example.json`](scripts/testnet.example.json)), but that path is not yet verified. On a real server:
+Cycle 8's contracts are not yet publicly deployed. The scripts already take `--network testnet` and read a config file with your own object IDs ([`scripts/testnet.example.json`](scripts/testnet.example.json)), but that path is not yet verified. On a real server:
 
 - skip `game:setup`: the game creates, powers, and loads your assemblies, and records docking when you dock
 - use the variant keys of real items (your server's tenant, the type ID, and the variant ID) instead of the made-up ore and parts
