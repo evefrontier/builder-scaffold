@@ -4,6 +4,7 @@ packages:
   - trading-post
   - trading-post/scripts
   - trading-post/dapp
+  - power-automation
 
 onlyBuiltDependencies:
   - esbuild

@@ -5,6 +5,7 @@ Runnable examples for the Cycle 8 world contracts. Each folder is one example, w
 | Example | What it shows |
 | --- | --- |
 | [trading-post](trading-post/README.md) | Players trade with a storage structure: barter, an allowlist, a fee and a shop, with your own Move rules and a dApp |
+| [power-automation](power-automation/README.md) | A script keeps a structure's modules powered in the owner's order, recovers from a trip, and never trips the grid itself |
 
 ## The shared local network
 
