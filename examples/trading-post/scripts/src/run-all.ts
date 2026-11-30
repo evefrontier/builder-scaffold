@@ -20,6 +20,6 @@ const steps = [
 for (const step of steps) {
   console.log(`\n=== pnpm ${step} ===`)
   // pnpm is a .cmd script on Windows, which Node only runs through a shell.
-  execFileSync('pnpm', ['-s', step], { stdio: 'inherit', shell: process.platform === 'win32' })
+  execFileSync('pnpm', ['run', '--silent', step], { stdio: 'inherit', shell: process.platform === 'win32' })
 }
 console.log('\nAll steps passed.')

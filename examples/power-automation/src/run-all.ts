@@ -23,7 +23,7 @@ import { MODULES } from './station.js'
 function pnpm(...args: string[]): void {
   console.log(`\n=== pnpm ${args.join(' ')} ===`)
   // pnpm is a .cmd script on Windows, which Node only runs through a shell.
-  execFileSync('pnpm', ['-s', ...args], { stdio: 'inherit', shell: process.platform === 'win32' })
+  execFileSync('pnpm', ['run', '--silent', ...args], { stdio: 'inherit', shell: process.platform === 'win32' })
 }
 
 const ctx = loadContext()
