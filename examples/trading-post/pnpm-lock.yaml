@@ -330,7 +330,7 @@ packages:
     os: [win32]
 
   '@evefrontier/world-sdk@file:vendor/world-sdk.tgz':
-    resolution: {integrity: sha512-fB6+/LsC6Sbgqs4S1JdPyqnkortlzbtXY3qLXnCvWYdkcY3gNROYvfTe6ONG7Hg+Snc2cnpSTIA/xsEs+mq6Xw==, tarball: file:vendor/world-sdk.tgz}
+    resolution: {integrity: sha512-3lTxkg9Z5Gsmkp4tzTmJgsF3ZOB57Ot8Brcbp8/dwbDmLY1h/umBb5ZwftEgQcnO9l9f9SZUSl7Tp2k+eJIGQw==, tarball: file:vendor/world-sdk.tgz}
     version: 0.0.0
     engines: {node: '>=24.22.1'}
     peerDependencies:

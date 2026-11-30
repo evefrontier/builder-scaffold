@@ -148,11 +148,12 @@ if (await exists(ctx, ctx.post.entity)) {
     installGenerator(tx, world, entity, {
       componentId: GENERATOR,
       fuelType: FUEL_TYPE,
-      maxOutputMw: 15n,
+      maxOutputMw: 15n * POWER_SCALE, // MW, at POWER_SCALE
       impulseLimit: 100n * POWER_SCALE,
       volatilityLimit: 1n,
     })
-    installFuelBay(tx, world, entity, { componentId: FUEL_BAY, capacity: 1_000n * POWER_SCALE })
+    // Fuel bay capacity is a volume: 1,000 m³, in nano-m³. 100 kg of the fuel is 0.1 m³.
+    installFuelBay(tx, world, entity, { componentId: FUEL_BAY, capacity: 1_000n * VALUE_SCALE })
     installLayout(tx, world, entity, [{ sectionId: 1n, moduleIds: [GRID] }])
     setShell(tx, world, entity, SHELL, GRID)
     for (const action of ['set_power_grid', 'set_generator', 'set_fuel_bay', 'set_desired_state']) {
