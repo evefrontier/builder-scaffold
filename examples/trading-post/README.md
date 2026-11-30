@@ -28,7 +28,7 @@ Then a **dApp** in [`dapp/`](dapp/) shows the trading post's stock, finds your d
 ## Requirements
 
 - [Docker](https://docs.docker.com/get-docker/)
-- [Node.js](https://nodejs.org/) 24 or later, and [pnpm](https://pnpm.io/installation)
+- [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation)
 
 You don't need the Sui CLI. On localnet, the Sui commands run inside the local network's container.
 

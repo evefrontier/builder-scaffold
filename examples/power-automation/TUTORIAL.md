@@ -48,7 +48,7 @@ Power values are fixed point: 1 MW is `1_000_000_000` (`POWER_SCALE`). See [Item
 
 ## Step 0: Set up
 
-You need Docker, [Node.js](https://nodejs.org/) 24 or later, and [pnpm](https://pnpm.io/installation). You don't need the Sui CLI.
+You need Docker, [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation). You don't need the Sui CLI.
 
 Run it, from `examples/power-automation`:
 

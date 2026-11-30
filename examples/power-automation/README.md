@@ -19,7 +19,7 @@ No Move code is needed: the owner action is built from the power package's own r
 
 ## Requirements
 
-Docker, [Node.js](https://nodejs.org/) 24 or later, and [pnpm](https://pnpm.io/installation). You don't need the Sui CLI. The commands work the same on macOS, Linux and Windows.
+Docker, [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation). You don't need the Sui CLI. The commands work the same on macOS, Linux and Windows.
 
 ## Run it
 
