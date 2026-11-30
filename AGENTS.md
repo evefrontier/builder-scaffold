@@ -17,7 +17,12 @@ Work in `examples/` and use the docs in `docs/`. `dapps/` is a template not yet 
 - **Examples:** each folder in [`examples/`](examples/) is one example, with a `README.md` (the short version) and a `TUTORIAL.md` (the full walkthrough). Start with [`examples/trading-post/`](examples/trading-post/README.md).
 - **Reference:** [`docs/`](docs/README.md) has the detailed Cycle 8 reference, such as [items, fuel and units](docs/items-fuel-and-units.md). Each page names the world-contracts snapshot it describes.
 - **The world-contracts version:** [`examples/world.env`](examples/world.env) sets the snapshot image all the examples run against, and they share one local network ([`examples/localnet/`](examples/localnet/)). Once it has started, `examples/vendor/` holds the world's Move sources and SDK for that snapshot. Read those, not a newer world-contracts checkout, when you need the exact code.
-- **High-level docs:** the builder documentation at https://docs.evefrontier.com/cycle/8 explains the ideas, such as entities, components, actions and requirements, and links back here for detail. (It goes live when Cycle 8's docs are published.)
+- **High-level docs:** the builder documentation at https://docs.evefrontier.com/cycle/8 explains the ideas, such as entities, components, actions and requirements, and links back here for detail. The `/cycle/8/` pages go live when Cycle 8's docs are published. To read the docs site:
+  - Every page is also served as Markdown: add `.md` to its URL.
+  - https://docs.evefrontier.com/llms.txt lists every page.
+  - Its MCP server, at https://docs.evefrontier.com/~gitbook/mcp, searches and reads the docs.
+  - Stick to the pages under `/cycle/8/`. The other pages describe the current game, whose code is on `main`.
+  - [Building with an AI Agent](https://docs.evefrontier.com/cycle/8/building-with-an-ai-agent) covers setting up an agent for EVE Frontier.
 
 ## Running an example
 
