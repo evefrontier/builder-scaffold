@@ -10,7 +10,7 @@ Everything in this README runs from this folder:
 cd examples/trading-post
 ```
 
-The walkthrough is in the builder documentation: **[Tutorial: Trade at a Trading Post](https://docs.evefrontier.com/smart-contracts/tutorial-trading-post)**. This README is the short version.
+The full walkthrough is **[Tutorial: Trade at a Trading Post](TUTORIAL.md)**. This README is the short version.
 
 ## What you build
 
@@ -88,7 +88,8 @@ The local network has public test accounts. Their keys are in `vendor/localnet/a
 ## Layout
 
 ```
-localnet/          localnet.ts (start and stop) and compose.yaml for the local network
+TUTORIAL.md        the full walkthrough
+localnet/          localnet.ts (start, stop, move-test) and compose.yaml for the local network
 move/trade/        Move package: allowlist and payment requirements, with unit tests
 scripts/src/
   lib/world.ts     transaction builders shared by the scripts and the dApp
