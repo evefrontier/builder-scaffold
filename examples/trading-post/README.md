@@ -96,7 +96,7 @@ scripts/src/
   lib/steps.ts     enable, trade, and check
   game/setup.ts    the game stand-in for localnet
   examples/        rules.ts, and setup.ts and trade.ts for each example
-dapp/              React dApp (Vite, @mysten/dapp-kit)
+dapp/              React dApp (Vite, @mysten/dapp-kit-react)
 ```
 
 Shared by all the examples, in `examples/`:

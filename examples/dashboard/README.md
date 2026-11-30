@@ -64,4 +64,3 @@ vite.config.ts        passes the depot's IDs to the page
 
 - On a real server the game builds the depot, and its IDs come from the game. The stand-in creates a character for `PLAYER_A` to own the depot, so it doesn't touch the other examples.
 - The page reads events with Sui's GraphQL service, at `http://127.0.0.1:9125/graphql` on localnet.
-- The page's look has not been checked in a browser on every platform yet.

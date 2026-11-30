@@ -2,11 +2,11 @@
  * Who signs: the connected wallet (EVE Vault, or any Sui wallet), or on
  * localnet one of the public test accounts.
  */
-import { useCurrentAccount, useSignAndExecuteTransaction } from '@mysten/dapp-kit'
+import { useCurrentAccount, useDAppKit } from '@mysten/dapp-kit-react'
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519'
 import { Transaction } from '@mysten/sui/transactions'
 import { useMemo } from 'react'
-import { client, config } from './config'
+import { client } from './config'
 
 export interface AppSigner {
   address: string
@@ -31,7 +31,7 @@ async function waitFor(digest: string): Promise<string> {
 
 export function useWalletSigner(): AppSigner | undefined {
   const account = useCurrentAccount()
-  const { mutateAsync } = useSignAndExecuteTransaction()
+  const dAppKit = useDAppKit()
   return useMemo(() => {
     if (!account) return undefined
     return {
@@ -39,14 +39,14 @@ export function useWalletSigner(): AppSigner | undefined {
       label: `Wallet ${account.address.slice(0, 10)}…`,
       async run(tx) {
         const bytes = await resolve(tx, account.address)
-        const { digest } = await mutateAsync({
-          transaction: Transaction.from(bytes),
-          chain: `sui:${config.network}`,
-        })
-        return waitFor(digest)
+        const result = await dAppKit.signAndExecuteTransaction({ transaction: Transaction.from(bytes) })
+        if (result.FailedTransaction) {
+          throw new Error(result.FailedTransaction.status.error?.message ?? 'transaction failed')
+        }
+        return waitFor(result.Transaction.digest)
       },
     }
-  }, [account, mutateAsync])
+  }, [account, dAppKit])
 }
 
 export function testSigner(name: string, key: string): AppSigner {

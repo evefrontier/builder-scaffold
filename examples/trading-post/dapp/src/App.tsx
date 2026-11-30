@@ -1,4 +1,4 @@
-import { ConnectButton } from '@mysten/dapp-kit'
+import { ConnectButton } from '@mysten/dapp-kit-react/ui'
 import { useState } from 'react'
 import { config } from './config'
 import { type AppSigner, testSigner, useWalletSigner } from './signer'
