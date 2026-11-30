@@ -27,7 +27,7 @@ Query events by type through Sui's GraphQL service. On localnet it runs at `http
 In `contents.json`, `u64` numbers come back as strings. Read them as `BigInt` in TypeScript.
 
 > [!NOTE]
-> Sui's JSON-RPC API is being retired, so don't build new tools on its event queries. Use GraphQL, or gRPC for reading objects.
+> Sui's JSON-RPC API has been retired. Use GraphQL for events, and gRPC for reading objects.
 
 ### Units
 

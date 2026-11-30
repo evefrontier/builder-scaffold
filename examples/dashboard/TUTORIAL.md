@@ -103,7 +103,7 @@ for (const type of modules) {
 An event's type starts with the package's **original ID**, the ID it was first published at, which stays the same when the package is upgraded. On localnet the original IDs are in `examples/vendor/localnet/world.json`.
 
 > [!NOTE]
-> Use GraphQL for events. Sui's JSON-RPC API is being retired, so don't build new tools on its event queries.
+> Sui's JSON-RPC API has been retired. Use GraphQL for events, and gRPC for reading objects.
 
 ---
 
