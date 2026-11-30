@@ -214,7 +214,7 @@ Then one PTB runs three requests in turn:
 
 Each `deposit` and `withdraw` is followed by its `grid_load::assert_online` check. Each request locks a different entity, so the three can share one transaction. The ship must be docked at the structure.
 
-The trading post's `buildTrade` in [`scripts/src/lib/world.ts`](../examples/trading-post/scripts/src/lib/world.ts) builds this transaction, and the world SDK's [inventory swap test](https://github.com/evefrontier/world-contracts/blob/v1.1.20/sdk/world-sdk/src/__integration__/inventory-swap.test.ts) runs it with the cases that abort when the ship isn't docked. In both, the ships are storage units, because there is no ship module yet.
+The trading post's `buildTrade` in [`scripts/src/lib/world.ts`](../examples/trading-post/scripts/src/lib/world.ts) builds this transaction, and the world SDK's [inventory swap test](https://github.com/evefrontier/world-contracts/blob/v1.1.20/sdk/world-sdk/src/__integration__/inventory-swap.test.ts) runs it with the cases that abort when the ship isn't docked. In both, each ship is a plain storage unit: on chain a ship is an assembly like any structure, with no separate ship type, and a trade only needs its inventory.
 
 ---
 

@@ -115,7 +115,7 @@ sent 1,000 EVE to each player
 Afterwards the trading post holds 100 parts, each ship holds 100 ore, and each buyer has 1,000 EVE. The script is in [`scripts/src/game/setup.ts`](scripts/src/game/setup.ts) if you want to see what the game does. Builders never call these functions.
 
 > [!NOTE]
-> There is no ship module yet, so on localnet the ships are storage units, as in world-contracts' own tests. The items are made up for the example: ore is type `100001` and parts are type `100002`, both in tenant `local` with variant ID `0` (a type with no variants), counted by units. On a real server the game registers the variants; on localnet the stand-in registers these two and a fuel.
+> On chain a ship is an assembly like any structure: there is no separate ship type. The stand-in builds each ship as a plain storage unit (an entity with a power grid and one inventory), as world-contracts' own tests do, because that is all a trade needs. It gives every inventory component ID `1`; on a real server the game chooses those IDs. The items are made up for the example: ore is type `100001` and parts are type `100002`, both in tenant `local` with variant ID `0` (a type with no variants), counted by units. On a real server the game registers the variants; on localnet the stand-in registers these two and a fuel.
 
 ---
 

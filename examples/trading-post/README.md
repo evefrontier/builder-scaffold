@@ -119,5 +119,6 @@ The dApp signs with a connected wallet such as [EVE Vault](https://docs.evefront
 
 - `@evefrontier/world-sdk` is not on npm yet. `localnet:start` packs it from the image's world-contracts commit into `examples/vendor/world-sdk.tgz`, and `pnpm install` installs it from there. Start the local network before you install.
 - The world SDK imports Node modules, so the dApp swaps them for stubs ([`dapp/src/node-stubs.ts`](dapp/src/node-stubs.ts)).
-- There is no ship module yet, so on localnet the ships are storage units, as in world-contracts' own tests.
+- On chain, a ship and a structure are the same kind of object: an assembly, made of the modules fitted to it. There is no separate ship type or ship module. On localnet the game stand-in builds each ship as a plain storage unit (an entity with a power grid and one inventory), as world-contracts' own tests do, because that is all a trade needs.
+- On localnet every inventory's component ID is `1` (`LOCAL_INVENTORY` in [`scripts/src/lib/context.ts`](scripts/src/lib/context.ts)). On a real server the game chooses each inventory's component ID, so don't assume `1`.
 - Players enable two owner actions on their own ship (`ship_withdraw`, `ship_deposit`) before trading. The trade steps and the dApp do this for you the first time.
