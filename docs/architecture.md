@@ -9,6 +9,11 @@ In short:
 
 > A small base **Entity** installs typed **Components** and exposes named **Actions**. Interacting with an action creates a **Request** carrying an ordered list of **Requirements**, which component handlers must satisfy one at a time before the request can complete.
 
+> [!NOTE]
+> **What's on-chain in Cycle 8:** storage (inventories) and power (power grids, generators and fuel). Gates, turrets and network nodes are not part of the Cycle 8 contracts; more modules can follow on the same design.
+>
+> **Extensions are replaced by actions and requirements.** Before Cycle 8, a builder attached one typed extension to an assembly. Now an owner enables actions built from the game's requirements, plus requirement types of their own. The [trading post](../examples/trading-post/TUTORIAL.md) shows how, and [Writing Your Own Rules](writing-rules.md) explains the parts.
+
 The design rationale is in [ADR-0002: Modular Architecture](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/docs/adr/0002-modular-architecture.md), and the shared vocabulary in [`CONTEXT.md`](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/CONTEXT.md).
 
 ---
