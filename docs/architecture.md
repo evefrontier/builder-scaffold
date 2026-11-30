@@ -1,7 +1,7 @@
 # Architecture: Entities, Actions and Requests
 
 > [!WARNING]
-> This page describes the world contracts in the snapshot the examples run against, `dev-v1.1.19` (set in [`examples/trading-post/world.env`](../examples/trading-post/world.env)). They are still in development, and names and signatures may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the world contracts in the snapshot the examples run against, `dev-v1.1.19` (set in [`examples/world.env`](../examples/world.env)). They are still in development, and names and signatures may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 This is the detailed reference for Cycle 8's modular architecture: the core types, how an action runs step by step, a worked example, and how a client calls actions. For the ideas and why the design changed, read [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture) in the builder documentation first.
 
@@ -223,7 +223,7 @@ Because an action is data, a client can read its requirements and build the matc
 
 Two TypeScript packages help:
 
-- `@evefrontier/world-sdk` ([source](https://github.com/evefrontier/world-contracts/tree/dev-v1.1.19/sdk/world-sdk)) builds the contract calls, such as `interact`, `enableAction`, `verifyOwner` and `completeRequest`. It is not on npm yet; each example's `localnet:start` packs it into `vendor/world-sdk.tgz`.
+- `@evefrontier/world-sdk` ([source](https://github.com/evefrontier/world-contracts/tree/dev-v1.1.19/sdk/world-sdk)) builds the contract calls, such as `interact`, `enableAction`, `verifyOwner` and `completeRequest`. It is not on npm yet; `pnpm localnet:start` packs it into `examples/vendor/world-sdk.tgz`.
 - [`@evefrontier/dapp-kit`](https://docs.evefrontier.com/cycle/8/tools/dapp-kit) handles the wallet connection (EVE Vault), sponsored transactions and reading data in React dApps.
 
 > [!NOTE]

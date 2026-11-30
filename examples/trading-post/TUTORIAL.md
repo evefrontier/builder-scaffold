@@ -70,17 +70,17 @@ pnpm localnet:start
 pnpm install
 ```
 
-`localnet:start` runs a world-contracts **snapshot image**: a local Sui network in Docker with the world contracts already deployed. The image is set in [`world.env`](world.env). The first run downloads it (about 2 GB). When it's done:
+`localnet:start` runs a world-contracts **snapshot image**: a local Sui network in Docker with the world contracts already deployed. The image is set in [`examples/world.env`](../world.env), because all the examples share this network. The first run downloads it (about 2 GB). When it's done:
 
 - the network's RPC is at `http://127.0.0.1:9000`
-- `vendor/localnet/world.json` lists the deployed packages
-- `vendor/world-contracts/contracts/` holds the world's Move sources, which your Move package builds against
-- `vendor/world-sdk.tgz` holds the world SDK, which `pnpm install` installs. (`@evefrontier/world-sdk` is not on npm yet, so start the network before you install.)
+- `examples/vendor/localnet/world.json` lists the deployed packages
+- `examples/vendor/world-contracts/contracts/` holds the world's Move sources, which your Move package builds against
+- `examples/vendor/world-sdk.tgz` holds the world SDK, which `pnpm install` installs. (`@evefrontier/world-sdk` is not on npm yet, so start the network before you install.)
 
 `pnpm localnet:stop` removes the network. The next start begins again from the snapshot.
 
 > [!NOTE]
-> **Running your own world contracts.** To try the tutorial against changed world contracts, build your own snapshot image and set `WORLD_IMAGE` to its tag in a `world.local.env` file next to `world.env`. The [example's README](README.md#the-local-network) shows how. Building a snapshot image locally is not yet documented in world-contracts.
+> **Running your own world contracts.** To try the tutorial against changed world contracts, build your own snapshot image and set `WORLD_IMAGE` to its tag in an `examples/world.local.env` file next to `examples/world.env`. The [example's README](README.md#the-local-network) shows how. Building a snapshot image locally is not yet documented in world-contracts.
 
 The network has public test accounts. This tutorial uses three players:
 
@@ -91,7 +91,7 @@ The network has public test accounts. This tutorial uses three players:
 | `PLAYER_C` | Outsider: also has a docked ship, but is not on the allowlist in step 2 |
 
 > [!CAUTION]
-> The test accounts' private keys are published in world-contracts, and `localnet:start` copies them to `vendor/localnet/accounts.json`. Never use them on any other network.
+> The test accounts' private keys are published in world-contracts, and `localnet:start` copies them to `examples/vendor/localnet/accounts.json`. Never use them on any other network.
 
 ### The game stand-in
 
@@ -408,13 +408,13 @@ How it works:
 - **It queues no follow-ups**, so it destroys the empty frame.
 - **Errors are readable.** `#[error]` constants make the abort message name the problem, as in the world packages.
 
-The `Move.toml` depends on the world packages' sources that `localnet:start` put in `vendor/`:
+The `Move.toml` depends on the world packages' sources that `localnet:start` put in `examples/vendor/`:
 
 ```toml
 [dependencies]
-core = { local = "../../vendor/world-contracts/contracts/core" }
-character = { local = "../../vendor/world-contracts/contracts/character" }
-currency = { local = "../../vendor/world-contracts/contracts/currency" }
+core = { local = "../../../vendor/world-contracts/contracts/core" }
+character = { local = "../../../vendor/world-contracts/contracts/character" }
+currency = { local = "../../../vendor/world-contracts/contracts/currency" }
 ```
 
 ### Test and publish
@@ -800,7 +800,7 @@ With `--network testnet`, `pnpm publish:trade` runs your own Sui CLI, which publ
 | `ENotOnAllowlist`, `EWrongAllowlist`, `ENotYourCharacter` | From `trade::allowlist`; see [step 2](#step-2-allowlist). |
 | `EWrongAmount` | From `trade::payment`: the coin isn't exactly the price. |
 
-If the scripts can't find `world.json`, start the network with `pnpm localnet:start`. If `pnpm install` can't find `vendor/world-sdk.tgz`, start the network first.
+If the scripts can't find `world.json`, start the network with `pnpm localnet:start`. If `pnpm install` can't find `examples/vendor/world-sdk.tgz`, start the network first.
 
 ---
 

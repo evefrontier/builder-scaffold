@@ -1,0 +1,14 @@
+{
+  "name": "builder-scaffold-examples",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.17.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "localnet:start": "node localnet/localnet.ts start",
+    "localnet:stop": "node localnet/localnet.ts stop",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

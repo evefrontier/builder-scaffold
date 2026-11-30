@@ -25,9 +25,12 @@ import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519'
 import type { Transaction } from '@mysten/sui/transactions'
 import type { OwnedAssembly } from './world.js'
 
+/** This example's folder, examples/trading-post. */
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
+/** The examples folder, which holds the shared local network and vendor/. */
+export const EXAMPLES = join(ROOT, '..')
 /** What `pnpm localnet:start` copies out of the snapshot image. */
-const LOCALNET = join(ROOT, 'vendor/localnet')
+const LOCALNET = join(EXAMPLES, 'vendor/localnet')
 
 export type Network = 'localnet' | 'testnet'
 

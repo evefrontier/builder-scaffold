@@ -19,7 +19,7 @@
     "all": "tsx src/run-all.ts"
   },
   "dependencies": {
-    "@evefrontier/world-sdk": "file:../vendor/world-sdk.tgz",
+    "@evefrontier/world-sdk": "file:../../vendor/world-sdk.tgz",
     "@mysten/sui": "2.39.1"
   },
   "devDependencies": {

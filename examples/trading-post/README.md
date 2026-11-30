@@ -2,7 +2,7 @@
 
 An example for building on EVE Frontier's **v1 world contracts** (the [`dev` branch of world-contracts](https://github.com/evefrontier/world-contracts/tree/dev)), the contracts for Cycle 8. It runs on a local Sui network that you start with one command, and every step checks its own result, so you can confirm it works before you change anything.
 
-> **Early.** The v1 contracts are still in development and are not yet on a public server, so this example runs on a local network only. It is pinned to one world-contracts snapshot image (see [`world.env`](world.env)) and tested against it. The rest of this repository targets the current world contracts.
+> **Early.** The v1 contracts are still in development and are not yet on a public server, so this example runs on a local network only. It is pinned to one world-contracts snapshot image (see [`examples/world.env`](../world.env)) and tested against it. The rest of this repository targets the current world contracts.
 
 Everything in this README runs from this folder:
 
@@ -61,22 +61,22 @@ Each `trade` step prints balances before and after, checks that they moved by ex
 
 ## The local network
 
-`pnpm localnet:start` runs a world-contracts **snapshot image**: a local Sui network with the world contracts already deployed, plus the Postgres database its indexer uses. The image is set in [`world.env`](world.env). It copies the deployment details into `vendor/localnet/`, and the scripts read them from there.
+`pnpm localnet:start` runs a world-contracts **snapshot image**: a local Sui network with the world contracts already deployed, plus the Postgres database its indexer uses. All the examples share this network, so it is set up one level up, in `examples/`: the image is set in [`examples/world.env`](../world.env), the commands are in [`examples/localnet/`](../localnet/), and it copies the deployment details into `examples/vendor/localnet/`, where the scripts read them. You can run `pnpm localnet:start` and `pnpm localnet:stop` from `examples/` or from any example's folder.
 
-To run against another image, such as one built from your own world-contracts changes, create `world.local.env` next to `world.env` (it is not committed) and set `WORLD_IMAGE` to your image's tag. The commands then run against your contracts, so `pnpm all` checks whether your changes break the example.
+To run against another image, such as one built from your own world-contracts changes, create `examples/world.local.env` next to `examples/world.env` (it is not committed) and set `WORLD_IMAGE` to your image's tag. The commands then run against your contracts, so `pnpm all` checks whether your changes break the example.
 
 ```
 WORLD_IMAGE=world-contracts:my-change-snapshot
-WORLD_CONTRACTS_SOURCES=../../../world-contracts
+WORLD_CONTRACTS_SOURCES=../../world-contracts
 ```
 
-The example also needs the world's Move sources and SDK from the same commit as the image. The snapshot images don't include them yet, so `localnet:start` fetches them for the image's commit. An image you built yourself has no commit label, so also set `WORLD_CONTRACTS_SOURCES` to the world-contracts checkout you built it from. That checkout is only read, never changed.
+The example also needs the world's Move sources and SDK from the same commit as the image. The snapshot images don't include them yet, so `localnet:start` fetches them for the image's commit. An image you built yourself has no commit label, so also set `WORLD_CONTRACTS_SOURCES` to the world-contracts checkout you built it from, relative to `examples/`. That checkout is only read, never changed.
 
 How snapshot images are run and built is in world-contracts' [Docker README](https://github.com/evefrontier/world-contracts/blob/dev/docker/README.md#snapshot-image). Building one locally is not yet documented there: see `scripts/bake-snapshot-image.sh` and the `snapshot` mode of `docker/entrypoint-integration.sh` for how it is done.
 
 ## The players
 
-The local network has public test accounts. Their keys are in `vendor/localnet/accounts.json`. **Never use them anywhere else.**
+The local network has public test accounts. Their keys are in `examples/vendor/localnet/accounts.json`. **Never use them anywhere else.**
 
 | Account | Role |
 | --- | --- |
@@ -89,7 +89,6 @@ The local network has public test accounts. Their keys are in `vendor/localnet/a
 
 ```
 TUTORIAL.md        the full walkthrough
-localnet/          localnet.ts (start, stop, move-test) and compose.yaml for the local network
 move/trade/        Move package: allowlist and payment requirements, with unit tests
 scripts/src/
   lib/world.ts     transaction builders shared by the scripts and the dApp
@@ -98,6 +97,13 @@ scripts/src/
   game/setup.ts    the game stand-in for localnet
   examples/        rules.ts, and setup.ts and trade.ts for each example
 dapp/              React dApp (Vite, @mysten/dapp-kit)
+```
+
+Shared by all the examples, in `examples/`:
+
+```
+world.env          the snapshot image the examples run against
+localnet/          localnet.ts (start, stop, move-test) and compose.yaml for the local network
 vendor/            created by localnet:start: deployment details, Move sources, world SDK
 ```
 
@@ -111,7 +117,7 @@ The dApp signs with a connected wallet such as [EVE Vault](https://docs.evefront
 
 ## Known gaps
 
-- `@evefrontier/world-sdk` is not on npm yet. `localnet:start` packs it from the image's world-contracts commit into `vendor/world-sdk.tgz`, and `pnpm install` installs it from there. Start the local network before you install.
+- `@evefrontier/world-sdk` is not on npm yet. `localnet:start` packs it from the image's world-contracts commit into `examples/vendor/world-sdk.tgz`, and `pnpm install` installs it from there. Start the local network before you install.
 - The world SDK imports Node modules, so the dApp swaps them for stubs ([`dapp/src/node-stubs.ts`](dapp/src/node-stubs.ts)).
 - There is no ship module yet, so on localnet the ships are storage units, as in world-contracts' own tests.
 - Players enable two owner actions on their own ship (`ship_withdraw`, `ship_deposit`) before trading. The trade steps and the dApp do this for you the first time.

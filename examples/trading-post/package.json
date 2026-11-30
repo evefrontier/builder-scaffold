@@ -1,16 +1,15 @@
 {
-  "name": "builder-scaffold",
+  "name": "trading-post",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.17.0",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "localnet:start": "node localnet/localnet.ts start",
-    "localnet:stop": "node localnet/localnet.ts stop",
-    "move:test": "node localnet/localnet.ts move-test",
-    "typecheck": "pnpm -r typecheck",
+    "localnet:start": "node ../localnet/localnet.ts start",
+    "localnet:stop": "node ../localnet/localnet.ts stop",
+    "move:test": "node ../localnet/localnet.ts move-test move/trade",
+    "typecheck": "pnpm --filter frontier-trade-scripts --filter frontier-trade-dapp typecheck",
     "game:setup": "pnpm --filter frontier-trade-scripts game:setup",
     "publish:trade": "pnpm --filter frontier-trade-scripts publish:trade",
     "balances": "pnpm --filter frontier-trade-scripts balances",

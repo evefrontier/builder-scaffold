@@ -2,7 +2,7 @@
 # already deployed, plus the Postgres database its indexer needs.
 #
 # Run it with `pnpm localnet:start` (localnet/localnet.ts), which sets
-# WORLD_IMAGE from ../world.env and prepares vendor/. Based on world-contracts'
+# WORLD_IMAGE from ../world.env and prepares ../vendor/. All the examples share it. Based on world-contracts'
 # docker/docker-compose-snapshot-image.yml.
 name: frontier-localnet
 

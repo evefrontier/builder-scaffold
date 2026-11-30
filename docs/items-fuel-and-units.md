@@ -1,7 +1,7 @@
 # Items, Fuel and Units
 
 > [!WARNING]
-> In Cycle 8, items are identified by **variant** and every amount uses one base unit, 1e9. This page describes the world contracts in the snapshot the examples run against, `dev-v1.1.19` (set in [`examples/trading-post/world.env`](../examples/trading-post/world.env)). They are still in development. Where this page disagrees with the code at that snapshot, the code is correct.
+> In Cycle 8, items are identified by **variant** and every amount uses one base unit, 1e9. This page describes the world contracts in the snapshot the examples run against, `dev-v1.1.19` (set in [`examples/world.env`](../examples/world.env)). They are still in development. Where this page disagrees with the code at that snapshot, the code is correct.
 
 This page is a reference for builders who write fuel, power or inventory rules, or read events. It assumes you have read [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture).
 

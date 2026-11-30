@@ -17,9 +17,9 @@ Cycle 8 code doesn't work with the Cycle 7 parts, and the other way round. Unles
 
 ## Where things are
 
-- **Examples:** each folder in [`examples/`](examples/) runs on its own, and has a `README.md` (the short version) and a `TUTORIAL.md` (the full walkthrough). Start with [`examples/trading-post/`](examples/trading-post/README.md).
+- **Examples:** each folder in [`examples/`](examples/) is one example, with a `README.md` (the short version) and a `TUTORIAL.md` (the full walkthrough). Start with [`examples/trading-post/`](examples/trading-post/README.md).
 - **Reference:** [`docs/`](docs/README.md) has the detailed Cycle 8 reference, such as [items, fuel and units](docs/items-fuel-and-units.md). Each page names the world-contracts snapshot it describes.
-- **The world-contracts version:** each example's `world.env` sets the snapshot image it runs against. The examples' `vendor/` folders hold the world's Move sources and SDK for that snapshot once the local network has started. Read those, not a newer world-contracts checkout, when you need the exact code.
+- **The world-contracts version:** [`examples/world.env`](examples/world.env) sets the snapshot image all the examples run against, and they share one local network ([`examples/localnet/`](examples/localnet/)). Once it has started, `examples/vendor/` holds the world's Move sources and SDK for that snapshot. Read those, not a newer world-contracts checkout, when you need the exact code.
 - **High-level docs:** the builder documentation at https://docs.evefrontier.com/cycle/8 explains the ideas, such as entities, components, actions and requirements, and links back here for detail. (It goes live when Cycle 8's docs are published.)
 
 ## Running an example

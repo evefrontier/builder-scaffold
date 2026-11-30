@@ -1,10 +1,13 @@
 /**
- * Start or stop the local network. Runs with plain Node (no install needed), so
- * it works the same in any shell on Windows, macOS and Linux:
+ * Start or stop the local network that all the examples share. Runs with plain
+ * Node (no install needed), so it works the same in any shell on Windows, macOS
+ * and Linux. From examples/, or from an example's folder with ../localnet/:
  *
- *   node localnet/localnet.ts start    (pnpm localnet:start)
- *   node localnet/localnet.ts stop     (pnpm localnet:stop)
- *   node localnet/localnet.ts move-test (pnpm move:test)
+ *   node localnet/localnet.ts start               (pnpm localnet:start)
+ *   node localnet/localnet.ts stop                (pnpm localnet:stop)
+ *   node localnet/localnet.ts move-test <package> (an example's pnpm move:test)
+ *
+ * <package> is a Move package folder, relative to where you run the command.
  *
  * The network runs from a world-contracts snapshot image, which has the world
  * already deployed. The image is set in world.env, and world.local.env (not
@@ -25,7 +28,7 @@
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -214,11 +217,17 @@ function writePubfile(worldPath: string): void {
 }
 
 /**
- * Run the trade package's Move unit tests with the Sui CLI inside the localnet
+ * Run a Move package's unit tests with the Sui CLI inside the localnet
  * container, so you don't need the Sui CLI on your machine and its version
  * matches the node. Extra arguments go to `sui move test`.
  */
-function moveTest(args: string[]): void {
+function moveTest(packageDir: string | undefined, args: string[]): void {
+  if (!packageDir) fail('Usage: node localnet/localnet.ts move-test <package folder>')
+  // The container sees the examples folder as /scaffold.
+  const inside = relative(ROOT, resolve(packageDir)).split(sep).join('/')
+  if (inside.startsWith('..') || !existsSync(join(ROOT, inside, 'Move.toml'))) {
+    fail(`${packageDir} is not a Move package inside ${ROOT}`)
+  }
   if (!read('docker', ['ps', '-q', '--filter', `name=^${CONTAINER}$`])) {
     fail('The local network is not running. Run: pnpm localnet:start')
   }
@@ -228,12 +237,12 @@ function moveTest(args: string[]): void {
     [
       'exec',
       '-w',
-      '/scaffold/move/trade',
+      `/scaffold/${inside}`,
       CONTAINER,
       'sh',
       '-c',
       'sui move test --build-env testnet "$@"; status=$?; ' +
-        `${chownArgs('/scaffold/move/trade/build')}; exit $status`,
+        `${chownArgs(`/scaffold/${inside}/build /scaffold/${inside}/Move.lock`)}; exit $status`,
       'sh',
       ...args,
     ],
@@ -245,5 +254,5 @@ function moveTest(args: string[]): void {
 const command = process.argv[2]
 if (command === 'start') start()
 else if (command === 'stop') stop()
-else if (command === 'move-test') moveTest(process.argv.slice(3))
-else fail('Usage: node localnet/localnet.ts start|stop|move-test')
+else if (command === 'move-test') moveTest(process.argv[3], process.argv.slice(4))
+else fail('Usage: node localnet/localnet.ts start|stop|move-test <package>')

@@ -1,7 +1,7 @@
 # Events
 
 > [!WARNING]
-> This page describes the world contracts in the snapshot the examples run against, `dev-v1.1.19` (set in [`examples/trading-post/world.env`](../examples/trading-post/world.env)). They are still in development, and events may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the world contracts in the snapshot the examples run against, `dev-v1.1.19` (set in [`examples/world.env`](../examples/world.env)). They are still in development, and events may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 Every event the world contracts emit, in one place, for dashboards, alerts and bots. Events record what changed; to read the current state instead, use the packages' view functions, such as `inventory::balance_of`.
 
@@ -9,7 +9,7 @@ Every event the world contracts emit, in one place, for dashboards, alerts and b
 
 ## Reading events
 
-An event's full type is `<package>::<module>::<Event>`, where `<package>` is the package's **original ID**, the ID it was first published at. It stays the same across upgrades. On localnet, the original IDs are in `vendor/localnet/world.json` under `packages.<name>.originalId` once the network has started.
+An event's full type is `<package>::<module>::<Event>`, where `<package>` is the package's **original ID**, the ID it was first published at. It stays the same across upgrades. On localnet, the original IDs are in `examples/vendor/localnet/world.json` under `packages.<name>.originalId` once the network has started.
 
 Query events by type through Sui's GraphQL service. On localnet it runs at `http://127.0.0.1:9125/graphql`:
 

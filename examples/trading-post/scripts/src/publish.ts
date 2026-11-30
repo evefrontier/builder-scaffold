@@ -10,7 +10,7 @@
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { loadContext, report, ROOT } from './lib/context.js'
+import { EXAMPLES, loadContext, report, ROOT } from './lib/context.js'
 
 const ctx = loadContext()
 
@@ -38,7 +38,7 @@ if (ctx.network === 'localnet') {
   const stateDir = join(ROOT, 'scripts/.state')
   mkdirSync(stateDir, { recursive: true })
   copyFileSync(
-    join(ROOT, 'vendor/world-contracts/Pub.localnet.toml'),
+    join(EXAMPLES, 'vendor/world-contracts/Pub.localnet.toml'),
     join(stateDir, 'Pub.localnet.toml'),
   )
   const seller = ctx.seller.toSuiAddress()
@@ -50,16 +50,16 @@ if (ctx.network === 'localnet') {
     [
       'exec',
       '-w',
-      '/scaffold/move/trade',
+      '/scaffold/trading-post/move/trade',
       'frontier-localnet',
       'sh',
       '-c',
       `sui client switch --address ${seller} >/dev/null && ` +
         'sui client test-publish --build-env testnet ' +
-        '--pubfile-path /scaffold/scripts/.state/Pub.localnet.toml --json; ' +
+        '--pubfile-path /scaffold/trading-post/scripts/.state/Pub.localnet.toml --json; ' +
         'status=$?; sui client switch --address ADMIN >/dev/null; ' +
         // The container runs as root; on Linux, hand the build output back.
-        `${chown} /scaffold/move/trade/build /scaffold/scripts/.state; exit $status`,
+        `${chown} /scaffold/trading-post/move/trade /scaffold/trading-post/scripts/.state; exit $status`,
     ],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   )

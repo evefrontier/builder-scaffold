@@ -8,10 +8,12 @@ importers:
 
   .: {}
 
-  dapp:
+  trading-post: {}
+
+  trading-post/dapp:
     dependencies:
       '@evefrontier/world-sdk':
-        specifier: file:../vendor/world-sdk.tgz
+        specifier: file:../../vendor/world-sdk.tgz
         version: file:vendor/world-sdk.tgz(@mysten/sui@2.39.1(typescript@5.9.3))
       '@mysten/dapp-kit':
         specifier: 1.1.17
@@ -48,10 +50,10 @@ importers:
         specifier: ^7.2.0
         version: 7.3.8(@types/node@24.19.2)(tsx@4.23.15)
 
-  scripts:
+  trading-post/scripts:
     dependencies:
       '@evefrontier/world-sdk':
-        specifier: file:../vendor/world-sdk.tgz
+        specifier: file:../../vendor/world-sdk.tgz
         version: file:vendor/world-sdk.tgz(@mysten/sui@2.39.1(typescript@5.9.3))
       '@mysten/sui':
         specifier: 2.39.1

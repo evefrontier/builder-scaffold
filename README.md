@@ -40,7 +40,7 @@ By the end you’ll have a deployed world (or use an existing one), a published 
 | [dapps/](./dapps/readme.md) | Reference dApp template (optional next step). |
 | [zklogin/](./zklogin/readme.md) | zkLogin CLI for OAuth-based signing (optional). |
 | [docs/](./docs/README.md) | The flow guides, and the Cycle 8 reference. |
-| [examples/trading-post/](./examples/trading-post/README.md) | **Cycle 8 preview:** a trading post on the new v1 world contracts, with a dApp. Runs on localnet only, since v1 is not yet on a public server. |
+| [examples/](./examples/README.md) | **Cycle 8:** runnable examples on the new v1 world contracts, sharing one local network. Start with the [trading post](./examples/trading-post/README.md). |
 
 ## Contributing
 
