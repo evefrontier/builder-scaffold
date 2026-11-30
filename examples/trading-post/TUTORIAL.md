@@ -1,9 +1,9 @@
 # Tutorial: Trade at a Trading Post
 
 > [!WARNING]
-> This tutorial uses the **v1 world contracts** on the [`dev` branch of world-contracts](https://github.com/evefrontier/world-contracts/tree/dev). It is early documentation for contracts still in development. The example code is pinned to one world-contracts snapshot and tested against it; where this tutorial and the code disagree, the code is correct.
+> This tutorial uses Cycle 8's world contracts ([world-contracts](https://github.com/evefrontier/world-contracts)). Cycle 8 is not yet live, so details may still change. The example code is pinned to one world-contracts snapshot and tested against it; where this tutorial and the code disagree, the code is correct.
 >
-> It runs on a **local Sui network** only: the v1 contracts are not yet on a public server.
+> It runs on a **local Sui network** only: Cycle 8's contracts are not yet on a public server.
 
 In this tutorial you turn a storage structure into a **trading post** that other players trade with when they dock. You build it in four steps, each adding one idea:
 
@@ -26,7 +26,7 @@ You should know the ideas in [Modular Architecture](https://docs.evefrontier.com
 
 ## How a trade works
 
-Each assembly, ship or structure, has an on-chain inventory: its **airlock** ([ADR-0003](https://github.com/evefrontier/world-contracts/blob/dev/docs/adr/0003-onchain-inventory-design.md)). Items in a player's in-game container are not visible to contracts. A player moves items into the airlock in the game (the game **bridges** them on-chain), and from then on contracts can count and move them.
+Each assembly, ship or structure, has an on-chain inventory: its **airlock** ([ADR-0003](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0003-onchain-inventory-design.md)). Items in a player's in-game container are not visible to contracts. A player moves items into the airlock in the game (the game **bridges** them on-chain), and from then on contracts can count and move them.
 
 Every item is a NeoType **variant**, identified by a key of tenant, type ID and variant ID (see [Items, Fuel and Units](https://docs.evefrontier.com/cycle/8/smart-contracts/items-fuel-and-units)). Inventories, requirements and the SDK all find items by that key.
 
@@ -775,7 +775,7 @@ More ideas are on [Modularity Use Cases](https://docs.evefrontier.com/cycle/8/sm
 
 ### On a public server
 
-The v1 contracts are not yet on a public server. The scripts already take `--network testnet` and read a config file with your own object IDs ([`scripts/testnet.example.json`](scripts/testnet.example.json)), but that path is not yet verified. On a real server:
+Cycle 8's contracts are not yet on a public server. The scripts already take `--network testnet` and read a config file with your own object IDs ([`scripts/testnet.example.json`](scripts/testnet.example.json)), but that path is not yet verified. On a real server:
 
 - skip `game:setup`: the game creates, powers, and loads your assemblies, and records docking when you dock
 - use the variant keys of real items (your server's tenant, the type ID, and the variant ID) instead of the made-up ore and parts
@@ -809,6 +809,6 @@ If the scripts can't find `world.json`, start the network with `pnpm localnet:st
 - [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture)
 - [Modularity Use Cases](https://docs.evefrontier.com/cycle/8/smart-contracts/modularity-use-cases)
 - [Items, Fuel and Units](https://docs.evefrontier.com/cycle/8/smart-contracts/items-fuel-and-units)
-- [ADR-0003: On-Chain Inventory: Airlock Model](https://github.com/evefrontier/world-contracts/blob/dev/docs/adr/0003-onchain-inventory-design.md)
-- [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/dev/docs/adr/0006-neotypes-on-chain.md)
+- [ADR-0003: On-Chain Inventory: Airlock Model](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0003-onchain-inventory-design.md)
+- [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0006-neotypes-on-chain.md)
 - [The example's README](README.md)

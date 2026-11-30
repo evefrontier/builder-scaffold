@@ -1,7 +1,7 @@
 # Architecture: Entities, Actions and Requests
 
 > [!WARNING]
-> This page describes the world contracts in the snapshot the examples run against, `dev-v1.1.19` (set in [`examples/world.env`](../examples/world.env)). They are still in development, and names and signatures may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the world contracts in the snapshot the examples run against, `v1.1.20` (set in [`examples/world.env`](../examples/world.env)). Cycle 8 is not yet live, so names and signatures may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 This is the detailed reference for Cycle 8's modular architecture: the core types, how an action runs step by step, a worked example, and how a client calls actions. For the ideas and why the design changed, read [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture) in the builder documentation first.
 
@@ -14,23 +14,23 @@ In short:
 >
 > **Extensions are replaced by actions and requirements.** Before Cycle 8, a builder attached one typed extension to an assembly. Now an owner enables actions built from the game's requirements, plus requirement types of their own. The [trading post](../examples/trading-post/TUTORIAL.md) shows how, and [Writing Your Own Rules](writing-rules.md) explains the parts.
 
-The design rationale is in [ADR-0002: Modular Architecture](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/docs/adr/0002-modular-architecture.md), and the shared vocabulary in [`CONTEXT.md`](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/CONTEXT.md).
+The design rationale is in [ADR-0002: Modular Architecture](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0002-modular-architecture.md), and the shared vocabulary in [`CONTEXT.md`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/CONTEXT.md).
 
 ---
 
 ## Core types
 
-All five live in the [`core` package](https://github.com/evefrontier/world-contracts/tree/dev-v1.1.19/contracts/core/sources).
+All five live in the [`core` package](https://github.com/evefrontier/world-contracts/tree/v1.1.20/contracts/core/sources).
 
 | Type | Source | What it is |
 | --- | --- | --- |
-| `Entity` | [`entity.move`](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/contracts/core/sources/entity.move) | The base shared object. Characters, ships and structures are all `Entity`; components and actions are stored as dynamic fields. Its ID is derived from an in-game ID and tenant through the `ObjectRegistry`. |
-| `Component<T>` | [`component.move`](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/contracts/core/sources/component.move) | Typed state `T` installed on an entity under a `u64` component ID, so an entity can hold several of one type (storage `01` and `02`). Single well-known components derive their ID with `component::id_from_name`. |
-| `Action` | [`action.move`](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/contracts/core/sources/action.move) | A named, ordered list of requirements. It runs no logic itself. |
-| `Request` | [`request.move`](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/contracts/core/sources/request.move) | The checklist for one action invocation. A hot potato (no `copy`, `drop` or `store`): the transaction must satisfy and complete it, or abort. |
-| `Requirement` | [`requirement.move`](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/contracts/core/sources/requirement.move) | One typed rule: `type_name` (which handler may satisfy it), an optional `component_id` (which component it targets), and `data` (its settings, in BCS). |
+| `Entity` | [`entity.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/entity.move) | The base shared object. Characters, ships and structures are all `Entity`; components and actions are stored as dynamic fields. Its ID is derived from an in-game ID and tenant through the `ObjectRegistry`. |
+| `Component<T>` | [`component.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/component.move) | Typed state `T` installed on an entity under a `u64` component ID, so an entity can hold several of one type (storage `01` and `02`). Single well-known components derive their ID with `component::id_from_name`. |
+| `Action` | [`action.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/action.move) | A named, ordered list of requirements. It runs no logic itself. |
+| `Request` | [`request.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/request.move) | The checklist for one action invocation. A hot potato (no `copy`, `drop` or `store`): the transaction must satisfy and complete it, or abort. |
+| `Requirement` | [`requirement.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/requirement.move) | One typed rule: `type_name` (which handler may satisfy it), an optional `component_id` (which component it targets), and `data` (its settings, in BCS). |
 
-An assembly is a **Creation** in the code: an `Entity` with a `Layout` component from the [`creation` package](https://github.com/evefrontier/world-contracts/tree/dev-v1.1.19/contracts/creation/sources), which groups its modules into sections.
+An assembly is a **Creation** in the code: an `Entity` with a `Layout` component from the [`creation` package](https://github.com/evefrontier/world-contracts/tree/v1.1.20/contracts/creation/sources), which groups its modules into sections.
 
 ```
 Character entity = Entity + Identity        (+ Inventory, …)
@@ -214,7 +214,7 @@ Then one PTB runs three requests in turn:
 
 Each `deposit` and `withdraw` is followed by its `grid_load::assert_online` check. Each request locks a different entity, so the three can share one transaction. The ship must be docked at the structure.
 
-The trading post's `buildTrade` in [`scripts/src/lib/world.ts`](../examples/trading-post/scripts/src/lib/world.ts) builds this transaction, and the world SDK's [inventory swap test](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/sdk/world-sdk/src/__integration__/inventory-swap.test.ts) runs it with the cases that abort when the ship isn't docked. In both, the ships are storage units, because there is no ship module yet.
+The trading post's `buildTrade` in [`scripts/src/lib/world.ts`](../examples/trading-post/scripts/src/lib/world.ts) builds this transaction, and the world SDK's [inventory swap test](https://github.com/evefrontier/world-contracts/blob/v1.1.20/sdk/world-sdk/src/__integration__/inventory-swap.test.ts) runs it with the cases that abort when the ship isn't docked. In both, the ships are storage units, because there is no ship module yet.
 
 ---
 
@@ -228,7 +228,7 @@ Because an action is data, a client can read its requirements and build the matc
 
 Two TypeScript packages help:
 
-- `@evefrontier/world-sdk` ([source](https://github.com/evefrontier/world-contracts/tree/dev-v1.1.19/sdk/world-sdk)) builds the contract calls, such as `interact`, `enableAction`, `verifyOwner` and `completeRequest`. It is not on npm yet; `pnpm localnet:start` packs it into `examples/vendor/world-sdk.tgz`.
+- `@evefrontier/world-sdk` ([source](https://github.com/evefrontier/world-contracts/tree/v1.1.20/sdk/world-sdk)) builds the contract calls, such as `interact`, `enableAction`, `verifyOwner` and `completeRequest`. It is not on npm yet; `pnpm localnet:start` packs it into `examples/vendor/world-sdk.tgz`.
 - [`@evefrontier/dapp-kit`](https://docs.evefrontier.com/cycle/8/tools/dapp-kit) handles the wallet connection (EVE Vault), sponsored transactions and reading data in React dApps.
 
 > [!NOTE]
@@ -261,5 +261,5 @@ To retire an action, disable it with `disable_action` or `disable_admin_action`.
 - [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture) and [What You Can Build](https://docs.evefrontier.com/cycle/8/smart-contracts/modularity-use-cases) in the builder documentation
 - [Items, Fuel and Units](items-fuel-and-units.md)
 - [Tutorial: Trade at a Trading Post](../examples/trading-post/TUTORIAL.md)
-- [ADR-0002: Modular Architecture](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/docs/adr/0002-modular-architecture.md)
-- [`CONTEXT.md`: domain vocabulary](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/CONTEXT.md)
+- [ADR-0002: Modular Architecture](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0002-modular-architecture.md)
+- [`CONTEXT.md`: domain vocabulary](https://github.com/evefrontier/world-contracts/blob/v1.1.20/CONTEXT.md)

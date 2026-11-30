@@ -1,7 +1,7 @@
 # Tutorial: Automate a Power Grid
 
 > [!WARNING]
-> This tutorial uses Cycle 8's world contracts, which are still in development. The example code is pinned to the world-contracts snapshot set in [`examples/world.env`](../world.env), and tested against it; where this tutorial and the code disagree, the code is correct.
+> This tutorial uses Cycle 8's world contracts. Cycle 8 is not yet live, so details may still change. The example code is pinned to the world-contracts snapshot set in [`examples/world.env`](../world.env), and tested against it; where this tutorial and the code disagree, the code is correct.
 >
 > It runs on a **local Sui network** only: Cycle 8's contracts are not yet on a public server.
 
@@ -278,5 +278,5 @@ To run every step with checks, including that switching the refinery on while ge
 - [Architecture](../../docs/architecture.md)
 - [Events](../../docs/events.md)
 - [Items, Fuel and Units](../../docs/items-fuel-and-units.md)
-- [ADR-0005: Power network](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/docs/adr/0005-onchain-power-network.md)
+- [ADR-0005: Power network](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0005-onchain-power-network.md)
 - [The example's README](README.md)

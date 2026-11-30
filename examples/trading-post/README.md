@@ -1,8 +1,8 @@
 # Trading Post (Cycle 8)
 
-An example for building on EVE Frontier's **v1 world contracts** (the [`dev` branch of world-contracts](https://github.com/evefrontier/world-contracts/tree/dev)), the contracts for Cycle 8. It runs on a local Sui network that you start with one command, and every step checks its own result, so you can confirm it works before you change anything.
+An example for building on EVE Frontier's **Cycle 8 world contracts** ([world-contracts](https://github.com/evefrontier/world-contracts)). It runs on a local Sui network that you start with one command, and every step checks its own result, so you can confirm it works before you change anything.
 
-> **Early.** The v1 contracts are still in development and are not yet on a public server, so this example runs on a local network only. It is pinned to one world-contracts snapshot image (see [`examples/world.env`](../world.env)) and tested against it. The rest of this repository targets the current world contracts.
+> **Early.** Cycle 8 is not yet live, and its contracts are not yet on a public server, so this example runs on a local network only. It is pinned to one world-contracts snapshot image (see [`examples/world.env`](../world.env)) and tested against it.
 
 Everything in this README runs from this folder:
 
@@ -72,7 +72,7 @@ WORLD_CONTRACTS_SOURCES=../../world-contracts
 
 The example also needs the world's Move sources and SDK from the same commit as the image. The snapshot images don't include them yet, so `localnet:start` fetches them for the image's commit. An image you built yourself has no commit label, so also set `WORLD_CONTRACTS_SOURCES` to the world-contracts checkout you built it from, relative to `examples/`. That checkout is only read, never changed.
 
-How snapshot images are run and built is in world-contracts' [Docker README](https://github.com/evefrontier/world-contracts/blob/dev/docker/README.md#snapshot-image). Building one locally is not yet documented there: see `scripts/bake-snapshot-image.sh` and the `snapshot` mode of `docker/entrypoint-integration.sh` for how it is done.
+How snapshot images are run and built is in world-contracts' [Docker README](https://github.com/evefrontier/world-contracts/blob/main/docker/README.md#snapshot-image). Building one locally is not yet documented there: see `scripts/bake-snapshot-image.sh` and the `snapshot` mode of `docker/entrypoint-integration.sh` for how it is done.
 
 ## The players
 
@@ -109,7 +109,7 @@ vendor/            created by localnet:start: deployment details, Move sources, 
 
 ## Public servers
 
-The v1 contracts are not yet on a public server, so this example currently runs on localnet only. The scripts already take `--network testnet` (for example `pnpm publish:trade --network testnet`) and read [`scripts/testnet.example.json`](scripts/testnet.example.json) for a server on Sui testnet, but that path is not yet verified. With `--network testnet`, `publish:trade` uses your own Sui CLI and stops unless its active environment is `testnet`. On a real server, the game does everything `game:setup` does, so you skip that step and fill in your own object IDs.
+Cycle 8's contracts are not yet on a public server, so this example currently runs on localnet only. The scripts already take `--network testnet` (for example `pnpm publish:trade --network testnet`) and read [`scripts/testnet.example.json`](scripts/testnet.example.json) for a server on Sui testnet, but that path is not yet verified. With `--network testnet`, `publish:trade` uses your own Sui CLI and stops unless its active environment is `testnet`. On a real server, the game does everything `game:setup` does, so you skip that step and fill in your own object IDs.
 
 ## Wallets
 

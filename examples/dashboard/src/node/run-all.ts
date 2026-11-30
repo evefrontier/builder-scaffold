@@ -35,11 +35,19 @@ check(messages(depot).some((m) => m.startsWith('Fuel runs out in')), 'with an ho
 check(!messages(depot).some((m) => m.includes('is low')), 'no stock is low yet')
 
 pnpm('game:activity')
+// Events come from GraphQL's indexer, which can lag a moment behind the
+// chain, so wait for the new ones.
+const expected = ['ItemMinted', 'ItemBurned', 'FuelAdded']
+const hasEvents = (d: Depot) => expected.every((n) => d.events.some((e) => e.name === n))
 depot = await readDepot(ctx.source)
+for (let tries = 0; !hasEvents(depot) && tries < 15; tries++) {
+  await new Promise((resolve) => setTimeout(resolve, 1_000))
+  depot = await readDepot(ctx.source)
+}
 printDepot(depot)
 check(stockOf(depot, 'Parts') === 15n && stockOf(depot, 'Ore') === 120n, 'the stock reads 120 ore and 15 parts')
 check(messages(depot).includes('Parts is low: 15 left, minimum 20'), 'parts below their minimum raise an alert')
-check(['ItemMinted', 'ItemBurned', 'FuelAdded'].every((n) => depot.events.some((e) => e.name === n)), 'the events include items in, items out, and fuel')
+check(hasEvents(depot), 'the events include items in, items out, and fuel')
 
 pnpm('game:refuel')
 depot = await readDepot(ctx.source)

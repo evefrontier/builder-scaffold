@@ -1,7 +1,7 @@
 # Items, Fuel and Units
 
 > [!WARNING]
-> In Cycle 8, items are identified by **variant** and every amount uses one base unit, 1e9. This page describes the world contracts in the snapshot the examples run against, `dev-v1.1.19` (set in [`examples/world.env`](../examples/world.env)). They are still in development. Where this page disagrees with the code at that snapshot, the code is correct.
+> In Cycle 8, items are identified by **variant** and every amount uses one base unit, 1e9. This page describes the world contracts in the snapshot the examples run against, `v1.1.20` (set in [`examples/world.env`](../examples/world.env)). Cycle 8 is not yet live, so details may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 This page is a reference for builders who write fuel, power or inventory rules, or read events. It assumes you have read [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture).
 
@@ -197,5 +197,5 @@ To show a mass amount in kg, or a power value in MW, divide by `1_000_000_000`. 
 - [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture)
 - [What You Can Build](https://docs.evefrontier.com/cycle/8/smart-contracts/modularity-use-cases)
 - [Tutorial: Trade at a Trading Post](../examples/trading-post/TUTORIAL.md), which registers unit and mass variants and fuels its structures
-- [ADR-0005: Power network](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/docs/adr/0005-onchain-power-network.md)
-- [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/dev-v1.1.19/docs/adr/0006-neotypes-on-chain.md)
+- [ADR-0005: Power network](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0005-onchain-power-network.md)
+- [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0006-neotypes-on-chain.md)

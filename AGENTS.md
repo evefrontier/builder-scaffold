@@ -45,6 +45,6 @@ To check a change, run `pnpm typecheck`, `pnpm move:test` and `pnpm all`. If an 
 
 ## Conventions
 
-- Reader-facing text says "Cycle 8". Name a world-contracts version (such as `dev-v1.1.19`) only in technical detail.
+- Reader-facing text says "Cycle 8". Name a world-contracts version (such as `v1.1.20`) only in technical detail.
 - Things that are not settled yet say "currently" or "not yet".
 - Keep pull requests small, one change each. See [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -1,7 +1,7 @@
 # Events
 
 > [!WARNING]
-> This page describes the world contracts in the snapshot the examples run against, `dev-v1.1.19` (set in [`examples/world.env`](../examples/world.env)). They are still in development, and events may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the world contracts in the snapshot the examples run against, `v1.1.20` (set in [`examples/world.env`](../examples/world.env)). Cycle 8 is not yet live, so events may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 Every event the world contracts emit, in one place, for dashboards, alerts and bots. Events record what changed; to read the current state instead, use the packages' view functions, such as `inventory::balance_of`.
 

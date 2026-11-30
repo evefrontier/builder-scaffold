@@ -1,7 +1,7 @@
 # Tutorial: Build a Dashboard with Alerts
 
 > [!WARNING]
-> This tutorial uses Cycle 8's world contracts, which are still in development. The example code is pinned to the world-contracts snapshot set in [`examples/world.env`](../world.env), and tested against it; where this tutorial and the code disagree, the code is correct.
+> This tutorial uses Cycle 8's world contracts. Cycle 8 is not yet live, so details may still change. The example code is pinned to the world-contracts snapshot set in [`examples/world.env`](../world.env), and tested against it; where this tutorial and the code disagree, the code is correct.
 >
 > It runs on a **local Sui network** only: Cycle 8's contracts are not yet on a public server.
 
@@ -99,6 +99,8 @@ for (const type of modules) {
   }
 }
 ```
+
+Events come from GraphQL's indexer, which follows the chain, so a new event can take a moment to appear after its transaction. State read with a simulated transaction is always current.
 
 An event's type starts with the package's **original ID**, the ID it was first published at, which stays the same when the package is upgraded. On localnet the original IDs are in `examples/vendor/localnet/world.json`.
 
