@@ -10,6 +10,7 @@ import {
     getExtendedEphemeralPublicKey,
     getZkLoginSignature,
     jwtToAddress,
+    type ZkLoginSignatureInputs,
 } from "@mysten/sui/zklogin";
 import axios from "axios";
 import { jwtDecode, type JwtPayload } from "jwt-decode";
@@ -96,18 +97,21 @@ const createLoginUrl = (nonce: string): string => {
     return `${AUTH_URL}/oauth2/authorize?client_id=${CLIENT_ID}&response_type=id_token&scope=openid&redirect_uri=${redirectURL}&nonce=${nonce}`;
 };
 
+/** The prover's response: the zkLogin signature inputs, except the address seed, which the script derives from the JWT. */
+type ZkProof = Omit<ZkLoginSignatureInputs, "addressSeed">;
+
 // Get ZK proof from prover
 const getProof = async (
     jwt: string,
     ephemeralKeyPair: Ed25519Keypair,
     maxEpoch: number,
     randomness: string
-) => {
+): Promise<ZkProof> => {
     const extendedEphemeralPublicKey = getExtendedEphemeralPublicKey(
         ephemeralKeyPair.getPublicKey()
     );
 
-    const zkProofResult = await axios.post(
+    const zkProofResult = await axios.post<ZkProof>(
         PROVER_URL,
         {
             jwt,
@@ -195,7 +199,7 @@ const executeTxn = async (
     jwt: string,
     ephemeralKeyPair: Ed25519Keypair,
     maxEpoch: number,
-    proof: Record<string, unknown>
+    proof: ZkProof
 ) => {
     const decodedJwt = jwtDecode(jwt) as JwtPayload;
 
