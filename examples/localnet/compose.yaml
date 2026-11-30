@@ -46,7 +46,7 @@ services:
     # Ready once the node answers a gRPC call, the API the scripts and the
     # dApp use (gRPC-web over HTTP/1.1, so plain curl works). The request is
     # an empty GetServiceInfo message: a 5-byte frame of zeros. A good reply
-    # ends with "grpc-status:0". JSON-RPC is not used: Sui has retired it.
+    # ends with "grpc-status:0".
     healthcheck:
       test:
         - CMD-SHELL
