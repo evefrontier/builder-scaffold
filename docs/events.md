@@ -11,7 +11,7 @@ Every event the world contracts emit, in one place, for dashboards, alerts and b
 
 An event's full type is `<package>::<module>::<Event>`, where `<package>` is the package's **original ID**, the ID it was first published at. It stays the same across upgrades. On localnet, the original IDs are in `examples/vendor/localnet/world.json` under `packages.<name>.originalId` once the network has started.
 
-Query events by type through Sui's GraphQL service. On localnet it runs at `http://127.0.0.1:9125/graphql`:
+We use Sui's GraphQL service for events, and gRPC for reading objects. Query events by type; on localnet, GraphQL runs at `http://127.0.0.1:9125/graphql`:
 
 ```graphql
 {
@@ -25,9 +25,6 @@ Query events by type through Sui's GraphQL service. On localnet it runs at `http
 ```
 
 In `contents.json`, `u64` numbers come back as strings. Read them as `BigInt` in TypeScript.
-
-> [!NOTE]
-> Sui's JSON-RPC API has been retired. Use GraphQL for events, and gRPC for reading objects.
 
 ### Units
 
