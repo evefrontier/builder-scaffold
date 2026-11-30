@@ -2,8 +2,6 @@
 
 One container with **Sui CLI**, **Node.js**, and **pnpm**. No host tooling needed.
 
-For the full builder-scaffold flow (world deploy → publish contract → run scripts) inside this container, see [builder-flow-docker.md](../docs/builder-flow-docker.md).
-
 ## Prerequisites
 
 - [Docker](https://docs.docker.com/get-docker/) installed
@@ -22,7 +20,7 @@ Every start spins up a fresh local Sui node and funds the accounts from the fauc
 ## What’s in the container
 
 - **Sui CLI** — build and publish Move packages, interact with localnet/testnet
-- **Node.js & pnpm** — run world-contracts and builder-scaffold TS scripts
+- **Node.js & pnpm** — run world-contracts and builder-scaffold TypeScript
 - **Pre-funded keys** — `ADMIN`, `PLAYER_A`, `PLAYER_B` in `docker/.env.sui` (and in container at `/workspace/builder-scaffold/docker/.env.sui`)
 
 ## Workspace layout
@@ -33,7 +31,7 @@ Every start spins up a fresh local Sui node and funds the accounts from the fauc
 └── world-contracts/     # bind mount — clone here on host, visible inside container
 ```
 
-Edit files on your host, run commands in the container. To build and publish Move contracts, see [move-contracts/readme.md](../move-contracts/readme.md)
+Edit files on your host, run commands in the container.
 
 ## Using testnet
 
@@ -71,8 +69,7 @@ For TS scripts and world-contracts, manually fill in the `.env` files with your 
 | Import a key | `sui keytool import <key> ed25519` |
 | Stop local node | `pkill -f "sui start"` |
 | Generate world-contracts .env | `/workspace/scripts/generate-world-env.sh` |
-| Build a contract | `cd /workspace/builder-scaffold/move-contracts/smart_gate_extension && sui move build -e testnet` |
-| Run TS scripts | `cd /workspace/builder-scaffold && pnpm configure-rules` |
+| Build a Move package | `cd <package folder> && sui move build -e testnet` |
 
 ## Connect to local node from host
 
@@ -126,14 +123,8 @@ docker system prune -a --volumes
 1. **Move.lock wrong env?**  
    `rm Move.lock && sui move build -e testnet`
 
-2. **"Unpublished dependencies: World"?**  
-   Deploy world-contracts first (see [builder-flow.md — Deploy world and create test resources](../docs/builder-flow.md)), then pass its publication file:
-
-   ```bash
-   sui client test-publish --build-env testnet --pubfile-path ../../deployments/localnet/Pub.localnet.toml
-   ```
-
-   ![publish error](../images/publish-error.png)
+2. **"Unpublished dependencies"?**  
+   Your package depends on packages that aren't published on this network yet. Publish them first, or pass their publication file with `sui client test-publish --pubfile-path <file>`.
 
 ## Windows PowerShell
 

@@ -19,4 +19,3 @@ dapps/frontend
 .DS_Store
 
 .pnpm-store/
-move-contracts/**/build/**/

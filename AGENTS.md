@@ -6,14 +6,11 @@ Guidance for AI coding agents working in this repository. People are welcome to 
 
 Templates, examples and reference docs for building on EVE Frontier: Move contracts that extend the game's structures, scripts that call them, and dApps.
 
-This is the `cycle-8` branch. It merges into `main` when Cycle 8 goes live. It has two generations of code side by side:
+This is the `cycle-8` branch. It merges into `main` when Cycle 8 goes live. The current game's code (Cycle 7) is on `main`.
 
-| Area | For | World contracts |
-| --- | --- | --- |
-| [`examples/`](examples/) and the reference in [`docs/`](docs/README.md) | Cycle 8 | v1, run locally from a world-contracts snapshot image |
-| `move-contracts/`, `ts-scripts/`, `setup-world/`, `dapps/` and the flow guides in `docs/` | The current game | The Cycle 7 `world` package |
+In Cycle 8, builders can program **storage** (inventories) and **power** (power grids, generators and fuel). Gates, turrets and network nodes are not part of the Cycle 8 contracts, so don't write code for them. Extensions are replaced by **actions and requirements**: see [`examples/trading-post`](examples/trading-post/README.md) and [Writing Your Own Rules](docs/writing-rules.md).
 
-Cycle 8 code doesn't work with the Cycle 7 parts, and the other way round. Unless the user says otherwise, work in `examples/` and use the Cycle 8 docs.
+Work in `examples/` and use the docs in `docs/`. `dapps/` is a template not yet updated for Cycle 8.
 
 ## Where things are
 

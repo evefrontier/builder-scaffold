@@ -1,5 +1,8 @@
 # Reference DApp Starter Template
 
+> [!NOTE]
+> **Not yet updated for Cycle 8.** This template uses `@evefrontier/dapp-kit` 0.1.x, which reads the current game's assemblies. A Cycle 8 version of dapp-kit, which reads world entities instead, is in development but not yet published. This template moves to it once it is. For a working Cycle 8 dApp now, see the [trading post's dApp](../examples/trading-post/dapp/).
+
 This dApp was created using `@mysten/create-dapp` that sets up a basic React
 Client dApp using the following tools:
 
