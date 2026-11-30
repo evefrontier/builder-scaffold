@@ -5,7 +5,7 @@
     "main": "index.js",
     "type": "module",
     "scripts": {
-        "zklogin": "npx tsx zkLoginTransaction.ts",
+        "zklogin": "tsx zkLoginTransaction.ts",
         "test": "echo \"Error: no test specified\" && exit 1",
         "typecheck": "tsc --noEmit"
     },
@@ -20,6 +20,7 @@
         "typescript": "^5.9.3"
     },
     "devDependencies": {
-        "@types/node": "^26.6.11"
+        "@types/node": "^26.6.11",
+        "tsx": "^4.21.0"
     }
 }
