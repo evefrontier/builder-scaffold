@@ -5,6 +5,7 @@ packages:
   - trading-post/scripts
   - trading-post/dapp
   - power-automation
+  - dashboard
 
 onlyBuiltDependencies:
   - esbuild
