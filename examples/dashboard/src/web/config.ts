@@ -17,10 +17,15 @@ const config = __PAGE_CONFIG__
 
 // Resolve the @evefrontier MVR names the world SDK uses to the localnet package IDs.
 const packages: Record<string, string> = {}
-for (const [pkg, id] of Object.entries(config.world.packageOverrides ?? {})) packages[mvrName(config.world.env, pkg)] = id
+for (const [pkg, id] of Object.entries(config.world.packageOverrides ?? {}))
+  packages[mvrName(config.world.env, pkg)] = id
 
 export const source: DepotSource = {
-  client: new SuiGrpcClient({ network: 'localnet', baseUrl: config.rpcUrl, mvr: { overrides: { packages } } }),
+  client: new SuiGrpcClient({
+    network: 'localnet',
+    baseUrl: config.rpcUrl,
+    mvr: { overrides: { packages } },
+  }),
   world: config.world,
   depot: config.depot,
   reader: config.reader,

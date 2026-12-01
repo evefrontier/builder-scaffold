@@ -1,2 +1,5 @@
 allowBuilds:
   esbuild: true
+
+# Only install package versions published at least 36 hours ago (in minutes).
+minimumReleaseAge: 2160

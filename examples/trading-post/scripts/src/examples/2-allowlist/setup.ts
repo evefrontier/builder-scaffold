@@ -8,7 +8,12 @@
  *    by the same barter as example 1.
  */
 import { Transaction } from '@mysten/sui/transactions'
-import { execute, loadContext, report, requireTradePackage } from '../../lib/context.js'
+import {
+  execute,
+  loadContext,
+  report,
+  requireTradePackage,
+} from '../../lib/context.js'
 import { enableExample } from '../../lib/steps.js'
 import { ALLOWLIST } from '../rules.js'
 
@@ -22,15 +27,16 @@ if (!ctx.state.allowlist || !ctx.state.allowlistCap) {
   const cap = tx.moveCall({ target: `${pkg}::allowlist::create` })
   tx.transferObjects([cap], seller)
   const { created } = await execute(ctx, tx, ctx.seller)
-  ctx.saveState({
-    allowlist: created[`${pkg}::allowlist::Allowlist`],
-    allowlistCap: created[`${pkg}::allowlist::AllowlistAdminCap`],
-  })
-  report('Created an allowlist', {
-    allowlist: ctx.state.allowlist!,
-    'admin cap': ctx.state.allowlistCap!,
-  })
+  const allowlist = created[`${pkg}::allowlist::Allowlist`]
+  const allowlistCap = created[`${pkg}::allowlist::AllowlistAdminCap`]
+  if (!allowlist || !allowlistCap) {
+    throw new Error('the transaction did not create an allowlist and its cap')
+  }
+  ctx.saveState({ allowlist, allowlistCap })
+  report('Created an allowlist', { allowlist, 'admin cap': allowlistCap })
 }
+const { allowlist, allowlistCap } = ctx.state
+if (!allowlist || !allowlistCap) throw new Error('no allowlist saved')
 
 // 2. Add the buyer's character. The list holds character IDs, not wallet addresses.
 {
@@ -38,18 +44,25 @@ if (!ctx.state.allowlist || !ctx.state.allowlistCap) {
   tx.moveCall({
     target: `${pkg}::allowlist::add`,
     arguments: [
-      tx.object(ctx.state.allowlist!),
-      tx.object(ctx.state.allowlistCap!),
+      tx.object(allowlist),
+      tx.object(allowlistCap),
       tx.pure.id(ctx.buyerShip.character),
     ],
   })
   await execute(ctx, tx, ctx.seller)
-  report('Added the buyer to the allowlist', { character: ctx.buyerShip.character })
+  report('Added the buyer to the allowlist', {
+    character: ctx.buyerShip.character,
+  })
 }
 
 // 3. Enable the action.
 await enableExample(
   ctx,
   ALLOWLIST,
-  ALLOWLIST.rules({ items: ctx.items, inventory: ctx.post.inventory, seller, state: ctx.state }),
+  ALLOWLIST.rules({
+    items: ctx.items,
+    inventory: ctx.post.inventory,
+    seller,
+    state: ctx.state,
+  }),
 )

@@ -23,18 +23,27 @@ export interface Plan {
  * capacity left. A module that doesn't fit is switched off, and the walk goes
  * on, so a smaller module further down the order can still get power.
  */
-export function plan(capacity: bigint, modules: PlanModule[], order: string[]): Plan {
+export function plan(
+  capacity: bigint,
+  modules: PlanModule[],
+  order: string[],
+): Plan {
   const byKey = new Map(modules.map((m) => [m.key, m]))
   for (const key of order) {
-    if (!byKey.has(key)) throw new Error(`the order names "${key}", which is not a module on the station`)
+    if (!byKey.has(key))
+      throw new Error(
+        `the order names "${key}", which is not a module on the station`,
+      )
   }
   for (const m of modules) {
-    if (!order.includes(m.key)) throw new Error(`the order doesn't list "${m.key}"`)
+    if (!order.includes(m.key))
+      throw new Error(`the order doesn't list "${m.key}"`)
   }
 
   const result: Plan = { on: [], off: [], load: 0n }
   for (const key of order) {
-    const module = byKey.get(key)!
+    const module = byKey.get(key)
+    if (!module) continue // checked above: every key is a module
     if (result.load + module.powerReq <= capacity) {
       result.on.push(key)
       result.load += module.powerReq

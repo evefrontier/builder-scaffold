@@ -12,7 +12,11 @@ const modules = [
 const order = ['life_support', 'refinery', 'factory', 'lights']
 
 test('everything fits', () => {
-  assert.deepEqual(plan(100n * MW, modules, order), { on: order, off: [], load: 100n * MW })
+  assert.deepEqual(plan(100n * MW, modules, order), {
+    on: order,
+    off: [],
+    load: 100n * MW,
+  })
 })
 
 test('skips a module that does not fit and keeps a smaller one after it', () => {
@@ -25,7 +29,10 @@ test('skips a module that does not fit and keeps a smaller one after it', () => 
 
 test('the order decides who keeps power', () => {
   const lightsFirst = ['lights', 'factory', 'refinery', 'life_support']
-  assert.deepEqual(plan(50n * MW, modules, lightsFirst).on, ['lights', 'factory'])
+  assert.deepEqual(plan(50n * MW, modules, lightsFirst).on, [
+    'lights',
+    'factory',
+  ])
 })
 
 test('no capacity switches everything off', () => {
@@ -33,6 +40,12 @@ test('no capacity switches everything off', () => {
 })
 
 test('rejects an order that misses a module or names an unknown one', () => {
-  assert.throws(() => plan(MW, modules, ['life_support']), /doesn't list "refinery"/)
-  assert.throws(() => plan(MW, modules, [...order, 'shields']), /names "shields"/)
+  assert.throws(
+    () => plan(MW, modules, ['life_support']),
+    /doesn't list "refinery"/,
+  )
+  assert.throws(
+    () => plan(MW, modules, [...order, 'shields']),
+    /names "shields"/,
+  )
 })

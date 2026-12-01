@@ -1,5 +1,5 @@
-import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
+import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { GRAPHQL_URL, loadContext, RPC_URL } from './src/node/context'
 import type { PageConfig } from './src/web/config'
@@ -28,7 +28,10 @@ export default defineConfig({
   resolve: {
     // The world SDK's file-reading helpers import Node modules; see src/web/node-stubs.ts.
     alias: Object.fromEntries(
-      ['node:fs', 'node:path', 'node:url'].map((m) => [m, fileURLToPath(new URL('./src/web/node-stubs.ts', import.meta.url))]),
+      ['node:fs', 'node:path', 'node:url'].map((m) => [
+        m,
+        fileURLToPath(new URL('./src/web/node-stubs.ts', import.meta.url)),
+      ]),
     ),
   },
 })

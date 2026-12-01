@@ -8,12 +8,12 @@ The full walkthrough is **[Tutorial: Build a Dashboard with Alerts](TUTORIAL.md)
 
 ## What you build
 
-| Part | What it does | Code |
-| --- | --- | --- |
-| The reader | Reads the grid and the stock in one simulated transaction, and the events through GraphQL | [`src/shared/read.ts`](src/shared/read.ts) |
-| The alerts | Low fuel, grid off, and stock below a minimum | [`src/shared/alerts.ts`](src/shared/alerts.ts), with unit tests |
-| The web page | Shows it all and refreshes every 5 seconds | [`src/web/App.tsx`](src/web/App.tsx) |
-| The alerts script | Prints the alerts, and exits with status 1 if there are any, for a scheduled job or a bot | [`src/node/alerts.ts`](src/node/alerts.ts) |
+| Part              | What it does                                                                              | Code                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| The reader        | Reads the grid and the stock in one simulated transaction, and the events through GraphQL | [`src/shared/read.ts`](src/shared/read.ts)                      |
+| The alerts        | Low fuel, grid off, and stock below a minimum                                             | [`src/shared/alerts.ts`](src/shared/alerts.ts), with unit tests |
+| The web page      | Shows it all and refreshes every 5 seconds                                                | [`src/web/App.tsx`](src/web/App.tsx)                            |
+| The alerts script | Prints the alerts, and exits with status 1 if there are any, for a scheduled job or a bot | [`src/node/alerts.ts`](src/node/alerts.ts)                      |
 
 The page and the scripts share the reader and the alerts.
 
@@ -34,15 +34,15 @@ pnpm dev              # the web page, at http://localhost:5174
 
 Or one step at a time:
 
-| Command | Who | What it does |
-| --- | --- | --- |
-| `pnpm game:setup` | Game (stand-in) | Builds a depot with 100 ore, 30 parts, and about an hour of fuel |
-| `pnpm status` | Anyone | Prints the dashboard in the terminal |
-| `pnpm alerts` | Anyone | Prints the alerts. Exit status 1 if there are any |
-| `pnpm game:activity` | Game (stand-in) | 15 parts go out to the game and 20 ore come in |
-| `pnpm game:refuel` | Game (stand-in) | Adds 400 kg of fuel |
-| `pnpm dev` | | The web page |
-| `pnpm test` | | Unit tests for the alerts |
+| Command              | Who             | What it does                                                     |
+| -------------------- | --------------- | ---------------------------------------------------------------- |
+| `pnpm game:setup`    | Game (stand-in) | Builds a depot with 100 ore, 30 parts, and about an hour of fuel |
+| `pnpm status`        | Anyone          | Prints the dashboard in the terminal                             |
+| `pnpm alerts`        | Anyone          | Prints the alerts. Exit status 1 if there are any                |
+| `pnpm game:activity` | Game (stand-in) | 15 parts go out to the game and 20 ore come in                   |
+| `pnpm game:refuel`   | Game (stand-in) | Adds 400 kg of fuel                                              |
+| `pnpm dev`           |                 | The web page                                                     |
+| `pnpm test`          |                 | Unit tests for the alerts                                        |
 
 `pnpm all` expects a fresh local network: run `pnpm localnet:stop` and `pnpm localnet:start` first if you have run it before.
 

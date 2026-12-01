@@ -12,5 +12,10 @@ const ctx = loadContext()
 await enableExample(
   ctx,
   BARTER,
-  BARTER.rules({ items: ctx.items, inventory: ctx.post.inventory, seller: ctx.seller.toSuiAddress(), state: ctx.state }),
+  BARTER.rules({
+    items: ctx.items,
+    inventory: ctx.post.inventory,
+    seller: ctx.seller.toSuiAddress(),
+    state: ctx.state,
+  }),
 )

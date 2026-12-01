@@ -41,8 +41,22 @@ import {
   verifyOwner,
 } from '@evefrontier/world-sdk'
 import { Transaction } from '@mysten/sui/transactions'
-import { FUEL, FUEL_BAY, GENERATOR, IN_GAME_IDS, INVENTORY, ITEMS, TENANT } from '../../shared/depot.js'
-import { execute, executeSponsored, loadContext, localAccount, withDepotCap } from '../context.js'
+import {
+  FUEL,
+  FUEL_BAY,
+  GENERATOR,
+  IN_GAME_IDS,
+  INVENTORY,
+  ITEMS,
+  TENANT,
+} from '../../shared/depot.js'
+import {
+  execute,
+  executeSponsored,
+  loadContext,
+  localAccount,
+  withDepotCap,
+} from '../context.js'
 
 const ctx = loadContext()
 const admin = localAccount('ADMIN')
@@ -62,7 +76,13 @@ try {
 // 1. Variants, the owner's character, and the depot with its power.
 {
   const tx = new Transaction()
-  for (const item of ITEMS) registerVariant(tx, world, { key: item.key, kind: 'units', unitVolume: VALUE_SCALE / 10n, values: [] })
+  for (const item of ITEMS)
+    registerVariant(tx, world, {
+      key: item.key,
+      kind: 'units',
+      unitVolume: VALUE_SCALE / 10n,
+      values: [],
+    })
   registerVariant(tx, world, {
     key: FUEL,
     kind: 'mass',
@@ -74,7 +94,12 @@ try {
       { propertyId: 211, magnitude: 5n * VALUE_SCALE }, // volatility
     ],
   })
-  createCharacter(tx, world, { inGameId: IN_GAME_IDS.ownerCharacter, tenant: TENANT, tribeId: 0, owner: ctx.owner.toSuiAddress() })
+  createCharacter(tx, world, {
+    inGameId: IN_GAME_IDS.ownerCharacter,
+    tenant: TENANT,
+    tribeId: 0,
+    owner: ctx.owner.toSuiAddress(),
+  })
   // A storage unit: an entity with a power grid and an inventory of 10,000 m³.
   createStorageUnit(tx, world, {
     inGameId: IN_GAME_IDS.depot,
@@ -96,22 +121,48 @@ try {
     impulseLimit: 100n * POWER_SCALE,
     volatilityLimit: 1n,
   })
-  installFuelBay(tx, world, depot, { componentId: FUEL_BAY, capacity: 1_000n * VALUE_SCALE }) // 1,000 m³
+  installFuelBay(tx, world, depot, {
+    componentId: FUEL_BAY,
+    capacity: 1_000n * VALUE_SCALE,
+  }) // 1,000 m³
   installLayout(tx, world, depot, [{ sectionId: 1n, moduleIds: [GRID] }])
   setShell(tx, world, depot, SHELL, GRID)
-  for (const action of ['set_power_grid', 'set_generator', 'set_fuel_bay', 'set_desired_state']) {
-    enableAdminAction(tx, world, depot, action, [operateGridRequirement(tx, world)])
+  for (const action of [
+    'set_power_grid',
+    'set_generator',
+    'set_fuel_bay',
+    'set_desired_state',
+  ]) {
+    enableAdminAction(tx, world, depot, action, [
+      operateGridRequirement(tx, world),
+    ])
   }
-  enableAdminAction(tx, world, depot, 'deposit_fuel', [depositFuelRequirement(tx, world)])
+  enableAdminAction(tx, world, depot, 'deposit_fuel', [
+    depositFuelRequirement(tx, world),
+  ])
   // Bridging items between the game and the depot: the owner signs, the game sponsors.
-  enableAdminAction(tx, world, depot, `bridge_in_${INVENTORY}`, [ownerRequirement(tx, world), bridgeInRequirement(tx, world, INVENTORY, {})])
-  enableAdminAction(tx, world, depot, `bridge_out_${INVENTORY}`, [ownerRequirement(tx, world), bridgeOutRequirement(tx, world, INVENTORY, {})])
-  mintAccess(tx, world, { entity: ctx.character, owner: ctx.owner.toSuiAddress(), transferable: false })
+  enableAdminAction(tx, world, depot, `bridge_in_${INVENTORY}`, [
+    ownerRequirement(tx, world),
+    bridgeInRequirement(tx, world, INVENTORY, {}),
+  ])
+  enableAdminAction(tx, world, depot, `bridge_out_${INVENTORY}`, [
+    ownerRequirement(tx, world),
+    bridgeOutRequirement(tx, world, INVENTORY, {}),
+  ])
+  mintAccess(tx, world, {
+    entity: ctx.character,
+    owner: ctx.owner.toSuiAddress(),
+    transferable: false,
+  })
   await execute(ctx, tx, admin)
 }
 {
   const tx = new Transaction()
-  mintAccess(tx, world, { entity: ctx.depot, owner: ctx.character, transferable: true })
+  mintAccess(tx, world, {
+    entity: ctx.depot,
+    owner: ctx.character,
+    transferable: true,
+  })
   await execute(ctx, tx, admin)
   console.log('built the depot')
 }
@@ -124,26 +175,47 @@ try {
   await withDepotCap(ctx, tx, (cap) => {
     const fuel = interact(tx, world, depot, 'deposit_fuel')
     // Only enough for about an hour, so the low-fuel alert fires.
-    depositFuel(tx, world, depot, fuel, cap, { fuelBayId: FUEL_BAY, variant: deriveVariantId(world, FUEL), amount: 40n * MASS_UNIT })
+    depositFuel(tx, world, depot, fuel, cap, {
+      fuelBayId: FUEL_BAY,
+      variant: deriveVariantId(world, FUEL),
+      amount: 40n * MASS_UNIT,
+    })
     completeRequest(tx, world, depot, fuel)
     const steps: [string, (r: ReturnType<typeof interact>) => void][] = [
-      ['set_fuel_bay', (r) => setFuelBay(tx, world, depot, r, cap, FUEL_BAY, true)],
+      [
+        'set_fuel_bay',
+        (r) => setFuelBay(tx, world, depot, r, cap, FUEL_BAY, true),
+      ],
       ['set_power_grid', (r) => setPowerGrid(tx, world, depot, r, cap, true)],
-      ['set_generator', (r) => setGenerator(tx, world, depot, r, cap, GENERATOR, true)],
-      ['set_desired_state', (r) => setDesiredState(tx, world, depot, r, cap, INVENTORY, true)],
+      [
+        'set_generator',
+        (r) => setGenerator(tx, world, depot, r, cap, GENERATOR, true),
+      ],
+      [
+        'set_desired_state',
+        (r) => setDesiredState(tx, world, depot, r, cap, INVENTORY, true),
+      ],
     ]
     for (const [action, step] of steps) {
       const request = interact(tx, world, depot, action)
       step(request)
       completeRequest(tx, world, depot, request)
     }
-    for (const [item, quantity] of [[ITEMS[0], 100n], [ITEMS[1], 30n]] as const) {
+    for (const [item, quantity] of [
+      [ITEMS[0], 100n],
+      [ITEMS[1], 30n],
+    ] as const) {
       const request = interact(tx, world, depot, `bridge_in_${INVENTORY}`)
       verifyOwner(tx, world, depot, request, cap)
-      gameItemToChain(tx, world, depot, request, { variant: deriveVariantId(world, item.key), quantity })
+      gameItemToChain(tx, world, depot, request, {
+        variant: deriveVariantId(world, item.key),
+        quantity,
+      })
       completeRequest(tx, world, depot, request)
     }
   })
   await executeSponsored(ctx, tx, ctx.owner, sponsor)
-  console.log('fuelled the depot, switched it on, and moved in 100 ore and 30 parts')
+  console.log(
+    'fuelled the depot, switched it on, and moved in 100 ore and 30 parts',
+  )
 }

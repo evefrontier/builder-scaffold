@@ -20,20 +20,57 @@ export interface Module {
 const mw = (n: bigint) => n * POWER_SCALE
 
 export const MODULES: Module[] = [
-  { key: 'life_support', name: 'Life support', id: componentIdFromName('life_support'), powerReq: mw(30n) },
-  { key: 'refinery', name: 'Refinery', id: componentIdFromName('refinery'), powerReq: mw(40n) },
-  { key: 'factory', name: 'Factory', id: componentIdFromName('factory'), powerReq: mw(20n) },
-  { key: 'lights', name: 'Lights', id: componentIdFromName('lights'), powerReq: mw(10n) },
+  {
+    key: 'life_support',
+    name: 'Life support',
+    id: componentIdFromName('life_support'),
+    powerReq: mw(30n),
+  },
+  {
+    key: 'refinery',
+    name: 'Refinery',
+    id: componentIdFromName('refinery'),
+    powerReq: mw(40n),
+  },
+  {
+    key: 'factory',
+    name: 'Factory',
+    id: componentIdFromName('factory'),
+    powerReq: mw(20n),
+  },
+  {
+    key: 'lights',
+    name: 'Lights',
+    id: componentIdFromName('lights'),
+    powerReq: mw(10n),
+  },
 ]
 
 export const GENERATORS = [
-  { key: 'a', name: 'Generator A', id: componentIdFromName('generator_a'), maxOutput: mw(50n) },
-  { key: 'b', name: 'Generator B', id: componentIdFromName('generator_b'), maxOutput: mw(50n) },
+  {
+    key: 'a',
+    name: 'Generator A',
+    id: componentIdFromName('generator_a'),
+    maxOutput: mw(50n),
+  },
+  {
+    key: 'b',
+    name: 'Generator B',
+    id: componentIdFromName('generator_b'),
+    maxOutput: mw(50n),
+  },
 ]
 
 export const FUEL_BAY = componentIdFromName('fuel')
 
 /** Show a power value at POWER_SCALE as MW. */
+/** The module with this key. Throws if the station has none. */
+export function moduleByKey(key: string): Module {
+  const module = MODULES.find((m) => m.key === key)
+  if (!module) throw new Error(`the station has no module "${key}"`)
+  return module
+}
+
 export function formatMw(value: bigint): string {
   const whole = value / POWER_SCALE
   const tenths = (value % POWER_SCALE) / (POWER_SCALE / 10n)

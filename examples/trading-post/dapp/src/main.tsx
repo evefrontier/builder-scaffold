@@ -8,7 +8,10 @@ import { dAppKit } from './dapp-kit'
 
 const queryClient = new QueryClient()
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')
+if (!root) throw new Error('index.html has no #root element')
+
+createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       {/* The wallet connection. It uses the client in config.ts, which resolves

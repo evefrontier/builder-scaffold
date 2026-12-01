@@ -9,7 +9,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { deriveObjectId, loadWorldConfig, mvrName, type WorldConfig } from '@evefrontier/world-sdk'
+import {
+  deriveObjectId,
+  loadWorldConfig,
+  mvrName,
+  type WorldConfig,
+} from '@evefrontier/world-sdk'
 import type { Signer } from '@mysten/sui/cryptography'
 import { SuiGrpcClient } from '@mysten/sui/grpc'
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519'
@@ -44,7 +49,9 @@ type LocalAccount = 'ADMIN' | 'SPONSOR' | 'PLAYER_A'
 
 /** A localnet test account. These keys are public: never use them elsewhere. */
 export function localAccount(name: LocalAccount): Ed25519Keypair {
-  const file = JSON.parse(readFileSync(join(LOCALNET, 'accounts.json'), 'utf8')) as {
+  const file = JSON.parse(
+    readFileSync(join(LOCALNET, 'accounts.json'), 'utf8'),
+  ) as {
     accounts: Record<string, { privateKey: string }>
   }
   const key = file.accounts[name]?.privateKey
@@ -55,7 +62,9 @@ export function localAccount(name: LocalAccount): Ed25519Keypair {
 export function loadContext(): Context {
   const manifest = join(LOCALNET, 'world.json')
   if (!existsSync(manifest)) {
-    throw new Error(`${manifest} not found. Start the local network first: pnpm localnet:start`)
+    throw new Error(
+      `${manifest} not found. Start the local network first: pnpm localnet:start`,
+    )
   }
   const world = loadWorldConfig(manifest)
   // Resolve the @evefrontier MVR names to the localnet package IDs.
@@ -68,7 +77,8 @@ export function loadContext(): Context {
     baseUrl: 'http://127.0.0.1:9000',
     mvr: { overrides: { packages } },
   })
-  const id = (inGameId: bigint) => deriveObjectId(world, { id: inGameId, tenant: TENANT })
+  const id = (inGameId: bigint) =>
+    deriveObjectId(world, { id: inGameId, tenant: TENANT })
   return {
     world,
     client,
@@ -79,10 +89,19 @@ export function loadContext(): Context {
 }
 
 /** Sign and send `tx`, wait for it, and throw if it failed. */
-export async function execute(ctx: Context, tx: Transaction, signer: Signer): Promise<string> {
-  const result = await ctx.client.signAndExecuteTransaction({ transaction: tx, signer })
+export async function execute(
+  ctx: Context,
+  tx: Transaction,
+  signer: Signer,
+): Promise<string> {
+  const result = await ctx.client.signAndExecuteTransaction({
+    transaction: tx,
+    signer,
+  })
   if (result.$kind === 'FailedTransaction') {
-    throw new Error(`transaction failed: ${result.FailedTransaction.status.error?.message ?? 'unknown'}`)
+    throw new Error(
+      `transaction failed: ${result.FailedTransaction.status.error?.message ?? 'unknown'}`,
+    )
   }
   await ctx.client.waitForTransaction({ digest: result.Transaction.digest })
   return result.Transaction.digest
@@ -102,11 +121,18 @@ export async function executeSponsored(
   tx.setGasOwner(sponsor.toSuiAddress())
   const bytes = await tx.build({ client: ctx.client })
   const signatures = await Promise.all(
-    [sender, sponsor].map(async (s) => (await s.signTransaction(bytes)).signature),
+    [sender, sponsor].map(
+      async (s) => (await s.signTransaction(bytes)).signature,
+    ),
   )
-  const result = await ctx.client.executeTransaction({ transaction: bytes, signatures })
+  const result = await ctx.client.executeTransaction({
+    transaction: bytes,
+    signatures,
+  })
   if (result.$kind === 'FailedTransaction') {
-    throw new Error(`transaction failed: ${result.FailedTransaction.status.error?.message ?? 'unknown'}`)
+    throw new Error(
+      `transaction failed: ${result.FailedTransaction.status.error?.message ?? 'unknown'}`,
+    )
   }
   await ctx.client.waitForTransaction({ digest: result.Transaction.digest })
   return result.Transaction.digest
@@ -123,7 +149,8 @@ export async function simulateFailure(
 ): Promise<string | undefined> {
   tx.setSender(sender)
   const res = await ctx.client.simulateTransaction({ transaction: tx })
-  if (res.$kind === 'FailedTransaction') return res.FailedTransaction.status.error?.message ?? 'unknown error'
+  if (res.$kind === 'FailedTransaction')
+    return res.FailedTransaction.status.error?.message ?? 'unknown error'
   return undefined
 }
 

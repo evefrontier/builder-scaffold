@@ -26,7 +26,7 @@ Thanks for your interest in contributing. This project is open source and we wel
 
 ## Code and documentation guidelines
 
-**General** — Match the style and patterns of the code you're changing. Update the relevant README, tutorial and reference docs when you add or change behaviour. Run each example's checks before submitting: `pnpm typecheck`, `pnpm all`, and `pnpm move:test` or `pnpm test` where the example has them.
+**General** — Match the style and patterns of the code you're changing. Update the relevant README, tutorial and reference docs when you add or change behaviour. Run each example's checks before submitting: `pnpm typecheck`, `pnpm lint`, `pnpm all`, and `pnpm move:test` or `pnpm test` where the example has them.
 
 **By folder:**
 

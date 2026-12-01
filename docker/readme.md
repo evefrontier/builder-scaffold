@@ -61,15 +61,15 @@ For TS scripts and world-contracts, manually fill in the `.env` files with your 
 
 ## Useful commands
 
-| Task | Command |
-|------|---------|
-| View keys | `cat /workspace/builder-scaffold/docker/.env.sui` |
-| List addresses | `sui client addresses` |
-| Switch network | `sui client switch --env testnet` |
-| Import a key | `sui keytool import <key> ed25519` |
-| Stop local node | `pkill -f "sui start"` |
-| Generate world-contracts .env | `/workspace/scripts/generate-world-env.sh` |
-| Build a Move package | `cd <package folder> && sui move build -e testnet` |
+| Task                          | Command                                            |
+| ----------------------------- | -------------------------------------------------- |
+| View keys                     | `cat /workspace/builder-scaffold/docker/.env.sui`  |
+| List addresses                | `sui client addresses`                             |
+| Switch network                | `sui client switch --env testnet`                  |
+| Import a key                  | `sui keytool import <key> ed25519`                 |
+| Stop local node               | `pkill -f "sui start"`                             |
+| Generate world-contracts .env | `/workspace/scripts/generate-world-env.sh`         |
+| Build a Move package          | `cd <package folder> && sui move build -e testnet` |
 
 ## Connect to local node from host
 

@@ -16,12 +16,12 @@ The full walkthrough is **[Tutorial: Trade at a Trading Post](TUTORIAL.md)**. Th
 
 A **trading post**: a player's storage structure that other players trade with when they dock. Four examples, each building on the last:
 
-| # | Example | What it adds | Move code |
-| --- | --- | --- | --- |
-| 1 | Barter: 10 ore for 1 part | An owner action built from the game's inventory requirements | None |
-| 2 | Barter for allowlisted characters only | Your own requirement type: an allowlist | [`allowlist.move`](move/trade/sources/allowlist.move) |
-| 3 | Barter with a 5 EVE fee | Your own requirement type: a payment | [`payment.move`](move/trade/sources/payment.move) |
-| 4 | Shop: 1 part for 20 EVE | A payment instead of an item | Same as 3 |
+| #   | Example                                | What it adds                                                 | Move code                                             |
+| --- | -------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------- |
+| 1   | Barter: 10 ore for 1 part              | An owner action built from the game's inventory requirements | None                                                  |
+| 2   | Barter for allowlisted characters only | Your own requirement type: an allowlist                      | [`allowlist.move`](move/trade/sources/allowlist.move) |
+| 3   | Barter with a 5 EVE fee                | Your own requirement type: a payment                         | [`payment.move`](move/trade/sources/payment.move)     |
+| 4   | Shop: 1 part for 20 EVE                | A payment instead of an item                                 | Same as 3                                             |
 
 Then a **dApp** in [`dapp/`](dapp/) shows the trading post's stock, finds your docked ship, and runs any of the four trades from the browser.
 
@@ -44,16 +44,16 @@ pnpm all              # every step below, in order, stopping at the first failur
 
 Or one step at a time:
 
-| Step | Who | What it does |
-| --- | --- | --- |
-| `pnpm game:setup` | The game (localnet only) | Creates the trading post and two ships, powers them, loads items, docks the ships, and gives the players EVE |
-| `pnpm publish:trade` | Seller | Publishes [`move/trade`](move/trade) |
-| `pnpm 1:setup`, `pnpm 1:trade` | Seller, then buyer | Example 1 |
-| `pnpm 2:setup`, `pnpm 2:trade` | Seller, then buyer | Example 2 |
-| `pnpm 3:setup`, `pnpm 3:trade` | Seller, then buyer | Example 3 |
-| `pnpm 4:setup`, `pnpm 4:trade` | Seller, then buyer | Example 4 |
-| `pnpm balances` | Anyone | Prints the item and EVE balances |
-| `pnpm dapp` | Buyer | Starts the dApp at http://localhost:5173 |
+| Step                           | Who                      | What it does                                                                                                 |
+| ------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `pnpm game:setup`              | The game (localnet only) | Creates the trading post and two ships, powers them, loads items, docks the ships, and gives the players EVE |
+| `pnpm publish:trade`           | Seller                   | Publishes [`move/trade`](move/trade)                                                                         |
+| `pnpm 1:setup`, `pnpm 1:trade` | Seller, then buyer       | Example 1                                                                                                    |
+| `pnpm 2:setup`, `pnpm 2:trade` | Seller, then buyer       | Example 2                                                                                                    |
+| `pnpm 3:setup`, `pnpm 3:trade` | Seller, then buyer       | Example 3                                                                                                    |
+| `pnpm 4:setup`, `pnpm 4:trade` | Seller, then buyer       | Example 4                                                                                                    |
+| `pnpm balances`                | Anyone                   | Prints the item and EVE balances                                                                             |
+| `pnpm dapp`                    | Buyer                    | Starts the dApp at http://localhost:5173                                                                     |
 
 Each `trade` step prints balances before and after, checks that they moved by exactly what the action says, and then checks that a bad trade is refused (asking for too much, a player who isn't on the allowlist, or the wrong payment).
 
@@ -78,12 +78,12 @@ How snapshot images are run and built is in world-contracts' [Docker README](htt
 
 The local network has public test accounts. Their keys are in `examples/vendor/localnet/accounts.json`. **Never use them anywhere else.**
 
-| Account | Role |
-| --- | --- |
-| `PLAYER_A` | Seller: owns the trading post |
-| `PLAYER_B` | Buyer: owns a ship docked at the trading post, on the allowlist |
-| `PLAYER_C` | Outsider: owns a docked ship, not on the allowlist |
-| `ADMIN`, `SPONSOR`, `EXCHANGE` | The game, used only by `game:setup` |
+| Account                        | Role                                                            |
+| ------------------------------ | --------------------------------------------------------------- |
+| `PLAYER_A`                     | Seller: owns the trading post                                   |
+| `PLAYER_B`                     | Buyer: owns a ship docked at the trading post, on the allowlist |
+| `PLAYER_C`                     | Outsider: owns a docked ship, not on the allowlist              |
+| `ADMIN`, `SPONSOR`, `EXCHANGE` | The game, used only by `game:setup`                             |
 
 ## Layout
 
@@ -116,7 +116,9 @@ The local network runs Sui's GraphQL service. Open <http://127.0.0.1:9125/graphq
   events(last: 10, filter: { type: "<trade package ID>::payment::Paid" }) {
     nodes {
       timestamp
-      contents { json }
+      contents {
+        json
+      }
     }
   }
 }

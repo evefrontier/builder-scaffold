@@ -6,6 +6,8 @@
     "localnet:start": "node ../localnet/localnet.ts start",
     "localnet:stop": "node ../localnet/localnet.ts stop",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.web.json",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
     "test": "tsx --test src/alerts.test.ts",
     "game:setup": "tsx src/node/game/setup.ts",
     "game:activity": "tsx src/node/game/activity.ts",
@@ -28,7 +30,7 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.0",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vite": "^7.2.0"
   }
 }

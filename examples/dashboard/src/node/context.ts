@@ -46,7 +46,9 @@ type LocalAccount = 'ADMIN' | 'SPONSOR' | 'PLAYER_A'
 
 /** A localnet test account. These keys are public: never use them elsewhere. */
 export function localAccount(name: LocalAccount): Ed25519Keypair {
-  const file = JSON.parse(readFileSync(join(LOCALNET, 'accounts.json'), 'utf8')) as {
+  const file = JSON.parse(
+    readFileSync(join(LOCALNET, 'accounts.json'), 'utf8'),
+  ) as {
     accounts: Record<string, { privateKey: string }>
   }
   const key = file.accounts[name]?.privateKey
@@ -57,7 +59,9 @@ export function localAccount(name: LocalAccount): Ed25519Keypair {
 export function loadContext(): Context {
   const manifest = join(LOCALNET, 'world.json')
   if (!existsSync(manifest)) {
-    throw new Error(`${manifest} not found. Start the local network first: pnpm localnet:start`)
+    throw new Error(
+      `${manifest} not found. Start the local network first: pnpm localnet:start`,
+    )
   }
   const world = loadWorldConfig(manifest)
   const { packages } = JSON.parse(readFileSync(manifest, 'utf8')) as {
@@ -65,9 +69,15 @@ export function loadContext(): Context {
   }
   // Resolve the @evefrontier MVR names to the localnet package IDs.
   const mvr: Record<string, string> = {}
-  for (const [pkg, id] of Object.entries(world.packageOverrides ?? {})) mvr[mvrName(world.env, pkg)] = id
-  const client = new SuiGrpcClient({ network: 'localnet', baseUrl: RPC_URL, mvr: { overrides: { packages: mvr } } })
-  const id = (inGameId: bigint) => deriveObjectId(world, { id: inGameId, tenant: TENANT })
+  for (const [pkg, id] of Object.entries(world.packageOverrides ?? {}))
+    mvr[mvrName(world.env, pkg)] = id
+  const client = new SuiGrpcClient({
+    network: 'localnet',
+    baseUrl: RPC_URL,
+    mvr: { overrides: { packages: mvr } },
+  })
+  const id = (inGameId: bigint) =>
+    deriveObjectId(world, { id: inGameId, tenant: TENANT })
   const owner = localAccount('PLAYER_A')
   const depot = id(IN_GAME_IDS.depot)
   return {
@@ -82,43 +92,80 @@ export function loadContext(): Context {
       depot,
       reader: owner.toSuiAddress(),
       graphqlUrl: GRAPHQL_URL,
-      eventPackages: { inventory: packages.inventory.originalId, power: packages.power.originalId },
+      eventPackages: {
+        inventory: packages.inventory.originalId,
+        power: packages.power.originalId,
+      },
     },
   }
 }
 
 /** Sign and send `tx`, wait for it, and throw if it failed. */
-export async function execute(ctx: Context, tx: Transaction, signer: Signer): Promise<void> {
-  const result = await ctx.client.signAndExecuteTransaction({ transaction: tx, signer })
+export async function execute(
+  ctx: Context,
+  tx: Transaction,
+  signer: Signer,
+): Promise<void> {
+  const result = await ctx.client.signAndExecuteTransaction({
+    transaction: tx,
+    signer,
+  })
   if (result.$kind === 'FailedTransaction') {
-    throw new Error(`transaction failed: ${result.FailedTransaction.status.error?.message ?? 'unknown'}`)
+    throw new Error(
+      `transaction failed: ${result.FailedTransaction.status.error?.message ?? 'unknown'}`,
+    )
   }
   await ctx.client.waitForTransaction({ digest: result.Transaction.digest })
 }
 
 /** Send `tx` from `sender` with `sponsor` paying gas, as the game does for game actions. */
-export async function executeSponsored(ctx: Context, tx: Transaction, sender: Signer, sponsor: Signer): Promise<void> {
+export async function executeSponsored(
+  ctx: Context,
+  tx: Transaction,
+  sender: Signer,
+  sponsor: Signer,
+): Promise<void> {
   tx.setSender(sender.toSuiAddress())
   tx.setGasOwner(sponsor.toSuiAddress())
   const bytes = await tx.build({ client: ctx.client })
-  const signatures = await Promise.all([sender, sponsor].map(async (s) => (await s.signTransaction(bytes)).signature))
-  const result = await ctx.client.executeTransaction({ transaction: bytes, signatures })
+  const signatures = await Promise.all(
+    [sender, sponsor].map(
+      async (s) => (await s.signTransaction(bytes)).signature,
+    ),
+  )
+  const result = await ctx.client.executeTransaction({
+    transaction: bytes,
+    signatures,
+  })
   if (result.$kind === 'FailedTransaction') {
-    throw new Error(`transaction failed: ${result.FailedTransaction.status.error?.message ?? 'unknown'}`)
+    throw new Error(
+      `transaction failed: ${result.FailedTransaction.status.error?.message ?? 'unknown'}`,
+    )
   }
   await ctx.client.waitForTransaction({ digest: result.Transaction.digest })
 }
 
 /** The `AccessCap` for `entity` held by `owner` (a wallet or a character). */
 async function findAccessCap(ctx: Context, owner: string, entity: string) {
-  const core = ctx.world.packageOverrides?.core ?? mvrName(ctx.world.env, 'core')
+  const core =
+    ctx.world.packageOverrides?.core ?? mvrName(ctx.world.env, 'core')
   let cursor: string | null = null
   do {
-    const page: Awaited<ReturnType<typeof ctx.client.core.listOwnedObjects<{ json: true }>>> =
-      await ctx.client.core.listOwnedObjects({ owner, type: `${core}::access_cap::AccessCap`, include: { json: true }, cursor })
+    const page: Awaited<
+      ReturnType<typeof ctx.client.core.listOwnedObjects<{ json: true }>>
+    > = await ctx.client.core.listOwnedObjects({
+      owner,
+      type: `${core}::access_cap::AccessCap`,
+      include: { json: true },
+      cursor,
+    })
     for (const object of page.objects) {
       if ((object.json as { entity?: string } | null)?.entity === entity) {
-        return { objectId: object.objectId, version: object.version, digest: object.digest }
+        return {
+          objectId: object.objectId,
+          version: object.version,
+          digest: object.digest,
+        }
       }
     }
     cursor = page.hasNextPage ? page.cursor : null
@@ -127,11 +174,25 @@ async function findAccessCap(ctx: Context, owner: string, entity: string) {
 }
 
 /** Borrow the depot's cap from the owner's character, run `body` with it, and put it back, all in `tx`. */
-export async function withDepotCap(ctx: Context, tx: Transaction, body: (cap: TransactionArgument) => void): Promise<void> {
-  const characterCap = await findAccessCap(ctx, ctx.owner.toSuiAddress(), ctx.character)
+export async function withDepotCap(
+  ctx: Context,
+  tx: Transaction,
+  body: (cap: TransactionArgument) => void,
+): Promise<void> {
+  const characterCap = await findAccessCap(
+    ctx,
+    ctx.owner.toSuiAddress(),
+    ctx.character,
+  )
   const depotCap = await findAccessCap(ctx, ctx.character, ctx.depot)
   const character = tx.object(ctx.character)
-  const [cap, receipt] = borrowAccess(tx, ctx.world, character, tx.object(characterCap.objectId), depotCap)
+  const [cap, receipt] = borrowAccess(
+    tx,
+    ctx.world,
+    character,
+    tx.object(characterCap.objectId),
+    depotCap,
+  )
   body(cap)
   returnAccess(tx, ctx.world, character, cap, receipt)
 }

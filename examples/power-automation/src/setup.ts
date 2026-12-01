@@ -47,7 +47,13 @@ async function hasOwnerAction(name: string): Promise<boolean> {
     target: `${mvrName(ctx.world.env, 'core')}::entity::has_owner_action`,
     arguments: [read.object(ctx.station), read.pure.string(name)],
   })
-  const res = await ctx.client.simulateTransaction({ transaction: read, include: { commandResults: true } })
-  if (res.$kind === 'FailedTransaction') throw new Error('could not read the station\'s actions')
-  return bcs.bool().parse(res.commandResults![0].returnValues[0].bcs)
+  const res = await ctx.client.simulateTransaction({
+    transaction: read,
+    include: { commandResults: true },
+  })
+  if (res.$kind === 'FailedTransaction')
+    throw new Error("could not read the station's actions")
+  const result = res.commandResults?.[0]?.returnValues[0]?.bcs
+  if (!result) throw new Error("could not read the station's actions")
+  return bcs.bool().parse(result)
 }

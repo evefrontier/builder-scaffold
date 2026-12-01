@@ -1,6 +1,6 @@
 import type { WorldConfig } from '@evefrontier/world-sdk'
-import type { State } from 'frontier-trade-scripts/context'
 import { SuiGrpcClient } from '@mysten/sui/grpc'
+import type { State } from 'frontier-trade-scripts/context'
 import { type OwnedAssembly, parseItem } from 'frontier-trade-scripts/world'
 
 /** Built by vite.config.ts from the same files the scripts read. */
@@ -42,10 +42,14 @@ export const client = new SuiGrpcClient({
       ? {
           overrides: {
             packages: Object.fromEntries(
-              Object.entries(config.world.packageOverrides ?? {}).map(([pkg, id]) => [
-                pkg === 'currency' ? '@evefrontier/currency' : `@evefrontier/world-${pkg.replace(/_/g, '-')}`,
-                id,
-              ]),
+              Object.entries(config.world.packageOverrides ?? {}).map(
+                ([pkg, id]) => [
+                  pkg === 'currency'
+                    ? '@evefrontier/currency'
+                    : `@evefrontier/world-${pkg.replace(/_/g, '-')}`,
+                  id,
+                ],
+              ),
             ),
           },
         }

@@ -7,13 +7,13 @@ import {
   completeRequest,
   interact,
   mvrName,
+  type ProjectedSnapshot,
   parseProjectedSnapshot,
   projectedSnapshot,
   returnAccess,
   setDesiredState,
   setGenerator,
   setPowerGrid,
-  type ProjectedSnapshot,
   type WorldConfig,
 } from '@evefrontier/world-sdk'
 import type { ClientWithCoreApi } from '@mysten/sui/client'
@@ -33,11 +33,18 @@ export async function readGrid(ctx: Context): Promise<ProjectedSnapshot> {
   const tx = new Transaction()
   tx.setSender(ctx.owner.toSuiAddress())
   projectedSnapshot(tx, ctx.world, tx.object(ctx.station))
-  const res = await ctx.client.simulateTransaction({ transaction: tx, include: { commandResults: true } })
+  const res = await ctx.client.simulateTransaction({
+    transaction: tx,
+    include: { commandResults: true },
+  })
   if (res.$kind === 'FailedTransaction') {
-    throw new Error(`could not read the grid: ${res.FailedTransaction.status.error?.message ?? 'unknown'}`)
+    throw new Error(
+      `could not read the grid: ${res.FailedTransaction.status.error?.message ?? 'unknown'}`,
+    )
   }
-  return parseProjectedSnapshot(res.commandResults![0].returnValues[0].bcs)
+  const bcs = res.commandResults?.[0]?.returnValues[0]?.bcs
+  if (!bcs) throw new Error('could not read the grid: no results')
+  return parseProjectedSnapshot(bcs)
 }
 
 interface CapObjectRef {
@@ -56,16 +63,21 @@ async function findAccessCap(
   const core = world.packageOverrides?.core ?? mvrName(world.env, 'core')
   let cursor: string | null = null
   do {
-    const page: Awaited<ReturnType<typeof client.core.listOwnedObjects<{ json: true }>>> =
-      await client.core.listOwnedObjects({
-        owner,
-        type: `${core}::access_cap::AccessCap`,
-        include: { json: true },
-        cursor,
-      })
+    const page: Awaited<
+      ReturnType<typeof client.core.listOwnedObjects<{ json: true }>>
+    > = await client.core.listOwnedObjects({
+      owner,
+      type: `${core}::access_cap::AccessCap`,
+      include: { json: true },
+      cursor,
+    })
     for (const object of page.objects) {
       if ((object.json as { entity?: string } | null)?.entity === entity) {
-        return { objectId: object.objectId, version: object.version, digest: object.digest }
+        return {
+          objectId: object.objectId,
+          version: object.version,
+          digest: object.digest,
+        }
       }
     }
     cursor = page.hasNextPage ? page.cursor : null
@@ -83,10 +95,26 @@ export async function withStationCap(
   tx: Transaction,
   body: (cap: TransactionArgument) => void,
 ): Promise<void> {
-  const characterCap = await findAccessCap(ctx.client, ctx.world, ctx.owner.toSuiAddress(), ctx.character)
-  const stationCap = await findAccessCap(ctx.client, ctx.world, ctx.character, ctx.station)
+  const characterCap = await findAccessCap(
+    ctx.client,
+    ctx.world,
+    ctx.owner.toSuiAddress(),
+    ctx.character,
+  )
+  const stationCap = await findAccessCap(
+    ctx.client,
+    ctx.world,
+    ctx.character,
+    ctx.station,
+  )
   const character = tx.object(ctx.character)
-  const [cap, receipt] = borrowAccess(tx, ctx.world, character, tx.object(characterCap.objectId), stationCap)
+  const [cap, receipt] = borrowAccess(
+    tx,
+    ctx.world,
+    character,
+    tx.object(characterCap.objectId),
+    stationCap,
+  )
   body(cap)
   returnAccess(tx, ctx.world, character, cap, receipt)
 }
@@ -95,7 +123,12 @@ export async function withStationCap(
  * Switch a module on through `AUTO_SWITCH`. If the grid can't power it, this
  * aborts with `EWouldOverload` instead of tripping the grid.
  */
-export function switchModuleOn(ctx: Context, tx: Transaction, cap: TransactionArgument, moduleId: bigint): void {
+export function switchModuleOn(
+  ctx: Context,
+  tx: Transaction,
+  cap: TransactionArgument,
+  moduleId: bigint,
+): void {
   const station = tx.object(ctx.station)
   const request = interact(tx, ctx.world, station, AUTO_SWITCH)
   setDesiredState(tx, ctx.world, station, request, cap, moduleId, true)
@@ -109,7 +142,12 @@ export function switchModuleOn(ctx: Context, tx: Transaction, cap: TransactionAr
  * while shedding: until the last module is off, the load can still be too
  * high, and the check would refuse each step.
  */
-export function switchModuleOff(ctx: Context, tx: Transaction, cap: TransactionArgument, moduleId: bigint): void {
+export function switchModuleOff(
+  ctx: Context,
+  tx: Transaction,
+  cap: TransactionArgument,
+  moduleId: bigint,
+): void {
   const station = tx.object(ctx.station)
   const request = interact(tx, ctx.world, station, 'set_desired_state')
   setDesiredState(tx, ctx.world, station, request, cap, moduleId, false)
@@ -117,7 +155,11 @@ export function switchModuleOff(ctx: Context, tx: Transaction, cap: TransactionA
 }
 
 /** Switch the whole grid on, with the game's `set_power_grid` action. After a trip, this is the only way back. */
-export function switchGridOn(ctx: Context, tx: Transaction, cap: TransactionArgument): void {
+export function switchGridOn(
+  ctx: Context,
+  tx: Transaction,
+  cap: TransactionArgument,
+): void {
   const station = tx.object(ctx.station)
   const request = interact(tx, ctx.world, station, 'set_power_grid')
   setPowerGrid(tx, ctx.world, station, request, cap, true)

@@ -34,12 +34,13 @@ pnpm install          # after localnet:start, which provides the world SDK
 pnpm all              # every step, each checking its own result
 pnpm move:test        # Move unit tests, inside the local network's container
 pnpm typecheck
+pnpm lint             # Biome: lint and format check (pnpm lint:fix to fix)
 pnpm localnet:stop    # removes the network and all its state
 ```
 
 You need Docker, Node.js 26 or later and pnpm 12 or later. You don't need the Sui CLI: on localnet the Sui commands run inside the container. The commands work the same on macOS, Linux and Windows.
 
-To check a change, run `pnpm typecheck`, `pnpm move:test` and `pnpm all`. If an example has a `TUTORIAL.md`, its code blocks quote the code: when you change quoted code, update the tutorial to match.
+To check a change, run `pnpm typecheck`, `pnpm lint`, `pnpm move:test` and `pnpm all`. Biome formats and lints the code with the settings in the root `biome.json`; `pnpm lint:fix` applies its fixes. If an example has a `TUTORIAL.md`, its code blocks quote the code: when you change quoted code, update the tutorial to match.
 
 ## Safety
 

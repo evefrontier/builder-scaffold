@@ -56,9 +56,16 @@ projectedSnapshot(tx, source.world, depot)
 // balanceOf adds a command that builds the variant key before the read, so
 // note which command each read is.
 const balanceCommands = ITEMS.map(
-  (item) => balanceOf(tx, source.world, depot, { componentId: INVENTORY, key: item.key }).Result,
+  (item) =>
+    balanceOf(tx, source.world, depot, {
+      componentId: INVENTORY,
+      key: item.key,
+    }).Result,
 )
-const res = await source.client.simulateTransaction({ transaction: tx, include: { commandResults: true } })
+const res = await source.client.simulateTransaction({
+  transaction: tx,
+  include: { commandResults: true },
+})
 ```
 
 `projected_snapshot` returns the whole grid **as of now**: it works out how much fuel has burned since the chain last recorded it, so its numbers are current, not as of the last transaction. That matters for fuel, which burns all the time without any event.
@@ -77,7 +84,11 @@ GraphQL can filter events by module, so one query per module covers all its even
 
 ```ts
 // src/shared/read.ts (readEvents, simplified)
-const modules = [`${inventory}::item`, `${power}::grid_fuel`, `${power}::power_grid`]
+const modules = [
+  `${inventory}::item`,
+  `${power}::grid_fuel`,
+  `${power}::power_grid`,
+]
 for (const type of modules) {
   const response = await fetch(source.graphqlUrl, {
     method: 'POST',
@@ -112,22 +123,35 @@ The alert rules are one pure function, with no chain access, so they have unit t
 
 ```ts
 // src/shared/alerts.ts
-export function alerts(reading: DepotReading, settings: AlertSettings, nowMs: number): Alert[] {
+export function alerts(
+  reading: DepotReading,
+  settings: AlertSettings,
+  nowMs: number,
+): Alert[] {
   const result: Alert[] = []
   if (!reading.gridOn) {
-    result.push({ level: 'critical', message: 'The grid is off: nothing in the depot has power' })
+    result.push({
+      level: 'critical',
+      message: 'The grid is off: nothing in the depot has power',
+    })
   }
   if (reading.fuelRunsOutAt !== null) {
     const hoursLeft = (Number(reading.fuelRunsOutAt) - nowMs) / 3_600_000
     if (hoursLeft <= 0) {
       result.push({ level: 'critical', message: 'The fuel has run out' })
     } else if (hoursLeft < settings.fuelWarningHours) {
-      result.push({ level: 'warning', message: `Fuel runs out in ${formatHours(hoursLeft)}` })
+      result.push({
+        level: 'warning',
+        message: `Fuel runs out in ${formatHours(hoursLeft)}`,
+      })
     }
   }
   for (const item of reading.stock) {
     if (item.quantity < item.minimum) {
-      result.push({ level: 'warning', message: `${item.name} is low: ${item.quantity} left, minimum ${item.minimum}` })
+      result.push({
+        level: 'warning',
+        message: `${item.name} is low: ${item.quantity} left, minimum ${item.minimum}`,
+      })
     }
   }
   return result

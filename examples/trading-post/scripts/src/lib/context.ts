@@ -12,10 +12,10 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   deriveObjectId,
+  type Env,
   getWorldConfig,
   loadWorldConfig,
   mvrName,
-  type Env,
   type VariantKeyInput,
   type WorldConfig,
 } from '@evefrontier/world-sdk'
@@ -43,7 +43,9 @@ function networkFromArgs(): Network {
   const args = process.argv
   const i = args.indexOf('--network')
   const value =
-    (i >= 0 ? args[i + 1] : args.find((a) => a.startsWith('--network='))?.slice(10)) ??
+    (i >= 0
+      ? args[i + 1]
+      : args.find((a) => a.startsWith('--network='))?.slice(10)) ??
     process.env.NETWORK ??
     'localnet'
   if (value !== 'localnet' && value !== 'testnet') {
@@ -118,7 +120,13 @@ export const LOCAL_ITEMS: Items = {
   parts: { tenant: LOCAL_TENANT, typeId: 100002n, variantId: 0n },
 }
 
-type LocalAccount = 'ADMIN' | 'SPONSOR' | 'EXCHANGE' | 'PLAYER_A' | 'PLAYER_B' | 'PLAYER_C'
+type LocalAccount =
+  | 'ADMIN'
+  | 'SPONSOR'
+  | 'EXCHANGE'
+  | 'PLAYER_A'
+  | 'PLAYER_B'
+  | 'PLAYER_C'
 
 /** A localnet genesis account. These keys are public: never use them elsewhere. */
 export function localAccount(name: LocalAccount): Ed25519Keypair {
@@ -133,7 +141,9 @@ export function localAccount(name: LocalAccount): Ed25519Keypair {
 function localWorld(): WorldConfig {
   const manifest = join(LOCALNET, 'world.json')
   if (!existsSync(manifest)) {
-    throw new Error(`${manifest} not found. Start the local network first: pnpm localnet:start`)
+    throw new Error(
+      `${manifest} not found. Start the local network first: pnpm localnet:start`,
+    )
   }
   return loadWorldConfig(manifest)
 }
@@ -169,7 +179,10 @@ function localContext(): Omit<Context, 'state' | 'saveState'> {
     outsider: localAccount('PLAYER_C'),
     post: assembly(LOCAL_ASSEMBLIES.tradingPost, LOCAL_CHARACTERS.PLAYER_A),
     buyerShip: assembly(LOCAL_ASSEMBLIES.buyerShip, LOCAL_CHARACTERS.PLAYER_B),
-    outsiderShip: assembly(LOCAL_ASSEMBLIES.outsiderShip, LOCAL_CHARACTERS.PLAYER_C),
+    outsiderShip: assembly(
+      LOCAL_ASSEMBLIES.outsiderShip,
+      LOCAL_CHARACTERS.PLAYER_C,
+    ),
     items: LOCAL_ITEMS,
   }
 }
@@ -191,13 +204,19 @@ interface TestnetFile {
 type RawItem = { tenant: string; typeId: string; variantId: string }
 
 function parseItem(raw: RawItem): VariantKeyInput {
-  return { tenant: raw.tenant, typeId: BigInt(raw.typeId), variantId: BigInt(raw.variantId) }
+  return {
+    tenant: raw.tenant,
+    typeId: BigInt(raw.typeId),
+    variantId: BigInt(raw.variantId),
+  }
 }
 
 function testnetContext(): Omit<Context, 'state' | 'saveState'> {
   const path = join(ROOT, 'scripts/testnet.json')
   if (!existsSync(path)) {
-    throw new Error(`${path} not found. Copy scripts/testnet.example.json and fill it in.`)
+    throw new Error(
+      `${path} not found. Copy scripts/testnet.example.json and fill it in.`,
+    )
   }
   const file = JSON.parse(readFileSync(path, 'utf8')) as TestnetFile
   const envFile = join(ROOT, 'scripts/.env')
@@ -205,7 +224,9 @@ function testnetContext(): Omit<Context, 'state' | 'saveState'> {
   const sellerKey = process.env.SELLER_PRIVATE_KEY
   const buyerKey = process.env.BUYER_PRIVATE_KEY
   if (!sellerKey || !buyerKey) {
-    throw new Error('Set SELLER_PRIVATE_KEY and BUYER_PRIVATE_KEY (suiprivkey1...) in scripts/.env')
+    throw new Error(
+      'Set SELLER_PRIVATE_KEY and BUYER_PRIVATE_KEY (suiprivkey1...) in scripts/.env',
+    )
   }
   const world = getWorldConfig(file.worldEnv)
   const assembly = (a: TestnetFile['post']): OwnedAssembly => ({
@@ -225,7 +246,10 @@ function testnetContext(): Omit<Context, 'state' | 'saveState'> {
     buyer: Ed25519Keypair.fromSecretKey(buyerKey),
     post: assembly(file.post),
     buyerShip: assembly(file.buyerShip),
-    items: { ore: parseItem(file.items.ore), parts: parseItem(file.items.parts) },
+    items: {
+      ore: parseItem(file.items.ore),
+      parts: parseItem(file.items.parts),
+    },
   }
 }
 
@@ -252,7 +276,9 @@ export function loadContext(): Context {
 /** The published trade package's ID, or a hint to publish it first. */
 export function requireTradePackage(ctx: Context): string {
   if (!ctx.state.tradePackage) {
-    throw new Error('The trade package is not published yet. Run: pnpm publish:trade')
+    throw new Error(
+      'The trade package is not published yet. Run: pnpm publish:trade',
+    )
   }
   return ctx.state.tradePackage
 }
@@ -309,7 +335,9 @@ export async function executeSponsored(
   tx.setGasOwner(sponsor.toSuiAddress())
   const bytes = await tx.build({ client: ctx.client })
   const signatures = await Promise.all(
-    [sender, sponsor].map(async (s) => (await s.signTransaction(bytes)).signature),
+    [sender, sponsor].map(
+      async (s) => (await s.signTransaction(bytes)).signature,
+    ),
   )
   const result = await ctx.client.executeTransaction({
     transaction: bytes,
@@ -343,10 +371,14 @@ export async function simulateFailure(
 }
 
 /** Print a heading and a two-column table. */
-export function report(title: string, rows: Record<string, string | bigint | number>): void {
+export function report(
+  title: string,
+  rows: Record<string, string | bigint | number>,
+): void {
   console.log(`\n${title}`)
   const width = Math.max(...Object.keys(rows).map((k) => k.length))
-  for (const [k, v] of Object.entries(rows)) console.log(`  ${k.padEnd(width)}  ${v}`)
+  for (const [k, v] of Object.entries(rows))
+    console.log(`  ${k.padEnd(width)}  ${v}`)
 }
 
 /** Throw with `message` unless `condition` holds. */

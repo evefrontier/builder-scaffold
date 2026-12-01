@@ -5,9 +5,9 @@
  */
 import {
   balanceOf,
+  type ProjectedSnapshot,
   parseProjectedSnapshot,
   projectedSnapshot,
-  type ProjectedSnapshot,
   type WorldConfig,
 } from '@evefrontier/world-sdk'
 import { bcs } from '@mysten/sui/bcs'
@@ -53,17 +53,29 @@ export async function readDepot(source: DepotSource): Promise<Depot> {
   // balanceOf adds a command that builds the variant key before the read, so
   // note which command each read is.
   const balanceCommands = ITEMS.map(
-    (item) => balanceOf(tx, source.world, depot, { componentId: INVENTORY, key: item.key }).Result,
+    (item) =>
+      balanceOf(tx, source.world, depot, {
+        componentId: INVENTORY,
+        key: item.key,
+      }).Result,
   )
-  const res = await source.client.simulateTransaction({ transaction: tx, include: { commandResults: true } })
+  const res = await source.client.simulateTransaction({
+    transaction: tx,
+    include: { commandResults: true },
+  })
   if (res.$kind === 'FailedTransaction') {
-    throw new Error(`could not read the depot: ${res.FailedTransaction.status.error?.message ?? 'unknown'}`)
+    throw new Error(
+      `could not read the depot: ${res.FailedTransaction.status.error?.message ?? 'unknown'}`,
+    )
   }
-  const results = res.commandResults!
+  const results = res.commandResults
+  if (!results) throw new Error('could not read the depot: no results')
   const grid = parseProjectedSnapshot(results[0].returnValues[0].bcs)
   const stock = ITEMS.map((item, i) => ({
     name: item.name,
-    quantity: BigInt(bcs.u64().parse(results[balanceCommands[i]].returnValues[0].bcs)),
+    quantity: BigInt(
+      bcs.u64().parse(results[balanceCommands[i]].returnValues[0].bcs),
+    ),
     minimum: item.minimum,
   }))
   return { grid, stock, events: await readEvents(source) }
@@ -72,7 +84,11 @@ export async function readDepot(source: DepotSource): Promise<Depot> {
 /** The depot's recent item, fuel and grid events, newest first. */
 async function readEvents(source: DepotSource): Promise<DepotEvent[]> {
   const { inventory, power } = source.eventPackages
-  const modules = [`${inventory}::item`, `${power}::grid_fuel`, `${power}::power_grid`]
+  const modules = [
+    `${inventory}::item`,
+    `${power}::grid_fuel`,
+    `${power}::power_grid`,
+  ]
   const events: DepotEvent[] = []
   for (const type of modules) {
     const response = await fetch(source.graphqlUrl, {
@@ -90,18 +106,23 @@ async function readEvents(source: DepotSource): Promise<DepotEvent[]> {
     const body = (await response.json()) as {
       data?: {
         events: {
-          nodes: { timestamp: string; contents: { type: { repr: string }; json: Record<string, unknown> } }[]
+          nodes: {
+            timestamp: string
+            contents: { type: { repr: string }; json: Record<string, unknown> }
+          }[]
         }
       }
       errors?: { message: string }[]
     }
-    if (!body.data) throw new Error(`GraphQL: ${body.errors?.[0]?.message ?? 'no data'}`)
+    if (!body.data)
+      throw new Error(`GraphQL: ${body.errors?.[0]?.message ?? 'no data'}`)
     for (const node of body.data.events.nodes) {
       // Events of every structure arrive; keep the depot's.
       if (node.contents.json.entity_id !== source.depot) continue
       events.push({
         timestamp: node.timestamp,
-        name: node.contents.type.repr.split('::').pop()!,
+        name:
+          node.contents.type.repr.split('::').at(-1) ?? node.contents.type.repr,
         fields: node.contents.json,
       })
     }

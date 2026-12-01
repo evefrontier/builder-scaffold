@@ -10,7 +10,7 @@
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { EXAMPLES, loadContext, report, ROOT } from './lib/context.js'
+import { EXAMPLES, loadContext, ROOT, report } from './lib/context.js'
 
 const ctx = loadContext()
 
@@ -23,7 +23,8 @@ function packageIdFrom(output: string): string {
   // The CLI may print build lines before the JSON.
   const json = JSON.parse(output.slice(output.indexOf('{'))) as PublishOutput
   const published = json.objectChanges?.find((c) => c.type === 'published')
-  if (!published?.packageId) throw new Error(`no published package in:\n${output}`)
+  if (!published?.packageId)
+    throw new Error(`no published package in:\n${output}`)
   return published.packageId
 }
 
@@ -44,7 +45,8 @@ if (ctx.network === 'localnet') {
   const seller = ctx.seller.toSuiAddress()
   const uid = process.getuid?.()
   const gid = process.getgid?.()
-  const chown = uid === undefined || gid === undefined ? 'true' : `chown -R ${uid}:${gid}`
+  const chown =
+    uid === undefined || gid === undefined ? 'true' : `chown -R ${uid}:${gid}`
   const output = execFileSync(
     'docker',
     [
@@ -67,8 +69,12 @@ if (ctx.network === 'localnet') {
 } else {
   // Your own Sui CLI publishes to its active environment, whatever that is.
   // Stop unless it is the network the scripts use.
-  const env = execFileSync('sui', ['client', 'active-env'], { encoding: 'utf8' }).trim()
-  const address = execFileSync('sui', ['client', 'active-address'], { encoding: 'utf8' }).trim()
+  const env = execFileSync('sui', ['client', 'active-env'], {
+    encoding: 'utf8',
+  }).trim()
+  const address = execFileSync('sui', ['client', 'active-address'], {
+    encoding: 'utf8',
+  }).trim()
   if (env !== ctx.network) {
     throw new Error(
       `Your Sui CLI's active environment is "${env}", not "${ctx.network}". ` +
@@ -85,5 +91,9 @@ if (ctx.network === 'localnet') {
   packageId = packageIdFrom(output)
 }
 
-ctx.saveState({ tradePackage: packageId, allowlist: undefined, allowlistCap: undefined })
+ctx.saveState({
+  tradePackage: packageId,
+  allowlist: undefined,
+  allowlistCap: undefined,
+})
 report('Published the trade package', { 'package ID': packageId })

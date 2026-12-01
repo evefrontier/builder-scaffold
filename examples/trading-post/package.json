@@ -10,6 +10,8 @@
     "localnet:stop": "node ../localnet/localnet.ts stop",
     "move:test": "node ../localnet/localnet.ts move-test move/trade",
     "typecheck": "pnpm --filter frontier-trade-scripts --filter frontier-trade-dapp typecheck",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
     "game:setup": "pnpm --filter frontier-trade-scripts game:setup",
     "publish:trade": "pnpm --filter frontier-trade-scripts publish:trade",
     "balances": "pnpm --filter frontier-trade-scripts balances",

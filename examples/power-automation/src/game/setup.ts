@@ -13,6 +13,7 @@
  */
 import {
   completeRequest,
+  componentIdFromName,
   createCharacter,
   depositFuel,
   depositFuelRequirement,
@@ -35,9 +36,8 @@ import {
   setShell,
   shareEntity,
   VALUE_SCALE,
-  verifyAdmin,
-  componentIdFromName,
   type VariantKeyInput,
+  verifyAdmin,
 } from '@evefrontier/world-sdk'
 import { Transaction } from '@mysten/sui/transactions'
 import {
@@ -61,7 +61,11 @@ const SHELL = '0x5e11'
 const FUEL_TYPE = 7n
 // Variant ID 0 means "no variant" and can hold no values. The trading post
 // registers variant 1 of the same fuel type, so this example uses 2.
-const FUEL: VariantKeyInput = { tenant: TENANT, typeId: FUEL_TYPE, variantId: 2n }
+const FUEL: VariantKeyInput = {
+  tenant: TENANT,
+  typeId: FUEL_TYPE,
+  variantId: 2n,
+}
 
 try {
   await ctx.client.getObject({ objectId: ctx.station })
@@ -92,7 +96,10 @@ try {
     owner: ctx.owner.toSuiAddress(),
   })
 
-  const [station, claim] = entityNew(tx, world, { inGameId: IN_GAME_IDS.station, tenant: TENANT })
+  const [station, claim] = entityNew(tx, world, {
+    inGameId: IN_GAME_IDS.station,
+    tenant: TENANT,
+  })
   verifyAdmin(tx, world, claim)
   completeRequest(tx, world, station, claim)
   installPowerGrid(tx, world, station)
@@ -110,7 +117,10 @@ try {
     })
   }
   // Capacity is a volume: 1,000 m³, in nano-m³.
-  installFuelBay(tx, world, station, { componentId: FUEL_BAY, capacity: 1_000n * VALUE_SCALE })
+  installFuelBay(tx, world, station, {
+    componentId: FUEL_BAY,
+    capacity: 1_000n * VALUE_SCALE,
+  })
   for (const m of MODULES) {
     // Firm: a module gets all the power it needs, or none.
     installGenericModule(tx, world, station, {
@@ -122,10 +132,20 @@ try {
     })
   }
   // The game's own actions for power. Each one checks that the owner signs.
-  for (const action of ['set_power_grid', 'set_generator', 'set_fuel_bay', 'set_desired_state', 'set_priority']) {
-    enableAdminAction(tx, world, station, action, [operateGridRequirement(tx, world)])
+  for (const action of [
+    'set_power_grid',
+    'set_generator',
+    'set_fuel_bay',
+    'set_desired_state',
+    'set_priority',
+  ]) {
+    enableAdminAction(tx, world, station, action, [
+      operateGridRequirement(tx, world),
+    ])
   }
-  enableAdminAction(tx, world, station, 'deposit_fuel', [depositFuelRequirement(tx, world)])
+  enableAdminAction(tx, world, station, 'deposit_fuel', [
+    depositFuelRequirement(tx, world),
+  ])
   shareEntity(tx, world, station)
   await execute(ctx, tx, admin)
   console.log('built the power station')
@@ -135,8 +155,16 @@ try {
 //    cap is kept on the character, as in the game.
 {
   const tx = new Transaction()
-  mintAccess(tx, world, { entity: ctx.character, owner: ctx.owner.toSuiAddress(), transferable: false })
-  mintAccess(tx, world, { entity: ctx.station, owner: ctx.character, transferable: true })
+  mintAccess(tx, world, {
+    entity: ctx.character,
+    owner: ctx.owner.toSuiAddress(),
+    transferable: false,
+  })
+  mintAccess(tx, world, {
+    entity: ctx.station,
+    owner: ctx.character,
+    transferable: true,
+  })
   await execute(ctx, tx, admin)
   console.log('minted the access caps')
 }

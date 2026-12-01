@@ -12,7 +12,15 @@
     "character": "0x<the buyer's character object ID>"
   },
   "items": {
-    "ore": { "tenant": "<your tenant>", "typeId": "<type ID of the item the buyer gives>", "variantId": "<its variant ID, or 0>" },
-    "parts": { "tenant": "<your tenant>", "typeId": "<type ID of the item the trading post sells>", "variantId": "<its variant ID, or 0>" }
+    "ore": {
+      "tenant": "<your tenant>",
+      "typeId": "<type ID of the item the buyer gives>",
+      "variantId": "<its variant ID, or 0>"
+    },
+    "parts": {
+      "tenant": "<your tenant>",
+      "typeId": "<type ID of the item the trading post sells>",
+      "variantId": "<its variant ID, or 0>"
+    }
   }
 }

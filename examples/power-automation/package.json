@@ -6,6 +6,8 @@
     "localnet:start": "node ../localnet/localnet.ts start",
     "localnet:stop": "node ../localnet/localnet.ts stop",
     "typecheck": "tsc --noEmit",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
     "test": "tsx --test src/plan.test.ts",
     "game:setup": "tsx src/game/setup.ts",
     "owner:setup": "tsx src/setup.ts",
@@ -21,6 +23,6 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   }
 }

@@ -22,13 +22,13 @@ The design rationale is in [ADR-0002: Modular Architecture](https://github.com/e
 
 All five live in the [`core` package](https://github.com/evefrontier/world-contracts/tree/v1.1.20/contracts/core/sources).
 
-| Type | Source | What it is |
-| --- | --- | --- |
-| `Entity` | [`entity.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/entity.move) | The base shared object. Characters, ships and structures are all `Entity`; components and actions are stored as dynamic fields. Its ID is derived from an in-game ID and tenant through the `ObjectRegistry`. |
-| `Component<T>` | [`component.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/component.move) | Typed state `T` installed on an entity under a `u64` component ID, so an entity can hold several of one type (storage `01` and `02`). Single well-known components derive their ID with `component::id_from_name`. |
-| `Action` | [`action.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/action.move) | A named, ordered list of requirements. It runs no logic itself. |
-| `Request` | [`request.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/request.move) | The checklist for one action invocation. A hot potato (no `copy`, `drop` or `store`): the transaction must satisfy and complete it, or abort. |
-| `Requirement` | [`requirement.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/requirement.move) | One typed rule: `type_name` (which handler may satisfy it), an optional `component_id` (which component it targets), and `data` (its settings, in BCS). |
+| Type           | Source                                                                                                                    | What it is                                                                                                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Entity`       | [`entity.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/entity.move)           | The base shared object. Characters, ships and structures are all `Entity`; components and actions are stored as dynamic fields. Its ID is derived from an in-game ID and tenant through the `ObjectRegistry`.      |
+| `Component<T>` | [`component.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/component.move)     | Typed state `T` installed on an entity under a `u64` component ID, so an entity can hold several of one type (storage `01` and `02`). Single well-known components derive their ID with `component::id_from_name`. |
+| `Action`       | [`action.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/action.move)           | A named, ordered list of requirements. It runs no logic itself.                                                                                                                                                    |
+| `Request`      | [`request.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/request.move)         | The checklist for one action invocation. A hot potato (no `copy`, `drop` or `store`): the transaction must satisfy and complete it, or abort.                                                                      |
+| `Requirement`  | [`requirement.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.20/contracts/core/sources/requirement.move) | One typed rule: `type_name` (which handler may satisfy it), an optional `component_id` (which component it targets), and `data` (its settings, in BCS).                                                            |
 
 An assembly is a **Creation** in the code: an `Entity` with a `Layout` component from the [`creation` package](https://github.com/evefrontier/world-contracts/tree/v1.1.20/contracts/creation/sources), which groups its modules into sections.
 
@@ -86,10 +86,10 @@ Power checks, including `assert_online`, abort with `ENoShell` until the game ha
 
 An entity keeps two separate sets of actions:
 
-| | Enabled with | Removed with | Who can do it |
-| --- | --- | --- | --- |
-| **Owner actions** | `entity::enable_action` | `entity::disable_action` | The entity's owner (holder of its current `AccessCap`) |
-| **Admin actions** | `entity::enable_admin_action` | `entity::disable_admin_action` | A game admin |
+|                   | Enabled with                  | Removed with                   | Who can do it                                          |
+| ----------------- | ----------------------------- | ------------------------------ | ------------------------------------------------------ |
+| **Owner actions** | `entity::enable_action`       | `entity::disable_action`       | The entity's owner (holder of its current `AccessCap`) |
+| **Admin actions** | `entity::enable_admin_action` | `entity::disable_admin_action` | A game admin                                           |
 
 `interact` takes only a name and looks in the admin actions first. So an admin action **hides** an owner action with the same name: the owner action is stored but can never be reached.
 
@@ -109,14 +109,14 @@ entity.verify_owner(&mut request, &access_cap);
 entity.complete_request(request);
 ```
 
-| Operation | Gate |
-| --- | --- |
-| Create an entity (`entity::new`) | Admin |
-| Install or uninstall a component | Admin |
-| Mint or revoke the entity's `AccessCap` | Admin |
-| Enable or disable an **owner** action | Owner |
-| Enable or disable an **admin** action | Admin |
-| Delete an entity | Admin (all components must be uninstalled first) |
+| Operation                               | Gate                                             |
+| --------------------------------------- | ------------------------------------------------ |
+| Create an entity (`entity::new`)        | Admin                                            |
+| Install or uninstall a component        | Admin                                            |
+| Mint or revoke the entity's `AccessCap` | Admin                                            |
+| Enable or disable an **owner** action   | Owner                                            |
+| Enable or disable an **admin** action   | Admin                                            |
+| Delete an entity                        | Admin (all components must be uninstalled first) |
 
 So the game creates entities and installs components, and owners configure what their assemblies do by enabling actions built from the requirements those components provide, plus any requirement types of their own. In Cycle 8, builders add requirements; they don't install components.
 

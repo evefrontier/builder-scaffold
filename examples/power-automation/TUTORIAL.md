@@ -32,13 +32,13 @@ Nothing in the grid decides which modules to give up first. That decision is you
 
 The station the game stand-in builds:
 
-| Part | Power |
-| --- | --- |
+| Part                     | Power                       |
+| ------------------------ | --------------------------- |
 | Generator A, Generator B | 50 MW each, 100 MW together |
-| Life support | 30 MW |
-| Refinery | 40 MW |
-| Factory | 20 MW |
-| Lights | 10 MW |
+| Life support             | 30 MW                       |
+| Refinery                 | 40 MW                       |
+| Factory                  | 20 MW                       |
+| Lights                   | 10 MW                       |
 
 At the start everything is on: 100 MW of 100 MW. Losing one generator leaves 50 MW for 100 MW of load, so the grid trips.
 
@@ -118,7 +118,12 @@ Switching a module on through it runs the switch, then the check. If the check f
 
 ```ts
 // src/lib/grid.ts
-export function switchModuleOn(ctx: Context, tx: Transaction, cap: TransactionArgument, moduleId: bigint): void {
+export function switchModuleOn(
+  ctx: Context,
+  tx: Transaction,
+  cap: TransactionArgument,
+  moduleId: bigint,
+): void {
   const station = tx.object(ctx.station)
   const request = interact(tx, ctx.world, station, AUTO_SWITCH)
   setDesiredState(tx, ctx.world, station, request, cap, moduleId, true)
@@ -131,7 +136,12 @@ Switching **off** uses the game's plain `set_desired_state` instead. Switching o
 
 ```ts
 // src/lib/grid.ts
-export function switchModuleOff(ctx: Context, tx: Transaction, cap: TransactionArgument, moduleId: bigint): void {
+export function switchModuleOff(
+  ctx: Context,
+  tx: Transaction,
+  cap: TransactionArgument,
+  moduleId: bigint,
+): void {
   const station = tx.object(ctx.station)
   const request = interact(tx, ctx.world, station, 'set_desired_state')
   setDesiredState(tx, ctx.world, station, request, cap, moduleId, false)
@@ -156,7 +166,8 @@ The plan walks the order and keeps each module that still fits in the power left
 // src/plan.ts
 const result: Plan = { on: [], off: [], load: 0n }
 for (const key of order) {
-  const module = byKey.get(key)!
+  const module = byKey.get(key)
+  if (!module) continue // checked above: every key is a module
   if (result.load + module.powerReq <= capacity) {
     result.on.push(key)
     result.load += module.powerReq
@@ -199,7 +210,9 @@ if (toShed.length > 0 || !grid.on) {
 for (const key of wanted.on) {
   if (desiredOn(grid, key)) continue
   const tx = new Transaction()
-  await withStationCap(ctx, tx, (cap) => switchModuleOn(ctx, tx, cap, moduleId(key)))
+  await withStationCap(ctx, tx, (cap) =>
+    switchModuleOn(ctx, tx, cap, moduleId(key)),
+  )
   // …
 }
 ```

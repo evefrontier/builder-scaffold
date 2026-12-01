@@ -2,7 +2,10 @@
  * The depot the game stand-in builds, and the alert settings. Shared by the
  * scripts and the web page.
  */
-import { componentIdFromName, type VariantKeyInput } from '@evefrontier/world-sdk'
+import {
+  componentIdFromName,
+  type VariantKeyInput,
+} from '@evefrontier/world-sdk'
 
 export const TENANT = 'local'
 
@@ -28,12 +31,24 @@ export interface StockItem {
 
 /** The items the dashboard tracks, each counted by units. */
 export const ITEMS: StockItem[] = [
-  { name: 'Ore', key: { tenant: TENANT, typeId: 100011n, variantId: 0n }, minimum: 50n },
-  { name: 'Parts', key: { tenant: TENANT, typeId: 100012n, variantId: 0n }, minimum: 20n },
+  {
+    name: 'Ore',
+    key: { tenant: TENANT, typeId: 100011n, variantId: 0n },
+    minimum: 50n,
+  },
+  {
+    name: 'Parts',
+    key: { tenant: TENANT, typeId: 100012n, variantId: 0n },
+    minimum: 20n,
+  },
 ]
 
 /** The depot's fuel. The other examples register variants 1 and 2 of this type. */
-export const FUEL: VariantKeyInput = { tenant: TENANT, typeId: 7n, variantId: 3n }
+export const FUEL: VariantKeyInput = {
+  tenant: TENANT,
+  typeId: 7n,
+  variantId: 3n,
+}
 
 /** Warn when the fuel runs out within this many hours. */
 export const FUEL_WARNING_HOURS = 2

@@ -13,5 +13,10 @@ requireTradePackage(ctx)
 await enableExample(
   ctx,
   SHOP,
-  SHOP.rules({ items: ctx.items, inventory: ctx.post.inventory, seller: ctx.seller.toSuiAddress(), state: ctx.state }),
+  SHOP.rules({
+    items: ctx.items,
+    inventory: ctx.post.inventory,
+    seller: ctx.seller.toSuiAddress(),
+    state: ctx.state,
+  }),
 )

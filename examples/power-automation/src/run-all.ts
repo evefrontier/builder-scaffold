@@ -18,18 +18,22 @@ import { step } from './lib/automation.js'
 import { check, loadContext, simulateFailure } from './lib/context.js'
 import { readGrid, switchModuleOn, withStationCap } from './lib/grid.js'
 import { printGrid } from './lib/print.js'
-import { MODULES } from './station.js'
+import { MODULES, moduleByKey } from './station.js'
 
 function pnpm(...args: string[]): void {
   console.log(`\n=== pnpm ${args.join(' ')} ===`)
   // pnpm is a .cmd script on Windows, which Node only runs through a shell.
-  execFileSync('pnpm', ['run', '--silent', ...args], { stdio: 'inherit', shell: process.platform === 'win32' })
+  execFileSync('pnpm', ['run', '--silent', ...args], {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  })
 }
 
 const ctx = loadContext()
 const on = async (key: string) => {
-  const id = MODULES.find((m) => m.key === key)!.id
-  return (await readGrid(ctx)).modules.find((m) => m.moduleId === id)!.status === 'online'
+  const id = moduleByKey(key).id
+  const status = (await readGrid(ctx)).modules.find((m) => m.moduleId === id)
+  return status?.status === 'online'
 }
 
 pnpm('game:setup')
@@ -37,12 +41,18 @@ pnpm('owner:setup')
 
 let grid = await readGrid(ctx)
 printGrid(grid)
-check(grid.on && grid.usedMw === grid.capacityMw, 'the station runs at full load')
+check(
+  grid.on && grid.usedMw === grid.capacityMw,
+  'the station runs at full load',
+)
 
 pnpm('generator', 'b', 'off')
 grid = await readGrid(ctx)
 printGrid(grid)
-check(!grid.on && grid.usedMw === 0n, 'losing generator B trips the grid: nothing has power')
+check(
+  !grid.on && grid.usedMw === 0n,
+  'losing generator B trips the grid: nothing has power',
+)
 
 console.log('\n=== one automation pass ===')
 for (const line of await step(ctx)) console.log(`  ${line}`)
@@ -50,20 +60,32 @@ grid = await readGrid(ctx)
 printGrid(grid)
 check(grid.on, 'the grid is back on')
 check(await on('life_support'), 'life support has power')
-check(!(await on('refinery')), 'the refinery is off: 40 MW does not fit in the 20 MW left')
+check(
+  !(await on('refinery')),
+  'the refinery is off: 40 MW does not fit in the 20 MW left',
+)
 check(await on('factory'), 'the factory has power')
 check(!(await on('lights')), 'the lights are off')
 
 const tx = new Transaction()
-await withStationCap(ctx, tx, (cap) => switchModuleOn(ctx, tx, cap, MODULES.find((m) => m.key === 'refinery')!.id))
+await withStationCap(ctx, tx, (cap) =>
+  switchModuleOn(ctx, tx, cap, moduleByKey('refinery').id),
+)
 const refused = await simulateFailure(ctx, tx, ctx.owner.toSuiAddress())
-check(refused?.includes('EWouldOverload') ?? false, `switching the refinery on is refused (${refused})`)
+check(
+  refused?.includes('EWouldOverload') ?? false,
+  `switching the refinery on is refused (${refused})`,
+)
 
 pnpm('generator', 'b', 'on')
 console.log('\n=== one automation pass ===')
 for (const line of await step(ctx)) console.log(`  ${line}`)
 grid = await readGrid(ctx)
 printGrid(grid)
-check(grid.on && MODULES.length === grid.modules.filter((m) => m.status === 'online').length, 'with generator B back, every module has power')
+check(
+  grid.on &&
+    MODULES.length === grid.modules.filter((m) => m.status === 'online').length,
+  'with generator B back, every module has power',
+)
 
 console.log('\nAll steps passed.')

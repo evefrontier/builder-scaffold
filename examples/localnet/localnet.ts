@@ -47,10 +47,15 @@ function fail(message: string): never {
 }
 
 /** Run a command with its output shown. Throws if it fails. */
-function run(cmd: string, args: string[], env: NodeJS.ProcessEnv = process.env): void {
+function run(
+  cmd: string,
+  args: string[],
+  env: NodeJS.ProcessEnv = process.env,
+): void {
   const res = spawnSync(cmd, args, { stdio: 'inherit', env })
   if (res.error) fail(`could not run ${cmd}: ${res.error.message}`)
-  if (res.status !== 0) fail(`${cmd} ${args.slice(0, 3).join(' ')} ... exited with ${res.status}`)
+  if (res.status !== 0)
+    fail(`${cmd} ${args.slice(0, 3).join(' ')} ... exited with ${res.status}`)
 }
 
 /** Run a command and return its output, or undefined if it fails. */
@@ -77,7 +82,9 @@ function loadConfig(): Record<string, string> {
 function chownArgs(paths: string): string {
   const uid = process.getuid?.()
   const gid = process.getgid?.()
-  return uid === undefined || gid === undefined ? 'true' : `chown -R ${uid}:${gid} ${paths}`
+  return uid === undefined || gid === undefined
+    ? 'true'
+    : `chown -R ${uid}:${gid} ${paths}`
 }
 
 function stop(): void {
@@ -91,11 +98,17 @@ function stop(): void {
 }
 
 function start(): void {
-  if (read('docker', ['version', '--format', '{{.Server.Version}}']) === undefined) {
-    fail('Docker is not running. Start Docker Desktop (or the Docker service) and try again.')
+  if (
+    read('docker', ['version', '--format', '{{.Server.Version}}']) === undefined
+  ) {
+    fail(
+      'Docker is not running. Start Docker Desktop (or the Docker service) and try again.',
+    )
   }
   if (read('docker', ['ps', '-aq', '--filter', `name=^${CONTAINER}$`])) {
-    fail(`A container named ${CONTAINER} already exists. Run: pnpm localnet:stop`)
+    fail(
+      `A container named ${CONTAINER} already exists. Run: pnpm localnet:stop`,
+    )
   }
 
   const config = loadConfig()
@@ -119,7 +132,9 @@ function start(): void {
   ])
   if (sources) {
     if (!existsSync(join(sources, 'contracts'))) {
-      fail(`WORLD_CONTRACTS_SOURCES: ${sources} is not a world-contracts checkout`)
+      fail(
+        `WORLD_CONTRACTS_SOURCES: ${sources} is not a world-contracts checkout`,
+      )
     }
     log(`Move sources and SDK from ${sources} (read-only)`)
   } else if (revision) {
@@ -164,7 +179,10 @@ function start(): void {
   ])
 
   log('Starting the network ...')
-  run('docker', [...COMPOSE, 'up', '--detach', '--wait'], { ...process.env, WORLD_IMAGE: image })
+  run('docker', [...COMPOSE, 'up', '--detach', '--wait'], {
+    ...process.env,
+    WORLD_IMAGE: image,
+  })
   run('docker', ['exec', CONTAINER, 'sh', '-c', chownArgs('/data/deployment')])
 
   const worldPath = join(VENDOR, 'localnet/world.json')
@@ -185,14 +203,20 @@ function writePubfile(worldPath: string): void {
     chainId: string
     packages: Record<
       string,
-      { originalId: string; publishedAt: string; upgradeCap: string; version: number }
+      {
+        originalId: string
+        publishedAt: string
+        upgradeCap: string
+        version: number
+      }
     >
   }
   const chainId = /Hex:\s*([0-9a-f]+)/i.exec(world.chainId)?.[1]
   const toolchain = /sui (\d+\.\d+\.\d+)/.exec(
     read('docker', ['exec', CONTAINER, 'sui', '--version']) ?? '',
   )?.[1]
-  if (!chainId || !toolchain) fail('Could not read the chain ID or the Sui version')
+  if (!chainId || !toolchain)
+    fail('Could not read the chain ID or the Sui version')
 
   const lines = [
     '# Written by localnet/localnet.ts from vendor/localnet/world.json.',
@@ -213,7 +237,10 @@ function writePubfile(worldPath: string): void {
       `upgrade-capability = "${pkg.upgradeCap}"`,
     )
   }
-  writeFileSync(join(VENDOR, 'world-contracts/Pub.localnet.toml'), `${lines.join('\n')}\n`)
+  writeFileSync(
+    join(VENDOR, 'world-contracts/Pub.localnet.toml'),
+    `${lines.join('\n')}\n`,
+  )
 }
 
 /**
@@ -222,7 +249,8 @@ function writePubfile(worldPath: string): void {
  * matches the node. Extra arguments go to `sui move test`.
  */
 function moveTest(packageDir: string | undefined, args: string[]): void {
-  if (!packageDir) fail('Usage: node localnet/localnet.ts move-test <package folder>')
+  if (!packageDir)
+    fail('Usage: node localnet/localnet.ts move-test <package folder>')
   // The container sees the examples folder as /scaffold.
   const inside = relative(ROOT, resolve(packageDir)).split(sep).join('/')
   if (inside.startsWith('..') || !existsSync(join(ROOT, inside, 'Move.toml'))) {
@@ -254,5 +282,6 @@ function moveTest(packageDir: string | undefined, args: string[]): void {
 const command = process.argv[2]
 if (command === 'start') start()
 else if (command === 'stop') stop()
-else if (command === 'move-test') moveTest(process.argv[3], process.argv.slice(4))
+else if (command === 'move-test')
+  moveTest(process.argv[3], process.argv.slice(4))
 else fail('Usage: node localnet/localnet.ts start|stop|move-test <package>')

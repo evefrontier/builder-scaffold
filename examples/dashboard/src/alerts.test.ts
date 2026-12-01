@@ -17,7 +17,9 @@ test('a healthy depot raises nothing', () => {
 
 test('warns when the fuel runs out within the warning time', () => {
   const reading = { ...healthy, fuelRunsOutAt: BigInt(now + hour / 2) }
-  assert.deepEqual(alerts(reading, settings, now), [{ level: 'warning', message: 'Fuel runs out in 30 minutes' }])
+  assert.deepEqual(alerts(reading, settings, now), [
+    { level: 'warning', message: 'Fuel runs out in 30 minutes' },
+  ])
 })
 
 test('fuel that has run out is critical', () => {
@@ -26,16 +28,30 @@ test('fuel that has run out is critical', () => {
 })
 
 test('fuel that is not burning raises nothing', () => {
-  assert.deepEqual(alerts({ ...healthy, fuelRunsOutAt: null }, settings, now), [])
+  assert.deepEqual(
+    alerts({ ...healthy, fuelRunsOutAt: null }, settings, now),
+    [],
+  )
 })
 
 test('a grid that is off is critical', () => {
-  assert.equal(alerts({ ...healthy, gridOn: false }, settings, now)[0].level, 'critical')
+  assert.equal(
+    alerts({ ...healthy, gridOn: false }, settings, now)[0].level,
+    'critical',
+  )
 })
 
 test('warns when stock is below its minimum, not at it', () => {
-  const at = { ...healthy, stock: [{ name: 'Parts', quantity: 20n, minimum: 20n }] }
-  const below = { ...healthy, stock: [{ name: 'Parts', quantity: 19n, minimum: 20n }] }
+  const at = {
+    ...healthy,
+    stock: [{ name: 'Parts', quantity: 20n, minimum: 20n }],
+  }
+  const below = {
+    ...healthy,
+    stock: [{ name: 'Parts', quantity: 19n, minimum: 20n }],
+  }
   assert.deepEqual(alerts(at, settings, now), [])
-  assert.deepEqual(alerts(below, settings, now), [{ level: 'warning', message: 'Parts is low: 19 left, minimum 20' }])
+  assert.deepEqual(alerts(below, settings, now), [
+    { level: 'warning', message: 'Parts is low: 19 left, minimum 20' },
+  ])
 })

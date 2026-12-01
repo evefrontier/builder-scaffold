@@ -16,7 +16,10 @@ import {
   completeRequest,
   componentIdFromName,
   createStorageUnit,
+  depositFuel,
+  depositFuelRequirement,
   deriveObjectId,
+  deriveVariantId,
   dock,
   enableAdminAction,
   eveCoinType,
@@ -25,23 +28,20 @@ import {
   installGenerator,
   installLayout,
   interact,
+  MASS_UNIT,
   mintAccess,
   operateGridRequirement,
   ownerRequirement,
-  verifyOwner,
-  depositFuel,
-  depositFuelRequirement,
-  deriveVariantId,
-  MASS_UNIT,
   POWER_SCALE,
   registerVariant,
-  VALUE_SCALE,
-  type VariantKeyInput,
   setDesiredState,
   setFuelBay,
   setGenerator,
   setPowerGrid,
   setShell,
+  VALUE_SCALE,
+  type VariantKeyInput,
+  verifyOwner,
 } from '@evefrontier/world-sdk'
 import type { Signer } from '@mysten/sui/cryptography'
 import { coinWithBalance, Transaction } from '@mysten/sui/transactions'
@@ -53,16 +53,21 @@ import {
   LOCAL_CHARACTERS,
   LOCAL_INVENTORY,
   LOCAL_TENANT,
-  localAccount,
   loadContext,
+  localAccount,
   report,
 } from '../lib/context.js'
 import { EVE, type OwnedAssembly, withAssemblyCap } from '../lib/world.js'
 
 const ctx = loadContext()
 if (ctx.network !== 'localnet') {
-  throw new Error('The game stand-in only runs on localnet. On a server, the game does this.')
+  throw new Error(
+    'The game stand-in only runs on localnet. On a server, the game does this.',
+  )
 }
+// The outsider exists only on localnet, so the check above guarantees it.
+const { outsider, outsiderShip } = ctx
+if (!outsider || !outsiderShip) throw new Error('the outsider is missing')
 
 const admin = localAccount('ADMIN')
 const sponsor = localAccount('SPONSOR')
@@ -76,13 +81,35 @@ const SHELL = '0x5e11'
 const FUEL_TYPE = 7n
 /** The fuel the generators burn: a mass variant with the four fuel properties. */
 // Variant ID 0 means "no variant" and can hold no values, so fuel uses 1.
-const FUEL: VariantKeyInput = { tenant: LOCAL_TENANT, typeId: FUEL_TYPE, variantId: 1n }
+const FUEL: VariantKeyInput = {
+  tenant: LOCAL_TENANT,
+  typeId: FUEL_TYPE,
+  variantId: 1n,
+}
 const BRIDGE_IN = `bridge_in_${LOCAL_INVENTORY}`
 
 const players = [
-  { name: 'PLAYER_A (seller)', signer: ctx.seller, assembly: ctx.post, inGameId: LOCAL_ASSEMBLIES.tradingPost, characterId: LOCAL_CHARACTERS.PLAYER_A },
-  { name: 'PLAYER_B (buyer)', signer: ctx.buyer, assembly: ctx.buyerShip, inGameId: LOCAL_ASSEMBLIES.buyerShip, characterId: LOCAL_CHARACTERS.PLAYER_B },
-  { name: 'PLAYER_C (outsider)', signer: ctx.outsider!, assembly: ctx.outsiderShip!, inGameId: LOCAL_ASSEMBLIES.outsiderShip, characterId: LOCAL_CHARACTERS.PLAYER_C },
+  {
+    name: 'PLAYER_A (seller)',
+    signer: ctx.seller,
+    assembly: ctx.post,
+    inGameId: LOCAL_ASSEMBLIES.tradingPost,
+    characterId: LOCAL_CHARACTERS.PLAYER_A,
+  },
+  {
+    name: 'PLAYER_B (buyer)',
+    signer: ctx.buyer,
+    assembly: ctx.buyerShip,
+    inGameId: LOCAL_ASSEMBLIES.buyerShip,
+    characterId: LOCAL_CHARACTERS.PLAYER_B,
+  },
+  {
+    name: 'PLAYER_C (outsider)',
+    signer: outsider,
+    assembly: outsiderShip,
+    inGameId: LOCAL_ASSEMBLIES.outsiderShip,
+    characterId: LOCAL_CHARACTERS.PLAYER_C,
+  },
 ]
 
 async function exists(ctx: Context, objectId: string): Promise<boolean> {
@@ -104,8 +131,18 @@ if (await exists(ctx, ctx.post.entity)) {
 //    (or per kg for mass) at VALUE_SCALE.
 {
   const tx = new Transaction()
-  registerVariant(tx, world, { key: ctx.items.ore, kind: 'units', unitVolume: VALUE_SCALE / 100n, values: [] })
-  registerVariant(tx, world, { key: ctx.items.parts, kind: 'units', unitVolume: VALUE_SCALE, values: [] })
+  registerVariant(tx, world, {
+    key: ctx.items.ore,
+    kind: 'units',
+    unitVolume: VALUE_SCALE / 100n,
+    values: [],
+  })
+  registerVariant(tx, world, {
+    key: ctx.items.parts,
+    kind: 'units',
+    unitVolume: VALUE_SCALE,
+    values: [],
+  })
   registerVariant(tx, world, {
     key: FUEL,
     kind: 'mass',
@@ -153,13 +190,25 @@ if (await exists(ctx, ctx.post.entity)) {
       volatilityLimit: 1n,
     })
     // Fuel bay capacity is a volume: 1,000 m³, in nano-m³. 100 kg of the fuel is 0.1 m³.
-    installFuelBay(tx, world, entity, { componentId: FUEL_BAY, capacity: 1_000n * VALUE_SCALE })
+    installFuelBay(tx, world, entity, {
+      componentId: FUEL_BAY,
+      capacity: 1_000n * VALUE_SCALE,
+    })
     installLayout(tx, world, entity, [{ sectionId: 1n, moduleIds: [GRID] }])
     setShell(tx, world, entity, SHELL, GRID)
-    for (const action of ['set_power_grid', 'set_generator', 'set_fuel_bay', 'set_desired_state']) {
-      enableAdminAction(tx, world, entity, action, [operateGridRequirement(tx, world)])
+    for (const action of [
+      'set_power_grid',
+      'set_generator',
+      'set_fuel_bay',
+      'set_desired_state',
+    ]) {
+      enableAdminAction(tx, world, entity, action, [
+        operateGridRequirement(tx, world),
+      ])
     }
-    enableAdminAction(tx, world, entity, 'deposit_fuel', [depositFuelRequirement(tx, world)])
+    enableAdminAction(tx, world, entity, 'deposit_fuel', [
+      depositFuelRequirement(tx, world),
+    ])
     // Bridging needs the owner, and the game sponsors it.
     enableAdminAction(tx, world, entity, BRIDGE_IN, [
       ownerRequirement(tx, world),
@@ -175,9 +224,20 @@ if (await exists(ctx, ctx.post.entity)) {
 {
   const tx = new Transaction()
   for (const p of players) {
-    const character = deriveObjectId(world, { id: p.characterId, tenant: LOCAL_TENANT })
-    mintAccess(tx, world, { entity: character, owner: p.signer.toSuiAddress(), transferable: false })
-    mintAccess(tx, world, { entity: p.assembly.entity, owner: character, transferable: true })
+    const character = deriveObjectId(world, {
+      id: p.characterId,
+      tenant: LOCAL_TENANT,
+    })
+    mintAccess(tx, world, {
+      entity: character,
+      owner: p.signer.toSuiAddress(),
+      transferable: false,
+    })
+    mintAccess(tx, world, {
+      entity: p.assembly.entity,
+      owner: character,
+      transferable: true,
+    })
   }
   await execute(ctx, tx, admin)
   console.log('minted the access caps')
@@ -187,14 +247,25 @@ if (await exists(ctx, ctx.post.entity)) {
 //    sponsors these actions.
 for (const p of players) {
   const tx = new Transaction()
-  await withAssemblyCap(tx, ctx.client, world, p.signer.toSuiAddress(), p.assembly, (cap) => {
-    powerOn(tx, p.assembly, cap)
-  })
+  await withAssemblyCap(
+    tx,
+    ctx.client,
+    world,
+    p.signer.toSuiAddress(),
+    p.assembly,
+    (cap) => {
+      powerOn(tx, p.assembly, cap)
+    },
+  )
   await executeSponsored(ctx, tx, p.signer, sponsor)
 }
 console.log('powered the inventories on')
 
-function powerOn(tx: Transaction, a: OwnedAssembly, cap: Parameters<typeof setFuelBay>[4]) {
+function powerOn(
+  tx: Transaction,
+  a: OwnedAssembly,
+  cap: Parameters<typeof setFuelBay>[4],
+) {
   const entity = tx.object(a.entity)
   const fuel = interact(tx, world, entity, 'deposit_fuel')
   // 100 kg of the fuel variant; its type and stats come from the record.
@@ -205,10 +276,19 @@ function powerOn(tx: Transaction, a: OwnedAssembly, cap: Parameters<typeof setFu
   })
   completeRequest(tx, world, entity, fuel)
   const steps: [string, (r: ReturnType<typeof interact>) => void][] = [
-    ['set_fuel_bay', (r) => setFuelBay(tx, world, entity, r, cap, FUEL_BAY, true)],
+    [
+      'set_fuel_bay',
+      (r) => setFuelBay(tx, world, entity, r, cap, FUEL_BAY, true),
+    ],
     ['set_power_grid', (r) => setPowerGrid(tx, world, entity, r, cap, true)],
-    ['set_generator', (r) => setGenerator(tx, world, entity, r, cap, GENERATOR, true)],
-    ['set_desired_state', (r) => setDesiredState(tx, world, entity, r, cap, a.inventory, true)],
+    [
+      'set_generator',
+      (r) => setGenerator(tx, world, entity, r, cap, GENERATOR, true),
+    ],
+    [
+      'set_desired_state',
+      (r) => setDesiredState(tx, world, entity, r, cap, a.inventory, true),
+    ],
   ]
   for (const [action, step] of steps) {
     const request = interact(tx, world, entity, action)
@@ -224,17 +304,27 @@ function powerOn(tx: Transaction, a: OwnedAssembly, cap: Parameters<typeof setFu
   const loads: [Signer, OwnedAssembly, VariantKeyInput][] = [
     [ctx.seller, ctx.post, ctx.items.parts],
     [ctx.buyer, ctx.buyerShip, ctx.items.ore],
-    [ctx.outsider!, ctx.outsiderShip!, ctx.items.ore],
+    [outsider, outsiderShip, ctx.items.ore],
   ]
   for (const [owner, a, key] of loads) {
     const tx = new Transaction()
-    await withAssemblyCap(tx, ctx.client, world, owner.toSuiAddress(), a, (cap) => {
-      const entity = tx.object(a.entity)
-      const request = interact(tx, world, entity, BRIDGE_IN)
-      verifyOwner(tx, world, entity, request, cap)
-      gameItemToChain(tx, world, entity, request, { variant: deriveVariantId(world, key), quantity: 100n })
-      completeRequest(tx, world, entity, request)
-    })
+    await withAssemblyCap(
+      tx,
+      ctx.client,
+      world,
+      owner.toSuiAddress(),
+      a,
+      (cap) => {
+        const entity = tx.object(a.entity)
+        const request = interact(tx, world, entity, BRIDGE_IN)
+        verifyOwner(tx, world, entity, request, cap)
+        gameItemToChain(tx, world, entity, request, {
+          variant: deriveVariantId(world, key),
+          quantity: 100n,
+        })
+        completeRequest(tx, world, entity, request)
+      },
+    )
     await executeSponsored(ctx, tx, owner, sponsor)
   }
   console.log('bridged items in')
@@ -244,7 +334,7 @@ function powerOn(tx: Transaction, a: OwnedAssembly, cap: Parameters<typeof setFu
 {
   const tx = new Transaction()
   dock(tx, world, tx.object(ctx.post.entity), tx.object(ctx.buyerShip.entity))
-  dock(tx, world, tx.object(ctx.post.entity), tx.object(ctx.outsiderShip!.entity))
+  dock(tx, world, tx.object(ctx.post.entity), tx.object(outsiderShip.entity))
   await execute(ctx, tx, admin)
   console.log('docked both ships at the trading post')
 }
@@ -253,7 +343,7 @@ function powerOn(tx: Transaction, a: OwnedAssembly, cap: Parameters<typeof setFu
 {
   const tx = new Transaction()
   tx.setSender(exchange.toSuiAddress())
-  for (const player of [ctx.buyer, ctx.outsider!]) {
+  for (const player of [ctx.buyer, outsider]) {
     tx.transferObjects(
       [coinWithBalance({ type: eveCoinType(world), balance: 1_000n * EVE })],
       player.toSuiAddress(),
@@ -266,5 +356,5 @@ function powerOn(tx: Transaction, a: OwnedAssembly, cap: Parameters<typeof setFu
 report('Game setup done', {
   'trading post': ctx.post.entity,
   'buyer ship': ctx.buyerShip.entity,
-  'outsider ship': ctx.outsiderShip!.entity,
+  'outsider ship': outsiderShip.entity,
 })

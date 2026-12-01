@@ -12,7 +12,11 @@ import { readDepot, toReading } from '../shared/read.js'
 import { loadContext } from './context.js'
 
 const depot = await readDepot(loadContext().source)
-const raised = alerts(toReading(depot), { fuelWarningHours: FUEL_WARNING_HOURS }, Date.now())
+const raised = alerts(
+  toReading(depot),
+  { fuelWarningHours: FUEL_WARNING_HOURS },
+  Date.now(),
+)
 for (const a of raised) console.log(`${a.level.toUpperCase()}: ${a.message}`)
 if (raised.length === 0) console.log('No alerts')
 process.exitCode = raised.length === 0 ? 0 : 1

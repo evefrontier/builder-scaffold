@@ -9,21 +9,21 @@ import {
   balanceOf,
   borrowAccess,
   type CapObjectRef,
-  type VariantKeyInput,
   completeRequest,
   deposit,
   depositRequirement,
-  enableAction,
   disableAction,
+  enableAction,
   eveCoinType,
   interact,
   mvrName,
   ownerRequirement,
   returnAccess,
+  type VariantKeyInput,
   verifyOwner,
+  type WorldConfig,
   withdraw,
   withdrawRequirement,
-  type WorldConfig,
 } from '@evefrontier/world-sdk'
 import { bcs } from '@mysten/sui/bcs'
 import type { ClientWithCoreApi } from '@mysten/sui/client'
@@ -44,8 +44,16 @@ export interface ItemAmount {
 }
 
 /** Read a variant key from JSON, where its numbers are strings. */
-export function parseItem(raw: { tenant: string; typeId: string; variantId: string }): VariantKeyInput {
-  return { tenant: raw.tenant, typeId: BigInt(raw.typeId), variantId: BigInt(raw.variantId) }
+export function parseItem(raw: {
+  tenant: string
+  typeId: string
+  variantId: string
+}): VariantKeyInput {
+  return {
+    tenant: raw.tenant,
+    typeId: BigInt(raw.typeId),
+    variantId: BigInt(raw.variantId),
+  }
 }
 
 /** A player's ship (or any assembly they own) and the character that holds its cap. */
@@ -94,8 +102,9 @@ export async function findAccessCap(
 ): Promise<CapObjectRef> {
   let cursor: string | null = null
   do {
-    const page: Awaited<ReturnType<typeof client.core.listOwnedObjects<{ json: true }>>> =
-      await client.core.listOwnedObjects({
+    const page: Awaited<
+      ReturnType<typeof client.core.listOwnedObjects<{ json: true }>>
+    > = await client.core.listOwnedObjects({
       owner,
       type: `${coreId(world)}::access_cap::AccessCap`,
       include: { json: true },
@@ -339,7 +348,11 @@ export async function buildTrade(
     if (rules.allowlist) {
       tx.moveCall({
         target: `${args.tradePackage}::allowlist::assert_on_allowlist`,
-        arguments: [request, tx.object(rules.allowlist), tx.object(ship.character)],
+        arguments: [
+          request,
+          tx.object(rules.allowlist),
+          tx.object(ship.character),
+        ],
       })
     }
     if (rules.payment !== undefined) {
@@ -387,7 +400,9 @@ async function simulateReads(
       `read failed: ${res.FailedTransaction.status.error?.message ?? 'unknown'}`,
     )
   }
-  return res.commandResults.map((r) => r.returnValues[0]?.bcs ?? new Uint8Array())
+  return res.commandResults.map(
+    (r) => r.returnValues[0]?.bcs ?? new Uint8Array(),
+  )
 }
 
 /** Balance of each item in an assembly's inventory. */
@@ -405,7 +420,9 @@ export async function itemBalances(
     }
   })
   // Each read is two commands: build the variant key, then `balance_of`.
-  return values.filter((_, i) => i % 2 === 1).map((v) => BigInt(bcs.u64().parse(v)))
+  return values
+    .filter((_, i) => i % 2 === 1)
+    .map((v) => BigInt(bcs.u64().parse(v)))
 }
 
 /** Whether `entity` has an owner action called `name`. */
@@ -450,13 +467,14 @@ export async function accessCapEntities(
   const entities: string[] = []
   let cursor: string | null = null
   do {
-    const page: Awaited<ReturnType<typeof client.core.listOwnedObjects<{ json: true }>>> =
-      await client.core.listOwnedObjects({
-        owner,
-        type: `${coreId(world)}::access_cap::AccessCap`,
-        include: { json: true },
-        cursor,
-      })
+    const page: Awaited<
+      ReturnType<typeof client.core.listOwnedObjects<{ json: true }>>
+    > = await client.core.listOwnedObjects({
+      owner,
+      type: `${coreId(world)}::access_cap::AccessCap`,
+      include: { json: true },
+      cursor,
+    })
     for (const object of page.objects) {
       const entity = (object.json as { entity?: string } | null)?.entity
       if (entity) entities.push(entity)
@@ -479,7 +497,9 @@ export async function dockedEntities(
       arguments: [tx.object(entity)],
     })
   })
-  return bcs.struct('VecSet', { contents: bcs.vector(bcs.Address) }).parse(value).contents
+  return bcs
+    .struct('VecSet', { contents: bcs.vector(bcs.Address) })
+    .parse(value).contents
 }
 
 /**

@@ -7,12 +7,12 @@
 
 In this tutorial you turn a storage structure into a **trading post** that other players trade with when they dock. You build it in four steps, each adding one idea:
 
-| Step | Trade | What you learn | Move code |
-| --- | --- | --- | --- |
-| [1](#step-1-barter) | Barter: 10 ore for 1 part | Build an owner action from the game's inventory requirements | None |
-| [2](#step-2-allowlist) | The same barter, for allowlisted characters only | Write your own requirement type | `allowlist.move` |
-| [3](#step-3-fee) | The same barter, plus a 5 EVE fee | A requirement that takes a payment | `payment.move` |
-| [4](#step-4-shop) | A shop: 1 part for 20 EVE | Sell for currency instead of items | Reuses step 3 |
+| Step                   | Trade                                            | What you learn                                               | Move code        |
+| ---------------------- | ------------------------------------------------ | ------------------------------------------------------------ | ---------------- |
+| [1](#step-1-barter)    | Barter: 10 ore for 1 part                        | Build an owner action from the game's inventory requirements | None             |
+| [2](#step-2-allowlist) | The same barter, for allowlisted characters only | Write your own requirement type                              | `allowlist.move` |
+| [3](#step-3-fee)       | The same barter, plus a 5 EVE fee                | A requirement that takes a payment                           | `payment.move`   |
+| [4](#step-4-shop)      | A shop: 1 part for 20 EVE                        | Sell for currency instead of items                           | Reuses step 3    |
 
 Then you run a [dApp](#step-5-the-dapp) that shows the trading post's stock and runs any of the four trades from the browser.
 
@@ -20,7 +20,7 @@ Every step checks its own result: it prints balances before and after, checks th
 
 You should know the ideas in [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture): entities, components, actions, requests, and requirements.
 
-**The code** is in this folder, `examples/trading-post` on builder-scaffold's `cycle-8` branch. Its [README](README.md) is the short version of this tutorial. All the code is already written. You don't type anything into files: in each step you run the commands shown, and the code blocks show what those commands do. Each code block starts with a comment naming the file it comes from, and blocks marked *simplified* leave parts out. To try a trade of your own, edit the trades in [`scripts/src/examples/rules.ts`](scripts/src/examples/rules.ts) and run the step again.
+**The code** is in this folder, `examples/trading-post` on builder-scaffold's `cycle-8` branch. Its [README](README.md) is the short version of this tutorial. All the code is already written. You don't type anything into files: in each step you run the commands shown, and the code blocks show what those commands do. Each code block starts with a comment naming the file it comes from, and blocks marked _simplified_ leave parts out. To try a trade of your own, edit the trades in [`scripts/src/examples/rules.ts`](scripts/src/examples/rules.ts) and run the step again.
 
 ---
 
@@ -84,10 +84,10 @@ pnpm install
 
 The network has public test accounts. This tutorial uses three players:
 
-| Account | Role |
-| --- | --- |
-| `PLAYER_A` | Seller: owns the trading post |
-| `PLAYER_B` | Buyer: owns a ship docked at the trading post |
+| Account    | Role                                                                    |
+| ---------- | ----------------------------------------------------------------------- |
+| `PLAYER_A` | Seller: owns the trading post                                           |
+| `PLAYER_B` | Buyer: owns a ship docked at the trading post                           |
 | `PLAYER_C` | Outsider: also has a docked ship, but is not on the allowlist in step 2 |
 
 > [!CAUTION]
@@ -307,7 +307,7 @@ The last check builds the same trade but asks for 2 parts, and simulates it. The
 
 **Goal:** the same barter, but only for characters on your list.
 
-The game's requirements say *what* an action does. Your own requirement type can say *who* may do it. Your handler can allow or block the action, but it can't move items: the inventory requirements in the same action still do that.
+The game's requirements say _what_ an action does. Your own requirement type can say _who_ may do it. Your handler can allow or block the action, but it can't move items: the inventory requirements in the same action still do that.
 
 ### The Move code
 
@@ -462,11 +462,12 @@ const cap = tx.moveCall({ target: `${pkg}::allowlist::create` })
 tx.transferObjects([cap], seller)
 
 // 2. Add the buyer's character. The list holds character IDs, not wallet addresses.
+const { allowlist, allowlistCap } = ctx.state // saved after step 1
 tx.moveCall({
   target: `${pkg}::allowlist::add`,
   arguments: [
-    tx.object(ctx.state.allowlist!),
-    tx.object(ctx.state.allowlistCap!),
+    tx.object(allowlist),
+    tx.object(allowlistCap),
     tx.pure.id(ctx.buyerShip.character),
   ],
 })
@@ -480,8 +481,13 @@ export const ALLOWLIST: Example = {
   action: 'example_allowlist',
   title: '2. Barter for allowlisted characters only',
   rules: (a) => {
-    if (!a.state.allowlist) throw new Error('No allowlist yet. Run: pnpm 2:setup')
-    return { inventory: a.inventory, allowlist: a.state.allowlist, ...ORE_FOR_PARTS(a) }
+    if (!a.state.allowlist)
+      throw new Error('No allowlist yet. Run: pnpm 2:setup')
+    return {
+      inventory: a.inventory,
+      allowlist: a.state.allowlist,
+      ...ORE_FOR_PARTS(a),
+    }
   },
 }
 ```
@@ -787,18 +793,18 @@ With `--network testnet`, `pnpm publish:trade` runs your own Sui CLI, which publ
 
 ## Troubleshooting
 
-| Abort | Meaning |
-| --- | --- |
-| `EUnknownAction` | The action isn't enabled on that entity. Run the example's `setup` step, or the ship isn't prepared. |
-| `ENotDocked`, `EWrongSource` | The item came from an entity that isn't docked here. Dock the ship at the trading post. |
-| `ENoGrant` | The inventory has no power. Its assembly needs fuel, a running generator, and the module switched on. |
-| `ENoShell` | The assembly has no Shell yet, so nothing on it can be switched on. |
-| `EQuantityBelowMin`, `EQuantityAboveMax`, `EItemTypeNotAllowed`, `EItemVariantNotAllowed` | The item, its variant, or the quantity doesn't match the action's rule. |
-| `EWrongTenant` | The item belongs to a different tenant from the entity. |
-| `EOverCapacity` | The receiving inventory is full. |
-| `EWrongRequirementType` | The handlers were called in a different order from the action's requirements. |
-| `ENotOnAllowlist`, `EWrongAllowlist`, `ENotYourCharacter` | From `trade::allowlist`; see [step 2](#step-2-allowlist). |
-| `EWrongAmount` | From `trade::payment`: the coin isn't exactly the price. |
+| Abort                                                                                     | Meaning                                                                                               |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `EUnknownAction`                                                                          | The action isn't enabled on that entity. Run the example's `setup` step, or the ship isn't prepared.  |
+| `ENotDocked`, `EWrongSource`                                                              | The item came from an entity that isn't docked here. Dock the ship at the trading post.               |
+| `ENoGrant`                                                                                | The inventory has no power. Its assembly needs fuel, a running generator, and the module switched on. |
+| `ENoShell`                                                                                | The assembly has no Shell yet, so nothing on it can be switched on.                                   |
+| `EQuantityBelowMin`, `EQuantityAboveMax`, `EItemTypeNotAllowed`, `EItemVariantNotAllowed` | The item, its variant, or the quantity doesn't match the action's rule.                               |
+| `EWrongTenant`                                                                            | The item belongs to a different tenant from the entity.                                               |
+| `EOverCapacity`                                                                           | The receiving inventory is full.                                                                      |
+| `EWrongRequirementType`                                                                   | The handlers were called in a different order from the action's requirements.                         |
+| `ENotOnAllowlist`, `EWrongAllowlist`, `ENotYourCharacter`                                 | From `trade::allowlist`; see [step 2](#step-2-allowlist).                                             |
+| `EWrongAmount`                                                                            | From `trade::payment`: the coin isn't exactly the price.                                              |
 
 If the scripts can't find `world.json`, start the network with `pnpm localnet:start`. If `pnpm install` can't find `examples/vendor/world-sdk.tgz`, start the network first.
 

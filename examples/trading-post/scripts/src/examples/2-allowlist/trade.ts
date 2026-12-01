@@ -5,12 +5,21 @@
  * with ore in their ship) can't use the action.
  */
 import { loadContext, requireTradePackage } from '../../lib/context.js'
-import { ensureShipReady, expectTradeAborts, tradeAndCheck } from '../../lib/steps.js'
+import {
+  ensureShipReady,
+  expectTradeAborts,
+  tradeAndCheck,
+} from '../../lib/steps.js'
 import { ALLOWLIST } from '../rules.js'
 
 const ctx = loadContext()
 requireTradePackage(ctx)
-const rules = ALLOWLIST.rules({ items: ctx.items, inventory: ctx.post.inventory, seller: ctx.seller.toSuiAddress(), state: ctx.state })
+const rules = ALLOWLIST.rules({
+  items: ctx.items,
+  inventory: ctx.post.inventory,
+  seller: ctx.seller.toSuiAddress(),
+  state: ctx.state,
+})
 
 await tradeAndCheck(ctx, ALLOWLIST, rules)
 

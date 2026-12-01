@@ -22,22 +22,35 @@ export interface AlertSettings {
   fuelWarningHours: number
 }
 
-export function alerts(reading: DepotReading, settings: AlertSettings, nowMs: number): Alert[] {
+export function alerts(
+  reading: DepotReading,
+  settings: AlertSettings,
+  nowMs: number,
+): Alert[] {
   const result: Alert[] = []
   if (!reading.gridOn) {
-    result.push({ level: 'critical', message: 'The grid is off: nothing in the depot has power' })
+    result.push({
+      level: 'critical',
+      message: 'The grid is off: nothing in the depot has power',
+    })
   }
   if (reading.fuelRunsOutAt !== null) {
     const hoursLeft = (Number(reading.fuelRunsOutAt) - nowMs) / 3_600_000
     if (hoursLeft <= 0) {
       result.push({ level: 'critical', message: 'The fuel has run out' })
     } else if (hoursLeft < settings.fuelWarningHours) {
-      result.push({ level: 'warning', message: `Fuel runs out in ${formatHours(hoursLeft)}` })
+      result.push({
+        level: 'warning',
+        message: `Fuel runs out in ${formatHours(hoursLeft)}`,
+      })
     }
   }
   for (const item of reading.stock) {
     if (item.quantity < item.minimum) {
-      result.push({ level: 'warning', message: `${item.name} is low: ${item.quantity} left, minimum ${item.minimum}` })
+      result.push({
+        level: 'warning',
+        message: `${item.name} is low: ${item.quantity} left, minimum ${item.minimum}`,
+      })
     }
   }
   return result

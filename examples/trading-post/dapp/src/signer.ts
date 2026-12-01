@@ -22,9 +22,14 @@ async function resolve(tx: Transaction, sender: string): Promise<Uint8Array> {
 }
 
 async function waitFor(digest: string): Promise<string> {
-  const result = await client.waitForTransaction({ digest, include: { effects: true } })
+  const result = await client.waitForTransaction({
+    digest,
+    include: { effects: true },
+  })
   if (result.$kind === 'FailedTransaction') {
-    throw new Error(result.FailedTransaction.status.error?.message ?? 'transaction failed')
+    throw new Error(
+      result.FailedTransaction.status.error?.message ?? 'transaction failed',
+    )
   }
   return digest
 }
@@ -39,9 +44,14 @@ export function useWalletSigner(): AppSigner | undefined {
       label: `Wallet ${account.address.slice(0, 10)}…`,
       async run(tx) {
         const bytes = await resolve(tx, account.address)
-        const result = await dAppKit.signAndExecuteTransaction({ transaction: Transaction.from(bytes) })
+        const result = await dAppKit.signAndExecuteTransaction({
+          transaction: Transaction.from(bytes),
+        })
         if (result.FailedTransaction) {
-          throw new Error(result.FailedTransaction.status.error?.message ?? 'transaction failed')
+          throw new Error(
+            result.FailedTransaction.status.error?.message ??
+              'transaction failed',
+          )
         }
         return waitFor(result.Transaction.digest)
       },
@@ -58,9 +68,15 @@ export function testSigner(name: string, key: string): AppSigner {
     async run(tx) {
       const bytes = await resolve(tx, address)
       const { signature } = await keypair.signTransaction(bytes)
-      const result = await client.executeTransaction({ transaction: bytes, signatures: [signature] })
+      const result = await client.executeTransaction({
+        transaction: bytes,
+        signatures: [signature],
+      })
       if (result.$kind === 'FailedTransaction') {
-        throw new Error(result.FailedTransaction.status.error?.message ?? 'transaction failed')
+        throw new Error(
+          result.FailedTransaction.status.error?.message ??
+            'transaction failed',
+        )
       }
       return waitFor(result.Transaction.digest)
     },

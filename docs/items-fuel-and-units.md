@@ -11,10 +11,10 @@ This page is a reference for builders who write fuel, power or inventory rules, 
 
 Every quantity on-chain is a whole number in **base units**. What one base unit means depends on how the item type is counted:
 
-| Counted by | 1 base unit | Decimals | Example |
-| --- | --- | --- | --- |
-| **Units** | one item | 0 | 3 items = `3` |
-| **Mass** | 1e-9 kg | 9 | 1 kg = `1_000_000_000` |
+| Counted by | 1 base unit | Decimals | Example                |
+| ---------- | ----------- | -------- | ---------------------- |
+| **Units**  | one item    | 0        | 3 items = `3`          |
+| **Mass**   | 1e-9 kg     | 9        | 1 kg = `1_000_000_000` |
 
 The variant says which one applies. **Fuel is always counted by mass.**
 
@@ -25,15 +25,15 @@ Mass amounts have two more limits, because the game keeps fewer decimals than th
 
 Fuel stats, power in MW and other fixed-point values use the same scale: 1.0 = `1_000_000_000`. So power can be fractional, such as 0.5 MW.
 
-| You want | Pass |
-| --- | --- |
-| 1 item | `1` |
-| 0.01 kg (the smallest mass move) | `10_000_000` |
-| 1 kg | `1_000_000_000` |
-| 12.5 kg | `12_500_000_000` |
-| An impulse of 1.5 | `1_500_000_000` |
-| 10 MW | `10_000_000_000` |
-| 0.5 MW | `500_000_000` |
+| You want                         | Pass             |
+| -------------------------------- | ---------------- |
+| 1 item                           | `1`              |
+| 0.01 kg (the smallest mass move) | `10_000_000`     |
+| 1 kg                             | `1_000_000_000`  |
+| 12.5 kg                          | `12_500_000_000` |
+| An impulse of 1.5                | `1_500_000_000`  |
+| 10 MW                            | `10_000_000_000` |
+| 0.5 MW                           | `500_000_000`    |
 
 ---
 
@@ -74,13 +74,13 @@ The fuel type and stats come from the variant: impulse, thermal inefficiency, co
 
 **The fuel rule.** `power_grid::deposit_fuel_requirement` sets which fuel a deposit accepts. Every value is at 1e9:
 
-| Argument | Meaning | Unit |
-| --- | --- | --- |
-| `fuel_types` | Allowed fuel type IDs; empty allows any | type IDs |
-| `min_impulse` | Lowest impulse accepted | 1e9 = 1.0 |
-| `max_containment_burden` | Highest containment burden accepted | 1e9 = 1.0 |
-| `min_amount` | Smallest deposit | base units (1e-9 kg) |
-| `max_amount` | Largest deposit | base units (1e-9 kg) |
+| Argument                 | Meaning                                 | Unit                 |
+| ------------------------ | --------------------------------------- | -------------------- |
+| `fuel_types`             | Allowed fuel type IDs; empty allows any | type IDs             |
+| `min_impulse`            | Lowest impulse accepted                 | 1e9 = 1.0            |
+| `max_containment_burden` | Highest containment burden accepted     | 1e9 = 1.0            |
+| `min_amount`             | Smallest deposit                        | base units (1e-9 kg) |
+| `max_amount`             | Largest deposit                         | base units (1e-9 kg) |
 
 `option::none()` skips a check.
 
@@ -114,13 +114,17 @@ power_grid::deposit_fuel_requirement(
 The same rule with the world SDK:
 
 ```ts
-import { MASS_UNIT, POWER_SCALE, depositFuelRequirement } from '@evefrontier/world-sdk'
+import {
+  MASS_UNIT,
+  POWER_SCALE,
+  depositFuelRequirement,
+} from '@evefrontier/world-sdk'
 
 depositFuelRequirement(tx, config, {
   fuelTypes: [FUEL_TYPE_ID],
   minImpulse: (3n * POWER_SCALE) / 2n, // 1.5
-  minAmount: 5n * MASS_UNIT,           // 5 kg
-  maxAmount: 50n * MASS_UNIT,          // 50 kg
+  minAmount: 5n * MASS_UNIT, // 5 kg
+  maxAmount: 50n * MASS_UNIT, // 50 kg
 })
 ```
 
@@ -167,15 +171,15 @@ inventory::withdraw_requirement(
 
 ## Events
 
-| Event | Amounts | Notes |
-| --- | --- | --- |
-| `FuelAdded` | `amount`, `resulting_*` at 1e9 | `resulting_unit_volume` is the bay's blend after the deposit |
-| `FuelWithdrawn` | `quantity`, `remaining` at 1e9 | Fuel taken for a warp. `fuel_bay_id` is set when the fuel came from one bay. `remaining` is always what the whole pool of that fuel type holds after, not one bay |
-| `FuelSiphoned` | `quantity` and stats at 1e9 | Also carries `tenant` and `unit_volume` |
-| `FuelLoadDestroyed` | `quantity` and stats at 1e9 | Also carries `unit_volume` |
-| `ItemMinted`, `ItemBurned`, `ItemDeposited`, `ItemWithdrawn` | `quantity` in base units | `key: VariantKey` replaces the type ID |
-| `ItemsDeposited`, `ItemsWithdrawn`, `ItemsDestroyed` | each entry in base units | Each entry carries a `key` |
-| `FuelItemDeposited` | `quantity` in base units | New: `{ item_id, key, quantity, entity_id, fuel_bay_id }` |
+| Event                                                        | Amounts                        | Notes                                                                                                                                                             |
+| ------------------------------------------------------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FuelAdded`                                                  | `amount`, `resulting_*` at 1e9 | `resulting_unit_volume` is the bay's blend after the deposit                                                                                                      |
+| `FuelWithdrawn`                                              | `quantity`, `remaining` at 1e9 | Fuel taken for a warp. `fuel_bay_id` is set when the fuel came from one bay. `remaining` is always what the whole pool of that fuel type holds after, not one bay |
+| `FuelSiphoned`                                               | `quantity` and stats at 1e9    | Also carries `tenant` and `unit_volume`                                                                                                                           |
+| `FuelLoadDestroyed`                                          | `quantity` and stats at 1e9    | Also carries `unit_volume`                                                                                                                                        |
+| `ItemMinted`, `ItemBurned`, `ItemDeposited`, `ItemWithdrawn` | `quantity` in base units       | `key: VariantKey` replaces the type ID                                                                                                                            |
+| `ItemsDeposited`, `ItemsWithdrawn`, `ItemsDestroyed`         | each entry in base units       | Each entry carries a `key`                                                                                                                                        |
+| `FuelItemDeposited`                                          | `quantity` in base units       | New: `{ item_id, key, quantity, entity_id, fuel_bay_id }`                                                                                                         |
 
 To show a mass amount in kg, or a power value in MW, divide by `1_000_000_000`. Power values in events, such as `active_draw` in `DrawChanged`, are at 1e9 too.
 

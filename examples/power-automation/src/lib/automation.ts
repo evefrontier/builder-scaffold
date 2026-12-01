@@ -5,10 +5,16 @@
 import type { ProjectedSnapshot } from '@evefrontier/world-sdk'
 import { Transaction } from '@mysten/sui/transactions'
 import { ORDER } from '../order.js'
-import { plan, type Plan } from '../plan.js'
-import { formatMw, MODULES } from '../station.js'
+import { type Plan, plan } from '../plan.js'
+import { formatMw, MODULES, moduleByKey } from '../station.js'
 import { type Context, execute } from './context.js'
-import { readGrid, switchGridOn, switchModuleOff, switchModuleOn, withStationCap } from './grid.js'
+import {
+  readGrid,
+  switchGridOn,
+  switchModuleOff,
+  switchModuleOn,
+  withStationCap,
+} from './grid.js'
 
 /**
  * The power the station can count on. While the grid is on, that is its
@@ -27,12 +33,14 @@ function planFor(grid: ProjectedSnapshot): Plan {
 }
 
 function desiredOn(grid: ProjectedSnapshot, key: string): boolean {
-  const module = MODULES.find((m) => m.key === key)!
-  return grid.modules.find((m) => m.moduleId === module.id)?.desiredOnline ?? false
+  const module = moduleByKey(key)
+  return (
+    grid.modules.find((m) => m.moduleId === module.id)?.desiredOnline ?? false
+  )
 }
 
 function moduleId(key: string): bigint {
-  return MODULES.find((m) => m.key === key)!.id
+  return moduleByKey(key).id
 }
 
 /** Run one pass. Returns what it did, as lines to print. */
@@ -51,7 +59,10 @@ export async function step(ctx: Context): Promise<string[]> {
       if (!grid.on) switchGridOn(ctx, tx, cap)
     })
     await execute(ctx, tx, ctx.owner)
-    if (toShed.length > 0) done.push(`switched off ${toShed.join(', ')} to fit ${formatMw(availablePower(grid))}`)
+    if (toShed.length > 0)
+      done.push(
+        `switched off ${toShed.join(', ')} to fit ${formatMw(availablePower(grid))}`,
+      )
     if (!grid.on) done.push('switched the grid back on')
     grid = await readGrid(ctx)
   }
@@ -62,7 +73,9 @@ export async function step(ctx: Context): Promise<string[]> {
   for (const key of wanted.on) {
     if (desiredOn(grid, key)) continue
     const tx = new Transaction()
-    await withStationCap(ctx, tx, (cap) => switchModuleOn(ctx, tx, cap, moduleId(key)))
+    await withStationCap(ctx, tx, (cap) =>
+      switchModuleOn(ctx, tx, cap, moduleId(key)),
+    )
     try {
       await execute(ctx, tx, ctx.owner)
       done.push(`switched on ${key}`)

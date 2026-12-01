@@ -35,8 +35,13 @@ export const ALLOWLIST: Example = {
   action: 'example_allowlist',
   title: '2. Barter for allowlisted characters only',
   rules: (a) => {
-    if (!a.state.allowlist) throw new Error('No allowlist yet. Run: pnpm 2:setup')
-    return { inventory: a.inventory, allowlist: a.state.allowlist, ...ORE_FOR_PARTS(a) }
+    if (!a.state.allowlist)
+      throw new Error('No allowlist yet. Run: pnpm 2:setup')
+    return {
+      inventory: a.inventory,
+      allowlist: a.state.allowlist,
+      ...ORE_FOR_PARTS(a),
+    }
   },
 }
 

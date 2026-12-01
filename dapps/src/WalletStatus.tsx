@@ -1,13 +1,13 @@
-import { Box, Container, Flex, Text } from "@radix-ui/themes";
-import { AssemblyInfo } from "./AssemblyInfo";
-import { useCurrentAccount, useDAppKit } from "@mysten/dapp-kit-react";
+import { useCurrentAccount, useDAppKit } from '@mysten/dapp-kit-react'
+import { Box, Container, Flex, Text } from '@radix-ui/themes'
+import { AssemblyInfo } from './AssemblyInfo'
 
 export function WalletStatus() {
   /** STEP 3 — useCurrentAccount() (@mysten/dapp-kit-react) → account for wallet status block. */
-  const account = useCurrentAccount();
+  const account = useCurrentAccount()
 
   /** STEP 7 — useDAppKit() (@mysten/dapp-kit-react) → signAndExecuteTransaction, signTransaction, signPersonalMessage. */
-  const _dAppKit = useDAppKit();
+  const _dAppKit = useDAppKit()
 
   return (
     <Container my="2">
@@ -25,5 +25,5 @@ export function WalletStatus() {
 
       <AssemblyInfo />
     </Container>
-  );
+  )
 }

@@ -7,6 +7,7 @@ Interactive CLI for executing Sui transactions with zkLogin via EVE Frontier OAu
 **This flow works out of the box only on devnet.** The bundled prover (`PROVER_URL`) and fixed salt are intended for devnet.
 
 For **testnet** or **mainnet**, you must use [Enoki](https://portal.enoki.mystenlabs.com/) (or another compatible service) to obtain:
+
 - User **salt**
 - **ZK proof** (and related inputs)
 
@@ -14,9 +15,9 @@ Configure the script with your Enoki API keys and endpoints so it fetches salt a
 
 ## Usage
 
- Requires **Node.js 26 or later** and `pnpm` installed globally.
+Requires **Node.js 26 or later** and `pnpm` installed globally.
 
-``` bash copy
+```bash copy
 pnpm install
 pnpm zklogin
 ```
@@ -32,6 +33,7 @@ pnpm zklogin
 ## Config
 
 Edit `zkLoginTransaction.ts` to change:
+
 - `AUTH_URL` / `CLIENT_ID` - OAuth provider settings
 - `SUI_NETWORK_URL` - Target Sui network (default: devnet)
 - `PROVER_URL` - ZK prover endpoint (devnet-only by default; use Enoki for testnet/mainnet)

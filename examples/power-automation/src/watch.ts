@@ -9,14 +9,17 @@
  *
  * The owner signs, and pays gas for each change.
  */
-import { loadContext } from './lib/context.js'
+
 import { step } from './lib/automation.js'
+import { loadContext } from './lib/context.js'
 
 const ctx = loadContext()
 const once = process.argv.includes('--once')
 const intervalMs = 5_000
 
-console.log(`Watching the station's grid${once ? ' once' : ` every ${intervalMs / 1000} s (Ctrl+C to stop)`}`)
+console.log(
+  `Watching the station's grid${once ? ' once' : ` every ${intervalMs / 1000} s (Ctrl+C to stop)`}`,
+)
 do {
   const done = await step(ctx)
   for (const line of done) console.log(`${new Date().toISOString()}  ${line}`)
