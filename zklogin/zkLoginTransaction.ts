@@ -242,6 +242,28 @@ const executeTxn = async (
     }
 };
 
+/**
+ * A readable description of an error. gRPC errors from the Sui client often
+ * have an empty message, so name the call and its status code instead.
+ */
+const describeError = (error: unknown): string => {
+    if (axios.isAxiosError(error)) {
+        const data = error.response?.data as { message?: unknown } | string | undefined;
+        if (typeof data === "string" && data) return `${error.message}: ${data}`;
+        if (data && typeof data === "object" && typeof data.message === "string") return `${error.message}: ${data.message}`;
+        return error.message;
+    }
+    const rpc = error as { code?: unknown; serviceName?: unknown; methodName?: unknown };
+    if (typeof rpc?.code === "string" && typeof rpc.methodName === "string") {
+        const message = error instanceof Error && error.message ? `: ${error.message}` : "";
+        const hint =
+            rpc.code === "UNAVAILABLE" ? ` (the Sui ${NETWORK} fullnode at ${SUI_NETWORK_URL} is not responding)` : "";
+        return `${rpc.serviceName}/${rpc.methodName} failed with ${rpc.code}${message}${hint}`;
+    }
+    if (error instanceof Error) return error.message || error.name;
+    return String(error);
+};
+
 // Main interactive flow
 const main = async () => {
     console.log("\n🚀 zkLogin Transaction Script\n");
@@ -280,7 +302,7 @@ const main = async () => {
     try {
         await fetchBalance(jwtToAddress(jwt, USER_SALT, false));
     } catch (error) {
-        console.error("\n❌ Error:", error);
+        console.error("\n❌ Error:", describeError(error));
         process.exit(1);
     }
 
@@ -330,17 +352,14 @@ const main = async () => {
             console.log("✅ Ready for next transaction\n");
             console.log("\n═".repeat(10));
         } catch (error) {
-            if (axios.isAxiosError(error)) {
-                console.error("\n❌ Error:", error.response?.data || error.message);
-            } else if (error instanceof Error) {
-                console.error("\n❌ Error:", error.message);
-            } else {
-                console.error("\n❌ Unknown error occurred");
-            }
+            console.error("\n❌ Error:", describeError(error));
             // Don't exit - just continue to next iteration
             console.log("\n🔄 You can try again or type 'exit' to quit\n");
         }
     }
 };
 
-main();
+main().catch((error) => {
+    console.error("\n❌ Error:", describeError(error));
+    process.exit(1);
+});
