@@ -16,7 +16,7 @@ import {
  */
 async function fetchAssemblyInfo(assemblyId: string) {
   // 1. Fetch raw data from GraphQL
-  const { moveObject, character } = await getAssemblyWithOwner(assemblyId)
+  const { moveObject, assemblyOwner } = await getAssemblyWithOwner(assemblyId)
 
   if (!moveObject) {
     console.error('Assembly not found')
@@ -26,15 +26,15 @@ async function fetchAssemblyInfo(assemblyId: string) {
   // 2. Access raw JSON data directly
   const rawJson = moveObject.contents.json
   console.log('Raw assembly data:', rawJson)
-  console.log('Character owner:', character)
+  console.log('Owner character:', assemblyOwner)
 
   // 3. Or transform to typed Assembly object
   const assembly = await transformToAssembly(assemblyId, moveObject, {
-    character,
+    character: assemblyOwner,
   })
   console.log('Transformed assembly:', assembly)
 
-  return { assembly, character }
+  return { assembly, assemblyOwner }
 }
 
 /** STEP 5 — getObjectWithJson() for object by ID with JSON. */
