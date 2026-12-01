@@ -2,7 +2,7 @@
   "name": "builder-scaffold-examples",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.17.0",
+  "packageManager": "pnpm@12.21.0",
   "engines": {
     "node": ">=26"
   },

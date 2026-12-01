@@ -59,7 +59,7 @@ The buyer signs it, so the buyer pays the gas. Each request locks a different en
 
 ## Step 0: Set up
 
-You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation). You don't need the Sui CLI: on localnet, the Sui commands run inside the local network's container.
+You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI: on localnet, the Sui commands run inside the local network's container.
 
 The commands are the same on macOS, Linux and Windows. On Windows, use either [WSL 2](https://learn.microsoft.com/windows/wsl/install) with the repository in your WSL home folder (not under `/mnt/c`), or a native checkout on an NTFS drive. FAT32 and exFAT drives don't work. Windows is not yet tested.
 

@@ -8,7 +8,7 @@ In Cycle 8, builders can program **storage** (inventories) and **power** (power 
 
 ## Quickstart
 
-You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation). You don't need the Sui CLI.
+You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI.
 
 ```bash
 git clone -b cycle-8 https://github.com/evefrontier/builder-scaffold.git

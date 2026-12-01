@@ -7,5 +7,5 @@ packages:
   - power-automation
   - dashboard
 
-onlyBuiltDependencies:
-  - esbuild
+allowBuilds:
+  esbuild: true

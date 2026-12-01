@@ -19,7 +19,7 @@ The page and the scripts share the reader and the alerts.
 
 ## Requirements
 
-Docker, [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation). You don't need the Sui CLI. The commands work the same on macOS, Linux and Windows.
+Docker, [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI. The commands work the same on macOS, Linux and Windows.
 
 ## Run it
 

@@ -14,7 +14,7 @@ Client dApp using the following tools:
 - [`@evefrontier/dapp-kit`](https://sui-docs.evefrontier.com/) for connecting to
   wallets and loading Frontier data
 - [`@mysten/dapp-kit-react`](https://sdk.mystenlabs.com/dapp-kit) for extended Sui React hooks
-- [pnpm](https://pnpm.io/) for package management
+- [pnpm](https://pnpm.io/) 12 or later for package management
 
 ## Features and where to find them
 

@@ -37,7 +37,7 @@ pnpm typecheck
 pnpm localnet:stop    # removes the network and all its state
 ```
 
-You need Docker, Node.js 26 or later and pnpm. You don't need the Sui CLI: on localnet the Sui commands run inside the container. The commands work the same on macOS, Linux and Windows.
+You need Docker, Node.js 26 or later and pnpm 12 or later. You don't need the Sui CLI: on localnet the Sui commands run inside the container. The commands work the same on macOS, Linux and Windows.
 
 To check a change, run `pnpm typecheck`, `pnpm move:test` and `pnpm all`. If an example has a `TUTORIAL.md`, its code blocks quote the code: when you change quoted code, update the tutorial to match.
 
