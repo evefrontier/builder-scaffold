@@ -1,6 +1,6 @@
 import { useCurrentAccount } from '@mysten/dapp-kit-react'
 import { Box, Container, Flex, Text } from '@radix-ui/themes'
-import { AssemblyInfo } from './AssemblyInfo'
+import { EntityInfo } from './EntityInfo'
 
 export function WalletStatus() {
   /** STEP 3 — useCurrentAccount() (@mysten/dapp-kit-react) → account for wallet status block. */
@@ -23,7 +23,7 @@ export function WalletStatus() {
 
       <div className="divider" />
 
-      <AssemblyInfo />
+      <EntityInfo />
     </Container>
   )
 }

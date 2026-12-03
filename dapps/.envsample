@@ -1,8 +1,8 @@
-# Change the following to the preferred smart assembly
-# If defined, this will take priority over values passed via URL query param
+# The world entity to show. If set, it takes priority over the ?itemId= URL param.
 VITE_OBJECT_ID=
 
-# World package id
-VITE_EVE_WORLD_PACKAGE_ID="0xf115375112eab1dcc1bb4af81a37d47ca7e95c2eb990cefa1f12f82d689e9543"
-
-VITE_SUI_GRAPHQL_ENDPOINT="https://graphql.testnet.sui.io/graphql"
+# The world tier to read, which picks the world packages through
+# @evefrontier/wallet-core. If unset, the ?tenant= URL param's tier is used.
+# Cycle 8 is still in development and not yet publicly deployed, so there is no
+# public tier to set yet.
+VITE_EVE_WORLD_TIER=

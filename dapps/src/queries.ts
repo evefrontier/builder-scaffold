@@ -1,40 +1,37 @@
 import {
-  // Assembly + Owner (most useful for EVE)
-  getAssemblyWithOwner, // Assembly + character info in one call
+  fetchEntity, // A world entity and its components, from GraphQL
+  fetchEntityOwner, // Who holds an entity's AccessCap
   getObjectWithJson, // Object with JSON contents
-  // Ownership queries
   getOwnedObjectsByType, // Objects of type owned by address
-  // Transformation functions
-  transformToAssembly,
+  parseEntity, // Typed components from a fetched entity
 } from '@evefrontier/dapp-kit'
 
 /**
  * STEP 5 (optional) — When useSmartObject isn't enough.
- * getAssemblyWithOwner() for assembly + character;
- * transformToAssembly() for typed Assembly from raw move object.
+ * fetchEntity() + parseEntity() for any entity by ID;
+ * fetchEntityOwner() for who holds its AccessCap.
  * Other helpers: executeGraphQLQuery, getOwnedObjectsByType, getObjectsByType, getSingletonObjectByType.
  */
-async function fetchAssemblyInfo(assemblyId: string) {
-  // 1. Fetch raw data from GraphQL
-  const { moveObject, assemblyOwner } = await getAssemblyWithOwner(assemblyId)
+async function fetchEntityInfo(entityId: string) {
+  // 1. Fetch the raw entity from GraphQL
+  const raw = await fetchEntity(entityId)
 
-  if (!moveObject) {
-    console.error('Assembly not found')
+  if (!raw) {
+    console.error('Entity not found')
     return null
   }
 
-  // 2. Access raw JSON data directly
-  const rawJson = moveObject.contents.json
-  console.log('Raw assembly data:', rawJson)
-  console.log('Owner character:', assemblyOwner)
+  // 2. Parse it into typed components
+  const entity = parseEntity(raw)
+  console.log('Entity:', entity)
 
-  // 3. Or transform to typed Assembly object
-  const assembly = await transformToAssembly(assemblyId, moveObject, {
-    character: assemblyOwner,
-  })
-  console.log('Transformed assembly:', assembly)
+  // 3. Resolve its owner from the AccessCap
+  const owner = entity.accessCapId
+    ? await fetchEntityOwner(entity.accessCapId)
+    : null
+  console.log('Owner:', owner)
 
-  return { assembly, assemblyOwner }
+  return { entity, owner }
 }
 
 /** STEP 5 — getObjectWithJson() for object by ID with JSON. */
@@ -51,11 +48,8 @@ async function fetchObjectData(objectId: string) {
 }
 
 /** STEP 5 — getOwnedObjectsByType() for owned objects by type and wallet address. */
-async function fetchUserAssemblies(
-  walletAddress: string,
-  assemblyType: string,
-) {
-  const result = await getOwnedObjectsByType(walletAddress, assemblyType)
+async function fetchUserObjects(walletAddress: string, objectType: string) {
+  const result = await getOwnedObjectsByType(walletAddress, objectType)
 
   const objectAddresses = result.data?.address?.objects?.nodes.map(
     (node) => node.address,
@@ -65,4 +59,4 @@ async function fetchUserAssemblies(
   return objectAddresses
 }
 
-export { fetchAssemblyInfo, fetchObjectData, fetchUserAssemblies }
+export { fetchEntityInfo, fetchObjectData, fetchUserObjects }
