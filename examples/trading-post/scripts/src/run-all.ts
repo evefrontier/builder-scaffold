@@ -2,7 +2,7 @@
  * Run every step in order on a fresh localnet and stop at the first failure.
  * Useful to check the scaffold still works after changing world-contracts.
  */
-import { execFileSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 
 const steps = [
   'game:setup',
@@ -19,10 +19,9 @@ const steps = [
 
 for (const step of steps) {
   console.log(`\n=== pnpm ${step} ===`)
-  // pnpm is a .cmd script on Windows, which Node only runs through a shell.
-  execFileSync('pnpm', ['run', '--silent', step], {
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  })
+  // One command string, run through the shell: on Windows pnpm is a .cmd
+  // script, which only a shell can run. The step names are fixed, so there is
+  // nothing to quote.
+  execSync(`pnpm run --silent ${step}`, { stdio: 'inherit' })
 }
 console.log('\nAll steps passed.')

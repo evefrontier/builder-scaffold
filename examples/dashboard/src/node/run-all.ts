@@ -8,7 +8,7 @@
  *
  * Run it on a fresh local network (pnpm localnet:stop, then localnet:start).
  */
-import { execFileSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 import { alerts } from '../shared/alerts.js'
 import { FUEL_WARNING_HOURS } from '../shared/depot.js'
 import { type Depot, readDepot, toReading } from '../shared/read.js'
@@ -17,11 +17,10 @@ import { printDepot } from './print.js'
 
 function pnpm(...args: string[]): void {
   console.log(`\n=== pnpm ${args.join(' ')} ===`)
-  // pnpm is a .cmd script on Windows, which Node only runs through a shell.
-  execFileSync('pnpm', ['run', '--silent', ...args], {
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  })
+  // One command string, run through the shell: on Windows pnpm is a .cmd
+  // script, which only a shell can run. The arguments are fixed words, so
+  // there is nothing to quote.
+  execSync(`pnpm run --silent ${args.join(' ')}`, { stdio: 'inherit' })
 }
 
 const ctx = loadContext()
