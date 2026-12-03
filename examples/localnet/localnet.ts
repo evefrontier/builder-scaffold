@@ -64,6 +64,31 @@ function read(cmd: string, args: string[]): string | undefined {
   return res.status === 0 ? res.stdout.trim() : undefined
 }
 
+/**
+ * The world-contracts commit the image was built from, from its
+ * `org.opencontainers.image.revision` label. Undefined when the image has no
+ * such label. A label that isn't a commit hash stops the script, since the
+ * value goes into a shell command.
+ */
+function imageRevision(image: string): string | undefined {
+  const json = read('docker', [
+    'image',
+    'inspect',
+    image,
+    '--format',
+    '{{json .Config.Labels}}',
+  ])
+  const labels = json
+    ? (JSON.parse(json) as Record<string, string> | null)
+    : null
+  const revision = labels?.['org.opencontainers.image.revision']?.trim()
+  if (!revision) return undefined
+  if (!/^[0-9a-f]{7,40}$/.test(revision)) {
+    fail(`The image's revision label is not a commit hash: ${revision}`)
+  }
+  return revision
+}
+
 /** KEY=VALUE lines from world.env, overridden by world.local.env if present. */
 function loadConfig(): Record<string, string> {
   const config: Record<string, string> = {}
@@ -123,13 +148,7 @@ function start(): void {
     log('Pulling the image (about 2 GB, first time only) ...')
     run('docker', ['pull', image])
   }
-  const revision = read('docker', [
-    'image',
-    'inspect',
-    image,
-    '--format',
-    '{{index .Config.Labels "org.opencontainers.image.revision"}}',
-  ])
+  const revision = imageRevision(image)
   if (sources) {
     if (!existsSync(join(sources, 'contracts'))) {
       fail(

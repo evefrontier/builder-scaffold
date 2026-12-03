@@ -1,4 +1,4 @@
-import type { WorldConfig } from '@evefrontier/world-sdk'
+import { mvrName, type WorldConfig } from '@evefrontier/world-sdk'
 import { SuiGrpcClient } from '@mysten/sui/grpc'
 import type { State } from 'frontier-trade-scripts/context'
 import { type OwnedAssembly, parseItem } from 'frontier-trade-scripts/world'
@@ -43,12 +43,7 @@ export const client = new SuiGrpcClient({
           overrides: {
             packages: Object.fromEntries(
               Object.entries(config.world.packageOverrides ?? {}).map(
-                ([pkg, id]) => [
-                  pkg === 'currency'
-                    ? '@evefrontier/currency'
-                    : `@evefrontier/world-${pkg.replace(/_/g, '-')}`,
-                  id,
-                ],
+                ([pkg, id]) => [mvrName(config.world.env, pkg), id],
               ),
             ),
           },

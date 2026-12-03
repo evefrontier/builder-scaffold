@@ -80,7 +80,7 @@ The stock levels come back as base units: a number of items here, because ore an
 
 Every change to the depot emits events: items bridged in (`ItemMinted`) or out (`ItemBurned`), fuel added (`FuelAdded`), the grid switched on (`PowerToggled`), and more. [Events](../../docs/events.md) lists them all.
 
-GraphQL can filter events by module, so one query per module covers all its events. Events from every structure arrive, so the reader keeps the depot's by `entity_id`:
+GraphQL can filter events by module, so one query per module covers all its events. It can't filter by structure, and every example on the local network emits the same events, so the reader pages back through each module's events and keeps the depot's by `entity_id` until it has enough:
 
 ```ts
 // src/shared/read.ts (readEvents, simplified)
@@ -90,23 +90,19 @@ const modules = [
   `${power}::power_grid`,
 ]
 for (const type of modules) {
-  const response = await fetch(source.graphqlUrl, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      query: `query ($type: String!) {
-        events(last: 50, filter: { type: $type }) {
-          nodes { timestamp contents { type { repr } json } }
-        }
-      }`,
-      variables: { type },
-    }),
-  })
-  // …
-  for (const node of body.data.events.nodes) {
-    // Events of every structure arrive; keep the depot's.
-    if (node.contents.json.entity_id !== source.depot) continue
-    // …
+  let found = 0
+  let before: string | null = null
+  for (let pages = 0; pages < MAX_PAGES && found < EVENTS_PER_MODULE; pages++) {
+    // events(last: 50, before: $before, filter: { type: $type })
+    const page = await eventPage(source, type, before)
+    for (const node of page.nodes) {
+      // Events of every structure arrive; keep the depot's.
+      if (node.contents.json.entity_id !== source.depot) continue
+      found++
+      // …
+    }
+    if (!page.pageInfo.hasPreviousPage) break
+    before = page.pageInfo.startCursor
   }
 }
 ```

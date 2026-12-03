@@ -81,6 +81,14 @@ if (ctx.network === 'localnet') {
         `Switch with: sui client switch --env ${ctx.network}`,
     )
   }
+  // The seller publishes and pays the gas, so the CLI must be signing as them.
+  const seller = ctx.seller.toSuiAddress()
+  if (address !== seller) {
+    throw new Error(
+      `Your Sui CLI's active address is ${address}, not the seller ${seller} ` +
+        `(SELLER_PRIVATE_KEY). Switch with: sui client switch --address ${seller}`,
+    )
+  }
   console.log(`  Sui CLI environment  ${env}`)
   console.log(`  publisher address    ${address}`)
   const output = execFileSync('sui', ['client', 'publish', '--json'], {

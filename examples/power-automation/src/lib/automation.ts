@@ -51,19 +51,25 @@ export async function step(ctx: Context): Promise<string[]> {
 
   // 1. Switch off whatever doesn't fit, in one transaction. If the grid has
   //    tripped, switch it back on in the same transaction, once the load fits.
+  //    With no generator able to run, switching the grid on would abort, so
+  //    leave it off until one has fuel.
   const toShed = wanted.off.filter((key) => desiredOn(grid, key))
-  if (toShed.length > 0 || !grid.on) {
+  const restoreGrid = !grid.on && availablePower(grid) > 0n
+  if (!grid.on && !restoreGrid) {
+    done.push('the grid is off and no generator has fuel; waiting')
+  }
+  if (toShed.length > 0 || restoreGrid) {
     const tx = new Transaction()
     await withStationCap(ctx, tx, (cap) => {
       for (const key of toShed) switchModuleOff(ctx, tx, cap, moduleId(key))
-      if (!grid.on) switchGridOn(ctx, tx, cap)
+      if (restoreGrid) switchGridOn(ctx, tx, cap)
     })
     await execute(ctx, tx, ctx.owner)
     if (toShed.length > 0)
       done.push(
         `switched off ${toShed.join(', ')} to fit ${formatMw(availablePower(grid))}`,
       )
-    if (!grid.on) done.push('switched the grid back on')
+    if (restoreGrid) done.push('switched the grid back on')
     grid = await readGrid(ctx)
   }
 

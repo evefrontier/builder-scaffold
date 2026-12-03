@@ -63,7 +63,6 @@ export const GENERATORS = [
 
 export const FUEL_BAY = componentIdFromName('fuel')
 
-/** Show a power value at POWER_SCALE as MW. */
 /** The module with this key. Throws if the station has none. */
 export function moduleByKey(key: string): Module {
   const module = MODULES.find((m) => m.key === key)
@@ -71,6 +70,7 @@ export function moduleByKey(key: string): Module {
   return module
 }
 
+/** Show a power value at POWER_SCALE as MW. */
 export function formatMw(value: bigint): string {
   const whole = value / POWER_SCALE
   const tenths = (value % POWER_SCALE) / (POWER_SCALE / 10n)

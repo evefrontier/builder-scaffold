@@ -35,8 +35,10 @@ services:
       # On start the image copies world.json, accounts.json and
       # test-resources.json here.
       - ../vendor/localnet:/data/deployment:rw
-      # The example itself, so the Sui CLI in the container can publish
-      # move/trade (see scripts/src/publish.ts).
+      # The whole examples/ folder, not one example: the Sui CLI in the
+      # container publishes and tests the trading post's Move package from
+      # /scaffold/trading-post (scripts/src/publish.ts, move:test), and
+      # vendor/ holds the world's Move sources it builds against.
       - ..:/scaffold
     environment:
       POSTGRES_CONNECTION_STRING: postgres://postgres:postgres@postgres:5432/postgres

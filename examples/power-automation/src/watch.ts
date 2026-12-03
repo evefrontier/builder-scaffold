@@ -20,8 +20,16 @@ const intervalMs = 5_000
 console.log(
   `Watching the station's grid${once ? ' once' : ` every ${intervalMs / 1000} s (Ctrl+C to stop)`}`,
 )
+const stamp = () => new Date().toISOString()
 do {
-  const done = await step(ctx)
-  for (const line of done) console.log(`${new Date().toISOString()}  ${line}`)
+  // A failed pass (a network error, or a transaction that aborts) is logged,
+  // and the next pass tries again. With --once it fails the command.
+  try {
+    const done = await step(ctx)
+    for (const line of done) console.log(`${stamp()}  ${line}`)
+  } catch (error) {
+    if (once) throw error
+    console.error(`${stamp()}  pass failed: ${(error as Error).message}`)
+  }
   if (!once) await new Promise((resolve) => setTimeout(resolve, intervalMs))
 } while (!once)

@@ -194,12 +194,15 @@ One pass of the watcher reads the grid, makes the plan, and switches whatever di
 // src/lib/automation.ts (step, simplified)
 // 1. Switch off whatever doesn't fit, in one transaction. If the grid has
 //    tripped, switch it back on in the same transaction, once the load fits.
+//    With no generator able to run, switching the grid on would abort, so
+//    leave it off until one has fuel.
 const toShed = wanted.off.filter((key) => desiredOn(grid, key))
-if (toShed.length > 0 || !grid.on) {
+const restoreGrid = !grid.on && availablePower(grid) > 0n
+if (toShed.length > 0 || restoreGrid) {
   const tx = new Transaction()
   await withStationCap(ctx, tx, (cap) => {
     for (const key of toShed) switchModuleOff(ctx, tx, cap, moduleId(key))
-    if (!grid.on) switchGridOn(ctx, tx, cap)
+    if (restoreGrid) switchGridOn(ctx, tx, cap)
   })
   await execute(ctx, tx, ctx.owner)
 }
