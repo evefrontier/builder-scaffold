@@ -70,7 +70,7 @@ The handler doesn't choose which component it touches. `entity::component_mut` r
 
 `requirement::from_config<T>` is public, and owner actions accept any requirement, so your package can define a requirement type and a handler, and add the requirement to an action on an assembly you own. Your handler can only satisfy its own type. It can read other packages' components through their public view functions (such as `inventory::balance_of`) but can't change them, so a builder rule can **allow or block** an action but can't move items or change power itself. The built-in requirements in the same action do that.
 
-The [trading post tutorial](../examples/trading-post/TUTORIAL.md) builds two requirement types, an allowlist and an EVE payment, as tested code.
+The [trading post tutorial](../examples/trading-post/TUTORIAL.md) builds two requirement types, an allowlist and a payment in any coin, as tested code.
 
 ### Follow-up requirements
 

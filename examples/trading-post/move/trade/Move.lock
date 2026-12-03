@@ -28,14 +28,8 @@ use_environment = "testnet"
 manifest_digest = "5745706258F61D6CE210904B3E6AE87A73CE9D31A6F93BE4718C442529332A87"
 deps = { std = "MoveStdlib", sui = "Sui" }
 
-[pinned.testnet.currency]
-source = { local = "../../../vendor/world-contracts/contracts/currency" }
-use_environment = "testnet"
-manifest_digest = "5745706258F61D6CE210904B3E6AE87A73CE9D31A6F93BE4718C442529332A87"
-deps = { std = "MoveStdlib", sui = "Sui" }
-
 [pinned.testnet.trade]
 source = { root = true }
 use_environment = "testnet"
-manifest_digest = "0456A2F1FACA8EE0832DA9EFCCEF2531D00E9D9E47D7D026D1692F5ED06245FC"
-deps = { character = "character", core = "core", currency = "currency", std = "MoveStdlib", sui = "Sui" }
+manifest_digest = "E1BE055780C0C2255501E73A7F096B3A133B920E6B9FCC605A92D585EC753A93"
+deps = { character = "character", core = "core", std = "MoveStdlib", sui = "Sui" }

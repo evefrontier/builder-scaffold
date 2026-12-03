@@ -3,7 +3,7 @@
 > [!WARNING]
 > This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.22` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so details may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
-The game's requirements decide **what** an action does: which items move, how much fuel goes in. Your own requirement type decides **who** may use it, **when**, or **at what price**. This page shows how to write one, using the trading post's two rules as worked examples: an allowlist and an EVE payment. Both are tested code in [`examples/trading-post/move/trade`](../examples/trading-post/move/trade/).
+The game's requirements decide **what** an action does: which items move, how much fuel goes in. Your own requirement type decides **who** may use it, **when**, or **at what price**. This page shows how to write one, using the trading post's two rules as worked examples: an allowlist and a payment. Both are tested code in [`examples/trading-post/move/trade`](../examples/trading-post/move/trade/).
 
 It assumes you know how an action runs; see [Architecture](architecture.md#how-an-action-runs).
 
@@ -100,37 +100,50 @@ The list holds character IDs, not wallet addresses. It uses a `Table`, so lookup
 
 ## Example: a payment
 
-The player pays an exact amount of EVE to a fixed recipient, usually the owner. From [`payment.move`](../examples/trading-post/move/trade/sources/payment.move):
+The player pays an exact amount of a chosen coin, such as EVE, to a fixed recipient, usually the owner. From [`payment.move`](../examples/trading-post/move/trade/sources/payment.move):
 
 ```move
 // move/trade/sources/payment.move
 public struct Payment has drop {
     amount: u64,
     recipient: address,
+    coin: TypeName,
+}
+
+public fun payment_requirement<T>(amount: u64, recipient: address): Requirement {
+    requirement::from_config(
+        option::none(),
+        Payment { amount, recipient, coin: type_name::with_original_ids<T>() },
+    )
 }
 ```
 
 ```move
 // move/trade/sources/payment.move
-public fun pay(req: &mut Request, coin: Coin<EVE>, ctx: &TxContext) {
+public fun pay<T>(req: &mut Request, coin: Coin<T>, ctx: &TxContext) {
     let (requirement, frame) = req.take_next(internal::permit<Payment>());
-    // Read the settings in the order the struct declares them.
+    // Read the settings in the order the struct declares them. A TypeName is
+    // stored as its name, a string.
     let mut data = bcs::new(requirement.data());
     let amount = data.peel_u64();
     let recipient = data.peel_address();
+    let required = data.peel_vec_u8().to_ascii_string();
+    let paid = type_name::with_original_ids<T>();
+    assert!(paid.into_string() == required, EWrongCoin);
     assert!(coin.value() == amount, EWrongAmount);
     transfer::public_transfer(coin, recipient);
-    event::emit(Paid { payer: ctx.sender(), recipient, amount });
+    event::emit(Paid { payer: ctx.sender(), recipient, amount, coin: paid });
     request::destroy_empty_frame(frame);
 }
 ```
 
+- **Any coin.** The coin is a type argument, `T`, recorded in the requirement when the owner builds it. `pay` aborts with `EWrongCoin` if the player pays in another. The package doesn't depend on the coin it charges in, so the same code works for EVE or any other coin.
 - **Read settings in field order.** The settings are stored as BCS bytes, so the handler peels them in the order the struct declares its fields.
 - **The coin goes straight to the recipient.** The package never holds funds, so there is nothing to withdraw or lose.
 - **Exact amount.** A coin worth more or less aborts. The client builds a coin of exactly the price.
 - **An event per payment** (`Paid`) lets a dApp or bot list sales without scanning transactions.
 
-EVE amounts are in the coin's smallest unit.
+Amounts are in the coin's smallest unit.
 
 ---
 
@@ -154,6 +167,7 @@ if (rules.payment !== undefined) {
   requirements.push(
     tx.moveCall({
       target: `${tradePackage}::payment::payment_requirement`,
+      typeArguments: [paymentCoinType(world)],
       arguments: [
         tx.pure.u64(rules.payment),
         tx.pure.address(rules.paymentRecipient),
@@ -162,6 +176,8 @@ if (rules.payment !== undefined) {
   )
 }
 ```
+
+`paymentCoinType` picks the coin: the trading post charges in EVE.
 
 Then the game's deposit and withdraw requirements follow, and the owner enables the action under a prefixed name (see [Owner actions and admin actions](architecture.md#owner-actions-and-admin-actions)). To change who's on the allowlist later, the owner calls `add` or `remove` with the cap; the action itself doesn't change.
 
@@ -179,17 +195,17 @@ if (rules.allowlist) {
   })
 }
 if (rules.payment !== undefined) {
-  const coin = coinWithBalance({
-    type: eveCoinType(world),
-    balance: rules.payment,
-  })
+  const type = paymentCoinType(world)
+  const coin = coinWithBalance({ type, balance: rules.payment })
   tx.moveCall({
     target: `${args.tradePackage}::payment::pay`,
+    typeArguments: [type],
     arguments: [request, coin],
   })
 }
-if (given) deposit(tx, world, post, request, given)
-const received = withdraw(tx, world, post, request, rules.receive)
+const anyone = { accessBy: 'policy' } as const
+if (given) deposit(tx, world, post, request, anyone, given)
+const received = withdraw(tx, world, post, request, anyone, rules.receive)
 completeRequest(tx, world, post, request)
 ```
 
@@ -197,7 +213,7 @@ completeRequest(tx, world, post, request)
 
 ## Testing a rule
 
-- **Move unit tests.** [`trade_tests.move`](../examples/trading-post/move/trade/tests/trade_tests.move) checks that `pay` sends the coin, rejects the wrong amount and can't satisfy a requirement of another type, and that an allowlist's cap can change only its own list. Run them with `pnpm move:test`.
+- **Move unit tests.** [`trade_tests.move`](../examples/trading-post/move/trade/tests/trade_tests.move) checks that `pay` sends the coin, rejects the wrong amount and the wrong coin, and can't satisfy a requirement of another type, and that an allowlist's cap can change only its own list. Run them with `pnpm move:test`.
 - **End to end.** Each trading post step checks that a bad trade is refused: a character not on the allowlist (`ENotOnAllowlist`), and the wrong payment (`EWrongAmount`). Run them with `pnpm all`.
 
 Test the refusals as well as the success. A rule that never aborts allows everything.

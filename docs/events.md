@@ -153,7 +153,7 @@ Who besides the owner may use an entity: its policy (`core::access`) and the sha
 
 ## Builder events
 
-Your own package can emit events too. The trading post's payment rule emits `Paid { payer, recipient, amount }` for each payment, so a dApp or bot can list sales (see [`payment.move`](../examples/trading-post/move/trade/sources/payment.move)). Its type uses your package's original ID.
+Your own package can emit events too. The trading post's payment rule emits `Paid { payer, recipient, amount, coin }` for each payment, so a dApp or bot can list sales (see [`payment.move`](../examples/trading-post/move/trade/sources/payment.move)). Its type uses your package's original ID.
 
 ---
 

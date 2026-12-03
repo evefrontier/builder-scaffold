@@ -73,7 +73,10 @@ export interface TradeRules {
   inventory: bigint
   /** Only characters on this allowlist may trade (example 2). */
   allowlist?: string
-  /** The player pays this much EVE (smallest unit) to `paymentRecipient` (examples 3 and 4). */
+  /**
+   * The player pays this much of the payment coin (smallest unit) to
+   * `paymentRecipient` (examples 3 and 4). See `paymentCoinType`.
+   */
   payment?: bigint
   paymentRecipient?: string
   /** What the player hands over (examples 1 to 3). Omit for a shop (example 4). */
@@ -188,6 +191,7 @@ export function tradeRequirements(
     requirements.push(
       tx.moveCall({
         target: `${tradePackage}::payment::payment_requirement`,
+        typeArguments: [paymentCoinType(world)],
         arguments: [
           tx.pure.u64(rules.payment),
           tx.pure.address(rules.paymentRecipient),
@@ -363,12 +367,11 @@ export async function buildTrade(
       })
     }
     if (rules.payment !== undefined) {
-      const coin = coinWithBalance({
-        type: eveCoinType(world),
-        balance: rules.payment,
-      })
+      const type = paymentCoinType(world)
+      const coin = coinWithBalance({ type, balance: rules.payment })
       tx.moveCall({
         target: `${args.tradePackage}::payment::pay`,
+        typeArguments: [type],
         arguments: [request, coin],
       })
     }
@@ -532,7 +535,16 @@ export async function findDockedShip(
   return undefined
 }
 
-/** An address's EVE balance, in the smallest unit. */
+/**
+ * The coin the trading post charges in: EVE, the game's currency. The trade
+ * package's payment rule takes any coin, so to charge in another, return its
+ * type here.
+ */
+export function paymentCoinType(world: WorldConfig): string {
+  return eveCoinType(world)
+}
+
+/** An address's balance of the payment coin, in the smallest unit. */
 export async function eveBalance(
   client: ClientWithCoreApi,
   world: WorldConfig,
@@ -540,7 +552,7 @@ export async function eveBalance(
 ): Promise<bigint> {
   const { balance } = await client.core.getBalance({
     owner,
-    coinType: eveCoinType(world),
+    coinType: paymentCoinType(world),
   })
   return BigInt(balance.balance)
 }

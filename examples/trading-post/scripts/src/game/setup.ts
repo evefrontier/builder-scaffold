@@ -22,7 +22,6 @@ import {
   deriveVariantId,
   dock,
   enableAdminAction,
-  eveCoinType,
   gameItemToChain,
   installFuelBay,
   installGenerator,
@@ -56,7 +55,12 @@ import {
   localAccount,
   report,
 } from '../lib/context.js'
-import { EVE, type OwnedAssembly, withAssemblyCap } from '../lib/world.js'
+import {
+  EVE,
+  type OwnedAssembly,
+  paymentCoinType,
+  withAssemblyCap,
+} from '../lib/world.js'
 
 const ctx = loadContext()
 if (ctx.network !== 'localnet') {
@@ -336,13 +340,18 @@ function powerOn(
   console.log('docked both ships at the trading post')
 }
 
-// 8. Give the two players some EVE to pay with.
+// 8. Give the two players some EVE, the payment coin, to pay with.
 {
   const tx = new Transaction()
   tx.setSender(exchange.toSuiAddress())
   for (const player of [ctx.buyer, outsider]) {
     tx.transferObjects(
-      [coinWithBalance({ type: eveCoinType(world), balance: 1_000n * EVE })],
+      [
+        coinWithBalance({
+          type: paymentCoinType(world),
+          balance: 1_000n * EVE,
+        }),
+      ],
       player.toSuiAddress(),
     )
   }

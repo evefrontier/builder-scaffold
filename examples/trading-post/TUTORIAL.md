@@ -61,7 +61,7 @@ The buyer signs it, so the buyer pays the gas. Each request locks a different en
 
 You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI: on localnet, the Sui commands run inside the local network's container.
 
-The commands are the same on macOS, Linux and Windows. On Windows, use either [WSL 2](https://learn.microsoft.com/windows/wsl/install) with the repository in your WSL home folder (not under `/mnt/c`), or a native checkout on an NTFS drive. FAT32 and exFAT drives don't work. Windows is not yet tested.
+The commands are the same on macOS, Linux and Windows. On Windows, use either [WSL 2](https://learn.microsoft.com/windows/wsl/install) with the repository in your WSL home folder (not under `/mnt/c`), or a native checkout on an NTFS drive. FAT32 and exFAT drives don't work. In PowerShell, if `pnpm` fails with "running scripts is disabled on this system", allow it with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (no administrator rights needed).
 
 ```bash
 git clone -b cycle-8 https://github.com/evefrontier/builder-scaffold.git
@@ -424,7 +424,6 @@ The `Move.toml` depends on the world packages' sources that `localnet:start` put
 [dependencies]
 core = { local = "../../../vendor/world-contracts/contracts/core" }
 character = { local = "../../../vendor/world-contracts/contracts/character" }
-currency = { local = "../../../vendor/world-contracts/contracts/currency" }
 ```
 
 ### Test and publish
@@ -440,8 +439,9 @@ pnpm move:test
 [ PASS    ] trade::trade_tests::allowlist_rejects_another_lists_cap
 [ PASS    ] trade::trade_tests::pay_cannot_satisfy_another_requirement
 [ PASS    ] trade::trade_tests::pay_rejects_the_wrong_amount
+[ PASS    ] trade::trade_tests::pay_rejects_the_wrong_coin
 [ PASS    ] trade::trade_tests::pay_sends_the_coin_to_the_recipient
-Test result: OK. Total tests: 5; passed: 5; failed: 0
+Test result: OK. Total tests: 6; passed: 6; failed: 0
 ```
 
 Publish it as the seller:
@@ -539,7 +539,7 @@ if (rules.allowlist) {
     arguments: [request, tx.object(rules.allowlist), tx.object(ship.character)],
   })
 }
-if (given) deposit(tx, world, post, request, given)
+if (given) deposit(tx, world, post, request, anyone, given)
 // … as in step 1
 ```
 
@@ -564,7 +564,7 @@ The last check builds the same trade for `PLAYER_C`, who is docked with ore but 
 
 ## Step 3: Fee
 
-**Goal:** the same barter, plus a 5 EVE fee that goes straight to the seller.
+**Goal:** the same barter, plus a 5 EVE fee that goes straight to the seller. The payment rule works with any coin; the trading post charges in EVE.
 
 ### The Move code
 
@@ -575,18 +575,22 @@ module trade::payment;
 
 use core::request::{Self, Request};
 use core::requirement::{Self, Requirement};
-use currency::EVE::EVE;
+use std::type_name::{Self, TypeName};
 use sui::bcs;
 use sui::coin::Coin;
 use sui::event;
 
 #[error(code = 0)]
 const EWrongAmount: vector<u8> = b"The payment is not the required amount";
+#[error(code = 1)]
+const EWrongCoin: vector<u8> = b"The payment is not in the required coin";
 
-/// The requirement type. Its fields are the price and who receives it.
+/// The requirement type. Its fields are the price, who receives it, and the
+/// coin it is paid in.
 public struct Payment has drop {
     amount: u64,
     recipient: address,
+    coin: TypeName,
 }
 
 /// Emitted for each payment, so a dApp or bot can list sales.
@@ -594,32 +598,42 @@ public struct Paid has copy, drop {
     payer: address,
     recipient: address,
     amount: u64,
+    coin: TypeName,
 }
 
 /// Build the requirement, to add to an owner action. `amount` is in the
-/// smallest unit of EVE.
-public fun payment_requirement(amount: u64, recipient: address): Requirement {
-    requirement::from_config(option::none(), Payment { amount, recipient })
+/// smallest unit of coin `T`.
+public fun payment_requirement<T>(amount: u64, recipient: address): Requirement {
+    requirement::from_config(
+        option::none(),
+        Payment { amount, recipient, coin: type_name::with_original_ids<T>() },
+    )
 }
 
 /// Handler: satisfies the next requirement by sending `coin` to the recipient.
-/// Aborts unless the coin holds exactly the required amount.
-public fun pay(req: &mut Request, coin: Coin<EVE>, ctx: &TxContext) {
+/// Aborts unless the coin is of the required type and holds exactly the
+/// required amount.
+public fun pay<T>(req: &mut Request, coin: Coin<T>, ctx: &TxContext) {
     let (requirement, frame) = req.take_next(internal::permit<Payment>());
-    // Read the settings in the order the struct declares them.
+    // Read the settings in the order the struct declares them. A TypeName is
+    // stored as its name, a string.
     let mut data = bcs::new(requirement.data());
     let amount = data.peel_u64();
     let recipient = data.peel_address();
+    let required = data.peel_vec_u8().to_ascii_string();
+    let paid = type_name::with_original_ids<T>();
+    assert!(paid.into_string() == required, EWrongCoin);
     assert!(coin.value() == amount, EWrongAmount);
     transfer::public_transfer(coin, recipient);
-    event::emit(Paid { payer: ctx.sender(), recipient, amount });
+    event::emit(Paid { payer: ctx.sender(), recipient, amount, coin: paid });
     request::destroy_empty_frame(frame);
 }
 ```
 
 How it works:
 
-- **Two settings.** BCS stores the fields in the order the struct declares them, so the handler reads `amount` with `peel_u64` and then `recipient` with `peel_address`.
+- **Any coin.** The coin is a type argument, `T`. The owner picks it when building the requirement, which records it as a `TypeName`, and `pay` aborts with `EWrongCoin` if the player pays in another. So the package doesn't depend on the coin it charges in.
+- **Three settings.** BCS stores the fields in the order the struct declares them, so the handler reads `amount` with `peel_u64`, `recipient` with `peel_address`, and the coin's name with `peel_vec_u8`.
 - **The recipient is trusted.** Only the trading post's owner can enable an action, so only they choose the recipient.
 - **The package never holds the coin.** It goes straight to the recipient, so there is nothing to withdraw later and nothing to steal.
 - **The amount must be exact.** Overpaying aborts too, so a mistake in a client can't cost a player more than the price.
@@ -653,6 +667,7 @@ if (rules.payment !== undefined) {
   requirements.push(
     tx.moveCall({
       target: `${tradePackage}::payment::payment_requirement`,
+      typeArguments: [paymentCoinType(world)],
       arguments: [
         tx.pure.u64(rules.payment),
         tx.pure.address(rules.paymentRecipient),
@@ -662,6 +677,8 @@ if (rules.payment !== undefined) {
 }
 ```
 
+`paymentCoinType` in `world.ts` returns the coin the trading post charges in, EVE. To charge in another coin, change it there; the Move code stays the same.
+
 The buyer pays with a coin of exactly 5 EVE. `coinWithBalance` from the Sui SDK takes it from the buyer's EVE:
 
 ```ts
@@ -670,16 +687,15 @@ The buyer pays with a coin of exactly 5 EVE. `coinWithBalance` from the Sui SDK 
 const request = interact(tx, world, post, args.action)
 // … the allowlist call from step 2
 if (rules.payment !== undefined) {
-  const coin = coinWithBalance({
-    type: eveCoinType(world),
-    balance: rules.payment,
-  })
+  const type = paymentCoinType(world)
+  const coin = coinWithBalance({ type, balance: rules.payment })
   tx.moveCall({
     target: `${args.tradePackage}::payment::pay`,
+    typeArguments: [type],
     arguments: [request, coin],
   })
 }
-if (given) deposit(tx, world, post, request, given)
+if (given) deposit(tx, world, post, request, anyone, given)
 // … as in step 1
 ```
 
@@ -815,6 +831,7 @@ With `--network testnet`, `pnpm publish:trade` runs your own Sui CLI, which publ
 | `EWrongRequirementType`                                                                   | The handlers were called in a different order from the action's requirements.                                                                  |
 | `ENotOnAllowlist`, `EWrongAllowlist`, `ENotYourCharacter`                                 | From `trade::allowlist`; see [step 2](#step-2-allowlist).                                                                                      |
 | `EWrongAmount`                                                                            | From `trade::payment`: the coin isn't exactly the price.                                                                                       |
+| `EWrongCoin`                                                                              | From `trade::payment`: the coin isn't the one the action charges in. Check `paymentCoinType`.                                                  |
 
 If the scripts can't find `world.json`, start the network with `pnpm localnet:start`. If `pnpm install` can't find `examples/vendor/world-sdk.tgz`, start the network first.
 

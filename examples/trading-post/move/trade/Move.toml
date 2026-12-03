@@ -7,4 +7,3 @@ edition = "2024"
 [dependencies]
 core = { local = "../../../vendor/world-contracts/contracts/core" }
 character = { local = "../../../vendor/world-contracts/contracts/character" }
-currency = { local = "../../../vendor/world-contracts/contracts/currency" }
