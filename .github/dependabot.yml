@@ -40,6 +40,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      # Except our own packages, which we publish and can use straight away
+      # (as minimumReleaseAgeExclude does for pnpm in dapps/).
+      exclude:
+        - '@evefrontier/*'
     # Updates that need a deliberate move, not a Dependabot PR.
     ignore:
       # The Sui SDK's major versions. The world SDK requires one @mysten/sui
@@ -50,8 +54,9 @@ updates:
       - dependency-name: '@mysten/*'
         update-types:
           - version-update:semver-major
-      # dapp-kit 0.2 is the Cycle 8 rewrite, not a drop-in update. For a 0.x
-      # version, a minor update can break things.
+      # dapps/ pins a dapp-kit 0.2 alpha. For a 0.x version a minor update can
+      # break things, so 0.3 needs a deliberate move; newer 0.2 alphas and
+      # patches still get PRs.
       - dependency-name: '@evefrontier/dapp-kit'
         update-types:
           - version-update:semver-minor
