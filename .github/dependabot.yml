@@ -1,0 +1,107 @@
+# Dependabot version updates. Security updates are configured separately in
+# the repository settings.
+#
+# Dependabot only reads this file from the default branch (main). Until
+# cycle-8 merges into main, nothing proposes updates for cycle-8: check them by
+# hand before that merge (see the "At launch" steps in the cycle-8 PR).
+#
+# Every ecosystem waits 7 days after a release before proposing it
+# (cooldown). New releases are the most likely to be broken or compromised,
+# and zizmor (a required check) flags a shorter cooldown.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      # One PR for all action updates. Actions stay pinned to commit SHAs;
+      # Dependabot updates the SHA and the version comment together.
+      github-actions:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: ci
+      include: scope
+
+  # Each folder is its own pnpm project with its own lockfile. examples/ is
+  # one workspace covering every example. Its world SDK comes from
+  # vendor/world-sdk.tgz, which `pnpm localnet:start` copies out of the
+  # snapshot image and git ignores, so Dependabot may not be able to update
+  # examples/ until the world SDK is published on npm.
+  - package-ecosystem: npm
+    directories:
+      - /examples
+      - /zklogin
+      - /dapps
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      # Except our own packages, which we publish and can use straight away
+      # (as minimumReleaseAgeExclude does for pnpm in dapps/).
+      exclude:
+        - '@evefrontier/*'
+    # Updates that need a deliberate move, not a Dependabot PR.
+    ignore:
+      # The Sui SDK's major versions. The world SDK requires one @mysten/sui
+      # major (a peer dependency), set by the snapshot in examples/world.env:
+      # world-contracts v1.1.21 and earlier need 2, v1.1.22 and later need 3.
+      # @evefrontier/dapp-kit also pins its @mysten/dapp-kit-react major. Move
+      # @mysten/* together with the snapshot and dapp-kit.
+      - dependency-name: '@mysten/*'
+        update-types:
+          - version-update:semver-major
+      # dapps/ pins a dapp-kit 0.2 alpha. For a 0.x version a minor update can
+      # break things, so 0.3 needs a deliberate move; newer 0.2 alphas and
+      # patches still get PRs.
+      - dependency-name: '@evefrontier/dapp-kit'
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-major
+      # @types/node's major version matches Node's (.nvmrc).
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
+    # Packages that must move together, majors included, get one PR each.
+    # They come first because Dependabot puts each update in the first group
+    # that matches.
+    groups:
+      # The Sui SDK packages are released together and depend on each other.
+      mysten:
+        patterns:
+          - '@mysten/*'
+      react:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+      # Each major version of the React plugin supports a matching Vite.
+      vite:
+        patterns:
+          - 'vite'
+          - '@vitejs/*'
+      # Minor and patch updates of everything else in one PR per folder; each
+      # major update gets its own PR. A Biome update also needs
+      # `biome migrate --write` for the schema version in biome.json.
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: build
+      include: scope
+
+  # The dev container's base image.
+  - package-ecosystem: docker
+    directory: /docker
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
