@@ -38,7 +38,6 @@ import {
   setFuelBay,
   setGenerator,
   setPowerGrid,
-  setShell,
   VALUE_SCALE,
   type VariantKeyInput,
   verifyOwner,
@@ -77,7 +76,6 @@ const { world } = ctx
 const GENERATOR = componentIdFromName('generator')
 const FUEL_BAY = componentIdFromName('fuel')
 const GRID = componentIdFromName('power_grid')
-const SHELL = '0x5e11'
 const FUEL_TYPE = 7n
 /** The fuel the generators burn: a mass variant with the four fuel properties. */
 // Variant ID 0 means "no variant" and can hold no values, so fuel uses 1.
@@ -176,7 +174,7 @@ if (await exists(ctx, ctx.post.entity)) {
   console.log('created the trading post and two ships')
 }
 
-// 3. Give each one power: a generator, a fuel bay, a Shell, and the game's
+// 3. Give each one power: a generator, a fuel bay, and the game's
 //    admin actions for power and for bridging items in.
 {
   const tx = new Transaction()
@@ -195,7 +193,6 @@ if (await exists(ctx, ctx.post.entity)) {
       capacity: 1_000n * VALUE_SCALE,
     })
     installLayout(tx, world, entity, [{ sectionId: 1n, moduleIds: [GRID] }])
-    setShell(tx, world, entity, SHELL, GRID)
     for (const action of [
       'set_power_grid',
       'set_generator',
@@ -318,7 +315,7 @@ function powerOn(
         const entity = tx.object(a.entity)
         const request = interact(tx, world, entity, BRIDGE_IN)
         verifyOwner(tx, world, entity, request, cap)
-        gameItemToChain(tx, world, entity, request, {
+        gameItemToChain(tx, world, entity, request, cap, {
           variant: deriveVariantId(world, key),
           quantity: 100n,
         })

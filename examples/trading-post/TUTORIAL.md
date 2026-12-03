@@ -26,7 +26,7 @@ You should know the ideas in [Modular Architecture](https://docs.evefrontier.com
 
 ## How a trade works
 
-Each assembly, ship or structure, has an on-chain inventory: its **airlock** ([ADR-0003](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0003-onchain-inventory-design.md)). Items in a player's in-game container are not visible to contracts. A player moves items into the airlock in the game (the game **bridges** them on-chain), and from then on contracts can count and move them.
+Each assembly, ship or structure, has an on-chain inventory: its **airlock** ([ADR-0003](https://github.com/evefrontier/world-contracts/blob/v1.1.22/docs/adr/0003-onchain-inventory-design.md)). Items in a player's in-game container are not visible to contracts. A player moves items into the airlock in the game (the game **bridges** them on-chain), and from then on contracts can count and move them.
 
 Every item is a NeoType **variant**, identified by a key of tenant, type ID and variant ID (see [Items, Fuel and Units](https://docs.evefrontier.com/cycle/8/smart-contracts/items-fuel-and-units)). Inventories, requirements and the SDK all find items by that key.
 
@@ -34,7 +34,7 @@ A trade moves items between two airlocks: the buyer's ship's and the trading pos
 
 - **Items can't be held by your contract.** An on-chain `Item` only comes out of an inventory through `withdraw`, and can only go back in through `deposit`, in the same transaction. Your contract can't keep one or throw it away.
 - **The ship must be docked.** `deposit` only accepts an item from the same entity or from one docked with it. Players dock in the game, and the game records the docking on-chain.
-- **Each owner controls their own airlock.** Taking an item out of the buyer's ship needs the ship's owner. Taking one out of the trading post needs an action the trading post's owner enabled.
+- **Each owner controls their own airlock.** Taking an item out of the buyer's ship needs the ship's owner. Taking one out of the trading post needs an action the trading post's owner enabled, and a cargo rule that lets anyone move items through it (see [Access and Manifests](../../docs/access.md)).
 
 So a trade is one transaction with three requests:
 
@@ -204,12 +204,20 @@ await withAssemblyCap(tx, client, world, owner, post, (cap) => {
     tradeRequirements(tx, world, tradePackage, rules),
     cap,
   )
+  // Cargo moves default to the owner and the main manifest. An empty rule
+  // for this action opens its cargo moves to anyone who meets the action's
+  // requirements (the trade rules above).
+  for (const permission of ['CargoIn', 'CargoOut'] as const) {
+    setRule(tx, world, entity, cap, permission, name, [])
+  }
 })
 ```
 
 If an action with that name already exists, it is disabled first, so running a setup step again replaces the action.
 
-`borrowAccess`, `enableAction`, and `returnAccess` come from the world SDK. `enableAction` creates the action, satisfies its owner requirement with the cap, and completes the request.
+The two `setRule` calls matter. Every `deposit` and `withdraw` checks a cargo permission, `CargoIn` or `CargoOut`. The owner meets it with their cap, but a buyer isn't the owner, so the trading post's policy decides, and by default it only lets the owner and characters on its main manifest move cargo. An empty rule for `CargoIn` and `CargoOut` on this one action lets anyone through, once they meet the action's own requirements. The rest of the trading post stays closed. To make a shop members-only with no Move code, use a manifest rule (`setListRule`) instead of an empty one.
+
+`borrowAccess`, `enableAction`, `setRule`, and `returnAccess` come from the world SDK. `enableAction` creates the action, satisfies its owner requirement with the cap, and completes the request.
 
 The action is called `example_barter`. Prefix your action names so they can't clash with the game's own actions (see [Owner actions and admin actions](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture#owner-actions-and-admin-actions)).
 
@@ -250,26 +258,28 @@ let given: TransactionArgument | undefined
 if (rules.give) {
   const request = interact(tx, world, shipEntity, SHIP_WITHDRAW)
   verifyOwner(tx, world, shipEntity, request, shipCap)
-  given = withdraw(tx, world, shipEntity, request, rules.give)
+  given = withdraw(tx, world, shipEntity, request, shipCap, rules.give)
   completeRequest(tx, world, shipEntity, request)
 }
 
 // 2. Trading post: satisfy each requirement in the order the action lists them.
+//    The owner's empty cargo rule for this action lets anyone move cargo.
 const request = interact(tx, world, post, args.action)
-if (given) deposit(tx, world, post, request, given)
-const received = withdraw(tx, world, post, request, rules.receive)
+const anyone = { accessBy: 'policy' } as const
+if (given) deposit(tx, world, post, request, anyone, given)
+const received = withdraw(tx, world, post, request, anyone, rules.receive)
 completeRequest(tx, world, post, request)
 
 // 3. Ship: deposit what the player receives.
 const shipRequest = interact(tx, world, shipEntity, SHIP_DEPOSIT)
 verifyOwner(tx, world, shipEntity, shipRequest, shipCap)
-deposit(tx, world, shipEntity, shipRequest, received)
+deposit(tx, world, shipEntity, shipRequest, shipCap, received)
 completeRequest(tx, world, shipEntity, shipRequest)
 ```
 
 `SHIP_WITHDRAW` and `SHIP_DEPOSIT` are the names `ship_withdraw` and `ship_deposit`. For step 1, `rules.give` is 10 ore and `rules.receive` is 1 part. In step 4 the player gives no items, so `rules.give` is not set and step 1 is skipped.
 
-The SDK's `deposit` and `withdraw` also call `grid_load::assert_online`, which satisfies the "online" check each inventory handler queues: an unpowered inventory can't trade.
+The SDK's `deposit` and `withdraw` take an access argument for the cargo permission: the ship's cap on the ship, where the buyer is the owner, and `{ accessBy: 'policy' }` at the trading post, where the policy's rule decides. They also call `grid_load::assert_online`, which satisfies the "online" check each inventory handler queues: an unpowered inventory can't trade.
 
 Run it:
 
@@ -793,18 +803,18 @@ With `--network testnet`, `pnpm publish:trade` runs your own Sui CLI, which publ
 
 ## Troubleshooting
 
-| Abort                                                                                     | Meaning                                                                                               |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `EUnknownAction`                                                                          | The action isn't enabled on that entity. Run the example's `setup` step, or the ship isn't prepared.  |
-| `ENotDocked`, `EWrongSource`                                                              | The item came from an entity that isn't docked here. Dock the ship at the trading post.               |
-| `ENoGrant`                                                                                | The inventory has no power. Its assembly needs fuel, a running generator, and the module switched on. |
-| `ENoShell`                                                                                | The assembly has no Shell yet, so nothing on it can be switched on.                                   |
-| `EQuantityBelowMin`, `EQuantityAboveMax`, `EItemTypeNotAllowed`, `EItemVariantNotAllowed` | The item, its variant, or the quantity doesn't match the action's rule.                               |
-| `EWrongTenant`                                                                            | The item belongs to a different tenant from the entity.                                               |
-| `EOverCapacity`                                                                           | The receiving inventory is full.                                                                      |
-| `EWrongRequirementType`                                                                   | The handlers were called in a different order from the action's requirements.                         |
-| `ENotOnAllowlist`, `EWrongAllowlist`, `ENotYourCharacter`                                 | From `trade::allowlist`; see [step 2](#step-2-allowlist).                                             |
-| `EWrongAmount`                                                                            | From `trade::payment`: the coin isn't exactly the price.                                              |
+| Abort                                                                                     | Meaning                                                                                                                                        |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EUnknownAction`                                                                          | The action isn't enabled on that entity. Run the example's `setup` step, or the ship isn't prepared.                                           |
+| `ENotDocked`, `EWrongSource`                                                              | The item came from an entity that isn't docked here. Dock the ship at the trading post.                                                        |
+| `ENoGrant`                                                                                | The inventory has no power. Its assembly needs fuel, a running generator, and the module switched on.                                          |
+| `EOwnerOnly`                                                                              | No rule lets a non-owner move cargo through this action. The trading post's owner sets an empty `CargoIn` and `CargoOut` rule for it in setup. |
+| `EQuantityBelowMin`, `EQuantityAboveMax`, `EItemTypeNotAllowed`, `EItemVariantNotAllowed` | The item, its variant, or the quantity doesn't match the action's rule.                                                                        |
+| `EWrongTenant`                                                                            | The item belongs to a different tenant from the entity.                                                                                        |
+| `EOverCapacity`                                                                           | The receiving inventory is full.                                                                                                               |
+| `EWrongRequirementType`                                                                   | The handlers were called in a different order from the action's requirements.                                                                  |
+| `ENotOnAllowlist`, `EWrongAllowlist`, `ENotYourCharacter`                                 | From `trade::allowlist`; see [step 2](#step-2-allowlist).                                                                                      |
+| `EWrongAmount`                                                                            | From `trade::payment`: the coin isn't exactly the price.                                                                                       |
 
 If the scripts can't find `world.json`, start the network with `pnpm localnet:start`. If `pnpm install` can't find `examples/vendor/world-sdk.tgz`, start the network first.
 
@@ -815,6 +825,6 @@ If the scripts can't find `world.json`, start the network with `pnpm localnet:st
 - [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture)
 - [Modularity Use Cases](https://docs.evefrontier.com/cycle/8/smart-contracts/modularity-use-cases)
 - [Items, Fuel and Units](https://docs.evefrontier.com/cycle/8/smart-contracts/items-fuel-and-units)
-- [ADR-0003: On-Chain Inventory: Airlock Model](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0003-onchain-inventory-design.md)
-- [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0006-neotypes-on-chain.md)
+- [ADR-0003: On-Chain Inventory: Airlock Model](https://github.com/evefrontier/world-contracts/blob/v1.1.22/docs/adr/0003-onchain-inventory-design.md)
+- [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/v1.1.22/docs/adr/0006-neotypes-on-chain.md)
 - [The example's README](README.md)

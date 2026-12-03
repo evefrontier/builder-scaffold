@@ -28,12 +28,15 @@ const depot = tx.object(ctx.depot)
 await withDepotCap(ctx, tx, (cap) => {
   const out = interact(tx, ctx.world, depot, `bridge_out_${INVENTORY}`)
   verifyOwner(tx, ctx.world, depot, out, cap)
-  chainItemToGame(tx, ctx.world, depot, out, { key: parts.key, quantity: 15n })
+  chainItemToGame(tx, ctx.world, depot, out, cap, {
+    key: parts.key,
+    quantity: 15n,
+  })
   completeRequest(tx, ctx.world, depot, out)
 
   const into = interact(tx, ctx.world, depot, `bridge_in_${INVENTORY}`)
   verifyOwner(tx, ctx.world, depot, into, cap)
-  gameItemToChain(tx, ctx.world, depot, into, {
+  gameItemToChain(tx, ctx.world, depot, into, cap, {
     variant: deriveVariantId(ctx.world, ore.key),
     quantity: 20n,
   })

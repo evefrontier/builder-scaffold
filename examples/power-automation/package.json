@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@evefrontier/world-sdk": "file:../vendor/world-sdk.tgz",
-    "@mysten/sui": "2.39.1"
+    "@mysten/sui": "3.0.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

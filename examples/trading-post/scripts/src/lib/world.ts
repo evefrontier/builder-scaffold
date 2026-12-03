@@ -19,6 +19,7 @@ import {
   mvrName,
   ownerRequirement,
   returnAccess,
+  setRule,
   type VariantKeyInput,
   verifyOwner,
   type WorldConfig,
@@ -242,6 +243,12 @@ export async function enableTradeAction(
       tradeRequirements(tx, world, tradePackage, rules),
       cap,
     )
+    // Cargo moves default to the owner and the main manifest. An empty rule
+    // for this action opens its cargo moves to anyone who meets the action's
+    // requirements (the trade rules above).
+    for (const permission of ['CargoIn', 'CargoOut'] as const) {
+      setRule(tx, world, entity, cap, permission, name, [])
+    }
   })
   return tx
 }
@@ -339,7 +346,7 @@ export async function buildTrade(
     if (rules.give) {
       const request = interact(tx, world, shipEntity, SHIP_WITHDRAW)
       verifyOwner(tx, world, shipEntity, request, shipCap)
-      given = withdraw(tx, world, shipEntity, request, rules.give)
+      given = withdraw(tx, world, shipEntity, request, shipCap, rules.give)
       completeRequest(tx, world, shipEntity, request)
     }
 
@@ -365,14 +372,17 @@ export async function buildTrade(
         arguments: [request, coin],
       })
     }
-    if (given) deposit(tx, world, post, request, given)
-    const received = withdraw(tx, world, post, request, rules.receive)
+    // The trading post's owner set an empty cargo rule for this action, so
+    // anyone may move cargo through it once its requirements are met.
+    const anyone = { accessBy: 'policy' } as const
+    if (given) deposit(tx, world, post, request, anyone, given)
+    const received = withdraw(tx, world, post, request, anyone, rules.receive)
     completeRequest(tx, world, post, request)
 
     // 3. Ship: deposit what the player receives.
     const shipRequest = interact(tx, world, shipEntity, SHIP_DEPOSIT)
     verifyOwner(tx, world, shipEntity, shipRequest, shipCap)
-    deposit(tx, world, shipEntity, shipRequest, received)
+    deposit(tx, world, shipEntity, shipRequest, shipCap, received)
     completeRequest(tx, world, shipEntity, shipRequest)
   })
   return tx

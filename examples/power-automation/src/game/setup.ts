@@ -33,7 +33,6 @@ import {
   registerVariant,
   setDesiredState,
   setFuelBay,
-  setShell,
   shareEntity,
   VALUE_SCALE,
   type VariantKeyInput,
@@ -57,7 +56,6 @@ const sponsor = localAccount('SPONSOR')
 const { world } = ctx
 
 const GRID = componentIdFromName('power_grid')
-const SHELL = '0x5e11'
 const FUEL_TYPE = 7n
 // Variant ID 0 means "no variant" and can hold no values. The trading post
 // registers variant 1 of the same fuel type, so this example uses 2.
@@ -103,10 +101,7 @@ try {
   verifyAdmin(tx, world, claim)
   completeRequest(tx, world, station, claim)
   installPowerGrid(tx, world, station)
-  // Power needs a Shell aboard to switch anything; the grid stands in as its
-  // Command Module.
   installLayout(tx, world, station, [{ sectionId: 1n, moduleIds: [GRID] }])
-  setShell(tx, world, station, SHELL, GRID)
   for (const g of GENERATORS) {
     installGenerator(tx, world, station, {
       componentId: g.id,

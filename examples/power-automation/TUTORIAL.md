@@ -294,5 +294,5 @@ To run every step with checks, including that switching the refinery on while ge
 - [Architecture](../../docs/architecture.md)
 - [Events](../../docs/events.md)
 - [Items, Fuel and Units](../../docs/items-fuel-and-units.md)
-- [ADR-0005: Power network](https://github.com/evefrontier/world-contracts/blob/v1.1.20/docs/adr/0005-onchain-power-network.md)
+- [ADR-0005: Power network](https://github.com/evefrontier/world-contracts/blob/v1.1.22/docs/adr/0005-onchain-power-network.md)
 - [The example's README](README.md)

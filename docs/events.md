@@ -1,7 +1,7 @@
 # Events
 
 > [!WARNING]
-> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.20` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so events may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.22` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so events may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 Every event the world contracts emit, in one place, for dashboards, alerts and bots. Events record what changed; to read the current state instead, use the packages' view functions, such as `inventory::balance_of`.
 
@@ -51,17 +51,34 @@ Grouped by what they're about. **Type** is `<package>::<module>`.
 
 ### Entities, characters and metadata
 
-| Event               | Type                  | Fields                                                  | When                                                                         |
-| ------------------- | --------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `EntityCreated`     | `core::entity`        | `entity_id`, `key`                                      | The game created an entity: a character, ship or structure.                  |
-| `EntityDeleted`     | `core::entity`        | `entity_id`, `key`                                      | The game deleted an entity.                                                  |
-| `AccessCapCreated`  | `core::access_cap`    | `cap_id`, `entity`                                      | The game minted an entity's `AccessCap`. `entity` is the entity it controls. |
-| `CharacterCreated`  | `character::identity` | `character_id`, `key`, `tribe_id`, `character_address`  | The game created a character.                                                |
-| `CharacterUpdated`  | `character::identity` | `character_id`, `key`, `tribe_id`                       | A character was edited. `tribe_id` is its tribe after the edit.              |
-| `MetadataChanged`   | `metadata::metadata`  | `entity_id`, `entity_key`, `name`, `description`, `url` | An entity's name, description or URL changed.                                |
-| `VariantRegistered` | `variant::variant`    | `key`, `id`, `kind`                                     | The game registered an item variant.                                         |
+| Event                | Type                  | Fields                                                  | When                                                                                                 |
+| -------------------- | --------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `EntityCreated`      | `core::entity`        | `entity_id`, `key`                                      | The game created an entity: a character, ship or structure.                                          |
+| `EntityDeleted`      | `core::entity`        | `entity_id`, `key`                                      | The game deleted an entity.                                                                          |
+| `AccessCapCreated`   | `core::access_cap`    | `cap_id`, `entity`                                      | The game minted an entity's `AccessCap`. `entity` is the entity it controls.                         |
+| `AccessCapDestroyed` | `core::access_cap`    | `cap_id`, `entity`                                      | A stale `AccessCap` that was parked in another object was deleted (`entity::destroy_parked_access`). |
+| `CharacterCreated`   | `character::identity` | `character_id`, `key`, `tribe_id`, `character_address`  | The game created a character.                                                                        |
+| `CharacterUpdated`   | `character::identity` | `character_id`, `key`, `tribe_id`                       | A character was edited. `tribe_id` is its tribe after the edit.                                      |
+| `MetadataChanged`    | `metadata::metadata`  | `entity_id`, `entity_key`, `name`, `description`, `url` | An entity's name, description or URL changed.                                                        |
+| `VariantRegistered`  | `variant::variant`    | `key`, `id`, `kind`                                     | The game registered an item variant.                                                                 |
 
-### Layout and Shell
+### Access and manifests
+
+Who besides the owner may use an entity: its policy (`core::access`) and the shared character lists it can follow (`core::manifest`). See [Access and Manifests](access.md).
+
+| Event               | Type             | Fields                                        | When                                                                                                                                |
+| ------------------- | ---------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `OpenChanged`       | `core::access`   | `entity_id`, `open`                           | The owner turned the open switch on or off.                                                                                         |
+| `ManifestAttached`  | `core::access`   | `entity_id`, `manifest_id`                    | The owner made a manifest the entity's main manifest.                                                                               |
+| `ManifestDetached`  | `core::access`   | `entity_id`                                   | The owner stopped following the main manifest. Rules are kept.                                                                      |
+| `StatusChanged`     | `core::access`   | `entity_id`, `status`                         | The entity was released, recalled, abandoned or claimed. `status` is `Owned`, `Released` or `Abandoned`.                            |
+| `RuleChanged`       | `core::access`   | `entity_id`, `key`, `set`                     | A rule was set or cleared (`set` is `false`). `key` has the `permission` type name and the `action` name, or none for every action. |
+| `ManifestCreated`   | `core::manifest` | `manifest_id`, `cap_id`, `name`               | A manifest was created. `cap_id` is its `ManifestCap`.                                                                              |
+| `ManifestRenamed`   | `core::manifest` | `manifest_id`, `name`                         | A manifest was renamed.                                                                                                             |
+| `CharactersAdded`   | `core::manifest` | `manifest_id`, `characters`                   | Characters were added to a manifest.                                                                                                |
+| `CharactersRemoved` | `core::manifest` | `manifest_id`, `characters`, `roster_version` | Characters were removed. `roster_version` counts removals.                                                                          |
+
+### Layout
 
 | Event                   | Type               | Fields                                                       | When                                                                    |
 | ----------------------- | ------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
@@ -70,7 +87,6 @@ Grouped by what they're about. **Type** is `<package>::<module>`.
 | `ModuleAdded`           | `creation::layout` | `entity_id`, `section_id`, `module_id`                       | The game added a module to a section.                                   |
 | `ModuleRemoved`         | `creation::layout` | `entity_id`, `section_id`, `module_id`                       | A module was removed from its section.                                  |
 | `ModuleSectionMigrated` | `creation::layout` | `entity_id`, `from_section_id`, `to_section_id`, `module_id` | The game moved a module to another section. The module stays installed. |
-| `ShellChanged`          | `creation::layout` | `entity_id`, `shell_id`                                      | The Creation's Shell was seated (`shell_id` set) or removed (`none`).   |
 | `LayoutUninstalled`     | `creation::layout` | `entity_id`                                                  | The game removed a Creation's layout.                                   |
 
 ### Inventory and items
@@ -96,7 +112,6 @@ Grouped by what they're about. **Type** is `<package>::<module>`.
 | `PowerGridInstalled`   | `power::power_grid` | `entity_id`, `component_id`                       | The game installed a power grid.                                                                                                                                 |
 | `PowerGridUninstalled` | `power::power_grid` | `entity_id`, `component_id`                       | The game removed a power grid.                                                                                                                                   |
 | `PowerToggled`         | `power::power_grid` | `entity_id`, `on`                                 | The whole grid was switched on or off (`set_power_grid`).                                                                                                        |
-| `GridShutDown`         | `power::power_grid` | `entity_id`                                       | The Creation lost its Shell: every module, generator and fuel bay is now off. No separate toggle events follow.                                                  |
 | `DrawChanged`          | `power::power_grid` | `entity_id`, `module_id`, `active_draw`           | A module's power grant changed, for example after a module was switched on or off, a generator went offline, or the grid tripped. `active_draw` is in MW at 1e9. |
 | `ModuleConnected`      | `power::grid_load`  | `entity_id`, `module_id`, `line_loss`, `priority` | A module was connected to the grid.                                                                                                                              |
 | `ModuleDisconnected`   | `power::grid_load`  | `entity_id`, `module_id`                          | A module was disconnected from the grid.                                                                                                                         |
@@ -149,7 +164,7 @@ Your own package can emit events too. The trading post's payment rule emits `Pai
 | A stock display  | `ItemDeposited`, `ItemWithdrawn`, `ItemMinted` and `ItemBurned`, using `balance_after`                                                             |
 | A sales history  | Your own payment event, such as the trading post's `Paid`, or `ItemWithdrawn` on your structure                                                    |
 | A low-fuel alert | `FuelAdded` and `FuelWithdrawn`, then read `power_grid::projected_fuel` for the current amount, which also counts fuel burned since the last event |
-| A power monitor  | `DrawChanged`, `DesiredStateChanged`, `PowerToggled` and `GridShutDown`                                                                            |
+| A power monitor  | `DrawChanged`, `DesiredStateChanged` and `PowerToggled`                                                                                            |
 
 Fuel burns continuously, but burning emits no event. For how much fuel is left right now, read the grid's projected values rather than adding up events.
 
@@ -159,4 +174,5 @@ Fuel burns continuously, but burning emits no event. For how much fuel is left r
 
 - [Items, Fuel and Units](items-fuel-and-units.md): units and amounts
 - [Architecture](architecture.md): how actions and requests work
+- [Access and Manifests](access.md): who may use an entity besides its owner
 - [Sui GraphQL](https://docs.sui.io/concepts/data-access/graphql-rpc)

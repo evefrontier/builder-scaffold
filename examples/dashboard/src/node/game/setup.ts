@@ -36,7 +36,6 @@ import {
   setFuelBay,
   setGenerator,
   setPowerGrid,
-  setShell,
   VALUE_SCALE,
   verifyOwner,
 } from '@evefrontier/world-sdk'
@@ -63,7 +62,6 @@ const admin = localAccount('ADMIN')
 const sponsor = localAccount('SPONSOR')
 const { world } = ctx
 const GRID = componentIdFromName('power_grid')
-const SHELL = '0x5e11'
 
 try {
   await ctx.client.getObject({ objectId: ctx.depot })
@@ -126,7 +124,6 @@ try {
     capacity: 1_000n * VALUE_SCALE,
   }) // 1,000 m³
   installLayout(tx, world, depot, [{ sectionId: 1n, moduleIds: [GRID] }])
-  setShell(tx, world, depot, SHELL, GRID)
   for (const action of [
     'set_power_grid',
     'set_generator',
@@ -207,7 +204,7 @@ try {
     ] as const) {
       const request = interact(tx, world, depot, `bridge_in_${INVENTORY}`)
       verifyOwner(tx, world, depot, request, cap)
-      gameItemToChain(tx, world, depot, request, {
+      gameItemToChain(tx, world, depot, request, cap, {
         variant: deriveVariantId(world, item.key),
         quantity,
       })

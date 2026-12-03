@@ -10,7 +10,7 @@ This is the `cycle-8` branch. Cycle 8's world contracts are still in development
 
 In Cycle 8, builders can program **storage** (inventories) and **power** (power grids, generators and fuel). Gates, turrets and network nodes are not part of the Cycle 8 contracts, so don't write code for them. Extensions are replaced by **actions and requirements**: see [`examples/trading-post`](examples/trading-post/README.md) and [Writing Your Own Rules](docs/writing-rules.md).
 
-Work in `examples/` and use the docs in `docs/`. `dapps/` is a template not yet updated for Cycle 8.
+Work in `examples/` and use the docs in `docs/`. `dapps/` is a dApp template on the Cycle 8 dapp-kit alpha; there is no public world for it to read yet.
 
 ## Where things are
 
@@ -51,6 +51,6 @@ To check a change, run `pnpm typecheck`, `pnpm lint`, `pnpm move:test` and `pnpm
 
 ## Conventions
 
-- Reader-facing text says "Cycle 8". Name a world-contracts version (such as `v1.1.20`) only in technical detail.
+- Reader-facing text says "Cycle 8". Name a world-contracts version (such as `v1.1.22`) only in technical detail.
 - Things that are not settled yet say "currently" or "not yet".
 - Keep pull requests small, one change each. See [CONTRIBUTING.md](CONTRIBUTING.md).

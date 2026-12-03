@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@evefrontier/world-sdk": "file:../vendor/world-sdk.tgz",
-    "@mysten/sui": "2.39.1",
+    "@mysten/sui": "3.0.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
