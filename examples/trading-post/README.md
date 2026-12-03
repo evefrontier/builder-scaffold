@@ -32,7 +32,7 @@ Then a **dApp** in [`dapp/`](dapp/) shows the trading post's stock, finds your d
 
 You don't need the Sui CLI. On localnet, the Sui commands run inside the local network's container.
 
-The commands work the same on macOS, Linux and Windows. On Windows, use either [WSL 2](https://learn.microsoft.com/windows/wsl/install) with this repository in your WSL home folder (not under `/mnt/c`), or a native checkout on an NTFS drive. FAT32 and exFAT drives don't work, because pnpm needs links that they don't support. Windows is not yet tested.
+The commands work the same on macOS, Linux and Windows. On Windows, use either [WSL 2](https://learn.microsoft.com/windows/wsl/install) with this repository in your WSL home folder (not under `/mnt/c`), or a native checkout on an NTFS drive. FAT32 and exFAT drives don't work, because pnpm needs links that they don't support. In PowerShell, if `pnpm` fails with "running scripts is disabled on this system", allow it with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (no administrator rights needed).
 
 ## Run it
 
