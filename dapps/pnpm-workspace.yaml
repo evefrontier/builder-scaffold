@@ -1,4 +1,9 @@
-onlyBuiltDependencies:
-  - '@swc/core'
-  - esbuild
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
 
+# Only install package versions published at least 36 hours ago (in minutes).
+minimumReleaseAge: 2160
+# Except our own packages, which we publish and can use straight away.
+minimumReleaseAgeExclude:
+  - '@evefrontier/*'
