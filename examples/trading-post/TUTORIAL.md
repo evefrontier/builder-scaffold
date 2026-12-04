@@ -834,6 +834,8 @@ With `--network testnet`, `pnpm publish:trade` runs your own Sui CLI, which publ
 
 If the scripts can't find `world.json`, start the network with `pnpm localnet:start`.
 
+Once in a while, `pnpm localnet:start` fails because the Sui node inside the container stops, with exit code 139 or "Address already in use" in its log. Run `pnpm localnet:stop`, then `pnpm localnet:start` again.
+
 ---
 
 ## See also
