@@ -70,7 +70,14 @@ WORLD_IMAGE=world-contracts:my-change-snapshot
 WORLD_CONTRACTS_SOURCES=../../world-contracts
 ```
 
-The example also needs the world's Move sources and SDK from the same commit as the image. The snapshot images don't include them yet, so `localnet:start` fetches them for the image's commit. An image you built yourself has no commit label, so also set `WORLD_CONTRACTS_SOURCES` to the world-contracts checkout you built it from, relative to `examples/`. That checkout is only read, never changed.
+The example also needs the world's Move sources from the same commit as the image. The snapshot images don't include them yet, so `localnet:start` fetches them for the image's commit. An image you built yourself has no commit label, so also set `WORLD_CONTRACTS_SOURCES` to the world-contracts checkout you built it from, relative to `examples/`. That checkout is only read, never changed.
+
+The world SDK comes from npm, at the snapshot's version. If your changes touch the SDK too, build it in your checkout (`pnpm --filter @evefrontier/world-sdk build`) and point the examples at it with an override at the end of `examples/pnpm-workspace.yaml`, then run `pnpm install`. Remove the override when you're done.
+
+```yaml
+overrides:
+  '@evefrontier/world-sdk': link:../../world-contracts/sdk/world-sdk
+```
 
 How snapshot images are run and built is in world-contracts' [Docker README](https://github.com/evefrontier/world-contracts/blob/main/docker/README.md#snapshot-image). Building one locally is not yet documented there: see `scripts/bake-snapshot-image.sh` and the `snapshot` mode of `docker/entrypoint-integration.sh` for how it is done.
 
@@ -104,7 +111,7 @@ Shared by all the examples, in `examples/`:
 ```
 world.env          the snapshot image the examples run against
 localnet/          localnet.ts (start, stop, move-test) and compose.yaml for the local network
-vendor/            created by localnet:start: deployment details, Move sources, world SDK
+vendor/            created by localnet:start: deployment details and Move sources
 ```
 
 ## Reading events
@@ -136,7 +143,6 @@ The dApp signs with a connected wallet such as [EVE Vault](https://docs.evefront
 
 ## Known gaps
 
-- `@evefrontier/world-sdk` is not on npm yet. `localnet:start` packs it from the image's world-contracts commit into `examples/vendor/world-sdk.tgz`, and `pnpm install` installs it from there. Start the local network before you install.
 - The world SDK imports Node modules, so the dApp swaps them for stubs ([`dapp/src/node-stubs.ts`](dapp/src/node-stubs.ts)).
 - On chain, a ship and a structure are the same kind of object: an assembly, made of the modules fitted to it. There is no separate ship type or ship module. On localnet the game stand-in builds each ship as a plain storage unit (an entity with a power grid and one inventory), as world-contracts' own tests do, because that is all a trade needs.
 - On localnet every inventory's component ID is `1` (`LOCAL_INVENTORY` in [`scripts/src/lib/context.ts`](scripts/src/lib/context.ts)). On a real server the game chooses each inventory's component ID, so don't assume `1`.

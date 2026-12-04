@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@evefrontier/world-sdk": "file:../../vendor/world-sdk.tgz",
+    "@evefrontier/world-sdk": "1.1.23",
     "@mysten/dapp-kit-react": "3.0.1",
     "@mysten/sui": "3.0.1",
     "@tanstack/react-query": "^5.90.0",

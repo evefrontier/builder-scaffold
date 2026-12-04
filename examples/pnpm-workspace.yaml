@@ -1,5 +1,5 @@
 # One workspace for all the examples, so they share the local network
-# (localnet/), its snapshot pin (world.env) and the world SDK in vendor/.
+# (localnet/) and its snapshot pin (world.env).
 packages:
   - trading-post
   - trading-post/scripts
@@ -12,3 +12,6 @@ allowBuilds:
 
 # Only install package versions published at least 36 hours ago (in minutes).
 minimumReleaseAge: 2160
+# Except our own packages, such as the world SDK: we publish them ourselves.
+minimumReleaseAgeExclude:
+  - '@evefrontier/*'

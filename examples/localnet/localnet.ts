@@ -19,10 +19,10 @@
  *   - vendor/world-contracts/contracts/ has the world's Move sources
  *   - vendor/world-contracts/Pub.localnet.toml lists the deployed packages,
  *     for `sui client test-publish`
- *   - vendor/world-sdk.tgz is the world SDK, for `pnpm install`
  *
- * The snapshot image does not yet include the Move sources or the SDK, so they
- * come from the image's world-contracts commit (or WORLD_CONTRACTS_SOURCES).
+ * The snapshot image does not yet include the Move sources, so they come from
+ * the image's world-contracts commit (or WORLD_CONTRACTS_SOURCES). The world SDK
+ * comes from npm.
  *
  * The test accounts' private keys are public. Never use them anywhere else.
  */
@@ -155,33 +155,30 @@ function start(): void {
         `WORLD_CONTRACTS_SOURCES: ${sources} is not a world-contracts checkout`,
       )
     }
-    log(`Move sources and SDK from ${sources} (read-only)`)
+    log(`Move sources from ${sources} (read-only)`)
   } else if (revision) {
     log(`world-contracts commit ${revision}`)
   } else {
     fail(
-      'The image has no world-contracts commit label, so its Move sources and SDK ' +
+      'The image has no world-contracts commit label, so its Move sources ' +
         'cannot be found. Set WORLD_CONTRACTS_SOURCES in world.local.env to the ' +
         'world-contracts checkout the image was built from.',
     )
   }
 
-  // Fetch the Move sources and pack the SDK inside a container, so Git, line
-  // endings and the host's file system don't matter. The checkout given in
+  // Fetch the Move sources inside a container, so Git, line endings and the
+  // host's file system don't matter. The checkout given in
   // WORLD_CONTRACTS_SOURCES is mounted read-only and copied, never changed.
-  log('Preparing the Move sources and the world SDK ...')
+  log('Preparing the Move sources ...')
   mkdirSync(VENDOR, { recursive: true })
   const prepare = [
     'set -e',
-    'rm -rf /scaffold/vendor/localnet /scaffold/vendor/world-contracts /scaffold/vendor/world-sdk.tgz',
+    'rm -rf /scaffold/vendor/localnet /scaffold/vendor/world-contracts',
     'mkdir -p /scaffold/vendor/localnet /scaffold/vendor/world-contracts /tmp/wc',
     sources
       ? 'cd /src && tar --exclude=./node_modules --exclude=./.git -cf - . | tar -xf - -C /tmp/wc'
       : `git clone --quiet ${REPO} /tmp/wc && git -C /tmp/wc checkout --quiet ${revision}`,
     'cp -r /tmp/wc/contracts /scaffold/vendor/world-contracts/contracts',
-    'cd /tmp/wc && pnpm install --frozen-lockfile --silent',
-    'cd /tmp/wc/sdk/world-sdk && pnpm run --silent build >/dev/null',
-    'pnpm pack --out /scaffold/vendor/world-sdk.tgz >/dev/null',
     chownArgs('/scaffold/vendor'),
   ].join(' && ')
   run('docker', [
@@ -218,7 +215,7 @@ function start(): void {
  */
 function writePubfile(worldPath: string): void {
   const world = JSON.parse(readFileSync(worldPath, 'utf8')) as {
-    /** For example "Base58: E84M...\nHex: c2f6ca6b". */
+    /** Hex, for example "c2f6ca6b". Images before v1.1.23 write "Base58: ...\nHex: c2f6ca6b". */
     chainId: string
     packages: Record<
       string,
@@ -230,7 +227,7 @@ function writePubfile(worldPath: string): void {
       }
     >
   }
-  const chainId = /Hex:\s*([0-9a-f]+)/i.exec(world.chainId)?.[1]
+  const chainId = /(?:Hex:\s*)?([0-9a-f]+)$/i.exec(world.chainId.trim())?.[1]
   const toolchain = /sui (\d+\.\d+\.\d+)/.exec(
     read('docker', ['exec', CONTAINER, 'sui', '--version']) ?? '',
   )?.[1]

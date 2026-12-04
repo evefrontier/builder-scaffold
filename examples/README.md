@@ -14,14 +14,14 @@ All the examples run on one local Sui network, set up in this folder:
 
 - [`world.env`](world.env) sets the world-contracts snapshot image the examples are built and tested against.
 - [`localnet/`](localnet/) starts and stops it: `pnpm localnet:start` and `pnpm localnet:stop`, from this folder or from any example's folder.
-- `vendor/` is created by `localnet:start`. It holds the deployment details, the world's Move sources and the world SDK.
+- `vendor/` is created by `localnet:start`. It holds the deployment details and the world's Move sources.
 - One pnpm workspace covers all the examples, so `pnpm install` from any folder installs them all.
 
 You need Docker, Node.js 26 or later and pnpm 12 or later. You don't need the Sui CLI.
 
 ```bash
 pnpm localnet:start   # first run downloads the image: about 2 GB
-pnpm install          # after localnet:start, which provides the world SDK
+pnpm install
 pnpm typecheck        # every example
 ```
 

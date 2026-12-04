@@ -26,7 +26,7 @@ You should know the ideas in [Modular Architecture](https://docs.evefrontier.com
 
 ## How a trade works
 
-Each assembly, ship or structure, has an on-chain inventory: its **airlock** ([ADR-0003](https://github.com/evefrontier/world-contracts/blob/v1.1.22/docs/adr/0003-onchain-inventory-design.md)). Items in a player's in-game container are not visible to contracts. A player moves items into the airlock in the game (the game **bridges** them on-chain), and from then on contracts can count and move them.
+Each assembly, ship or structure, has an on-chain inventory: its **airlock** ([ADR-0003](https://github.com/evefrontier/world-contracts/blob/v1.1.23/docs/adr/0003-onchain-inventory-design.md)). Items in a player's in-game container are not visible to contracts. A player moves items into the airlock in the game (the game **bridges** them on-chain), and from then on contracts can count and move them.
 
 Every item is a NeoType **variant**, identified by a key of tenant, type ID and variant ID (see [Items, Fuel and Units](https://docs.evefrontier.com/cycle/8/smart-contracts/items-fuel-and-units)). Inventories, requirements and the SDK all find items by that key.
 
@@ -75,7 +75,6 @@ pnpm install
 - the network's RPC is at `http://127.0.0.1:9000`
 - `examples/vendor/localnet/world.json` lists the deployed packages
 - `examples/vendor/world-contracts/contracts/` holds the world's Move sources, which your Move package builds against
-- `examples/vendor/world-sdk.tgz` holds the world SDK, which `pnpm install` installs. (`@evefrontier/world-sdk` is not on npm yet, so start the network before you install.)
 
 `pnpm localnet:stop` removes the network. The next start begins again from the snapshot.
 
@@ -833,7 +832,7 @@ With `--network testnet`, `pnpm publish:trade` runs your own Sui CLI, which publ
 | `EWrongAmount`                                                                            | From `trade::payment`: the coin isn't exactly the price.                                                                                       |
 | `EWrongCoin`                                                                              | From `trade::payment`: the coin isn't the one the action charges in. Check `paymentCoinType`.                                                  |
 
-If the scripts can't find `world.json`, start the network with `pnpm localnet:start`. If `pnpm install` can't find `examples/vendor/world-sdk.tgz`, start the network first.
+If the scripts can't find `world.json`, start the network with `pnpm localnet:start`.
 
 ---
 
@@ -842,6 +841,6 @@ If the scripts can't find `world.json`, start the network with `pnpm localnet:st
 - [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture)
 - [Modularity Use Cases](https://docs.evefrontier.com/cycle/8/smart-contracts/modularity-use-cases)
 - [Items, Fuel and Units](https://docs.evefrontier.com/cycle/8/smart-contracts/items-fuel-and-units)
-- [ADR-0003: On-Chain Inventory: Airlock Model](https://github.com/evefrontier/world-contracts/blob/v1.1.22/docs/adr/0003-onchain-inventory-design.md)
-- [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/v1.1.22/docs/adr/0006-neotypes-on-chain.md)
+- [ADR-0003: On-Chain Inventory: Airlock Model](https://github.com/evefrontier/world-contracts/blob/v1.1.23/docs/adr/0003-onchain-inventory-design.md)
+- [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/v1.1.23/docs/adr/0006-neotypes-on-chain.md)
 - [The example's README](README.md)

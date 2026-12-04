@@ -30,7 +30,7 @@ From the example's folder, for example `examples/trading-post`:
 
 ```bash
 pnpm localnet:start   # a local Sui network with the world deployed, in Docker
-pnpm install          # after localnet:start, which provides the world SDK
+pnpm install
 pnpm all              # every step, each checking its own result
 pnpm move:test        # Move unit tests, inside the local network's container
 pnpm typecheck
@@ -51,6 +51,6 @@ To check a change, run `pnpm typecheck`, `pnpm lint`, `pnpm move:test` and `pnpm
 
 ## Conventions
 
-- Reader-facing text says "Cycle 8". Name a world-contracts version (such as `v1.1.22`) only in technical detail.
+- Reader-facing text says "Cycle 8". Name a world-contracts version (such as `v1.1.23`) only in technical detail.
 - Things that are not settled yet say "currently" or "not yet".
 - Keep pull requests small, one change each. See [CONTRIBUTING.md](CONTRIBUTING.md).
