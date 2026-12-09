@@ -27,10 +27,7 @@ updates:
       include: scope
 
   # Each folder is its own pnpm project with its own lockfile. examples/ is
-  # one workspace covering every example. Its world SDK comes from
-  # vendor/world-sdk.tgz, which `pnpm localnet:start` copies out of the
-  # snapshot image and git ignores, so Dependabot may not be able to update
-  # examples/ until the world SDK is published on npm.
+  # one workspace covering every example.
   - package-ecosystem: npm
     directories:
       - /examples
@@ -41,11 +38,15 @@ updates:
     cooldown:
       default-days: 7
       # Except our own packages, which we publish and can use straight away
-      # (as minimumReleaseAgeExclude does for pnpm in dapps/).
+      # (as minimumReleaseAgeExclude does for pnpm in examples/ and dapps/).
       exclude:
         - '@evefrontier/*'
     # Updates that need a deliberate move, not a Dependabot PR.
     ignore:
+      # The world SDK's version matches the world-contracts release, so it
+      # moves with the snapshot in examples/world.env, which Dependabot can't
+      # update: the Move functions it calls change between releases.
+      - dependency-name: '@evefrontier/world-sdk'
       # The Sui SDK's major versions. The world SDK requires one @mysten/sui
       # major (a peer dependency), set by the snapshot in examples/world.env:
       # world-contracts v1.1.21 and earlier need 2, v1.1.22 and later need 3.
