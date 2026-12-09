@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - 'main'
+      - 'cycle-8'
+  pull_request:
+
+permissions: {}
+
+jobs:
+  # Every example, run for real against a local network: the same checks
+  # AGENTS.md asks for. The snapshot image is public and the runner has Docker.
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: examples
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: examples/package.json
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The web builds also need it: their Vite configs read the deployment
+      # details it writes to vendor/.
+      - name: Start the local network
+        run: pnpm localnet:start
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit tests
+        run: |
+          pnpm --dir power-automation test
+          pnpm --dir dashboard test
+
+      - name: Move tests
+        run: pnpm --dir trading-post move:test
+
+      - name: Trading post
+        run: pnpm --dir trading-post all
+
+      - name: Power automation
+        run: pnpm --dir power-automation all
+
+      - name: Dashboard
+        run: pnpm --dir dashboard all
+
+      - name: Web builds
+        run: |
+          pnpm --dir trading-post/dapp build
+          pnpm --dir dashboard build
+
+      - name: Stop the local network
+        if: always()
+        run: pnpm localnet:stop
+
+  zklogin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: zklogin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: zklogin/package.json
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+  dapps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: dapps
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: dapps/package.json
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      # Typechecks with tsc, then builds with Vite.
+      - name: Build
+        run: pnpm build
