@@ -36,13 +36,13 @@ jobs:
         with:
           package_json_file: examples/package.json
 
-      # Before pnpm install: it provides the world SDK the examples install
-      # from vendor/.
-      - name: Start the local network
-        run: pnpm localnet:start
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # The web builds also need it: their Vite configs read the deployment
+      # details it writes to vendor/.
+      - name: Start the local network
+        run: pnpm localnet:start
 
       - name: Typecheck
         run: pnpm typecheck
