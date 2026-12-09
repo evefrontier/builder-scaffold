@@ -17,8 +17,8 @@
     "all": "tsx src/run-all.ts"
   },
   "dependencies": {
-    "@evefrontier/world-sdk": "1.1.23",
-    "@mysten/sui": "3.0.1"
+    "@evefrontier/world-sdk": "1.1.25",
+    "@mysten/sui": "3.1.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

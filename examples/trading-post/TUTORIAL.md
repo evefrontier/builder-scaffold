@@ -26,7 +26,7 @@ You should know the ideas in [Modular Architecture](https://docs.evefrontier.com
 
 ## How a trade works
 
-Each assembly, ship or structure, has an on-chain inventory: its **airlock** ([ADR-0003](https://github.com/evefrontier/world-contracts/blob/v1.1.23/docs/adr/0003-onchain-inventory-design.md)). Items in a player's in-game container are not visible to contracts. A player moves items into the airlock in the game (the game **bridges** them on-chain), and from then on contracts can count and move them.
+Each assembly, ship or structure, has an on-chain inventory: its **airlock** ([ADR-0003](https://github.com/evefrontier/world-contracts/blob/v1.1.25/docs/adr/0003-onchain-inventory-design.md)). Items in a player's in-game container are not visible to contracts. A player moves items into the airlock in the game (the game **bridges** them on-chain), and from then on contracts can count and move them.
 
 Every item is a NeoType **variant**, identified by a key of tenant, type ID and variant ID (see [Items, Fuel and Units](https://docs.evefrontier.com/cycle/8/smart-contracts/items-fuel-and-units)). Inventories, requirements and the SDK all find items by that key.
 
@@ -843,6 +843,6 @@ Once in a while, `pnpm localnet:start` fails because the Sui node inside the con
 - [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture)
 - [Modularity Use Cases](https://docs.evefrontier.com/cycle/8/smart-contracts/modularity-use-cases)
 - [Items, Fuel and Units](https://docs.evefrontier.com/cycle/8/smart-contracts/items-fuel-and-units)
-- [ADR-0003: On-Chain Inventory: Airlock Model](https://github.com/evefrontier/world-contracts/blob/v1.1.23/docs/adr/0003-onchain-inventory-design.md)
-- [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/v1.1.23/docs/adr/0006-neotypes-on-chain.md)
+- [ADR-0003: On-Chain Inventory: Airlock Model](https://github.com/evefrontier/world-contracts/blob/v1.1.25/docs/adr/0003-onchain-inventory-design.md)
+- [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/v1.1.25/docs/adr/0006-neotypes-on-chain.md)
 - [The example's README](README.md)

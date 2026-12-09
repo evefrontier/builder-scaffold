@@ -1,11 +1,11 @@
 # Access and Manifests
 
 > [!WARNING]
-> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.23` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so details may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.25` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so details may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 Every entity has one owner: whoever holds its `AccessCap`. The owner can always do everything. Each entity also has a **policy**, which says who else may use it, permission by permission. This page is the reference for policies, rules and manifests: the Move calls, the world SDK helpers, the order a policy is checked in, and the events. For the ideas behind them, see the builder documentation's [Access Control and Manifests](https://docs.evefrontier.com/cycle/8/smart-contracts/access-control-and-manifests) page.
 
-The code is in the `core` package: [`access.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.23/contracts/core/sources/access.move), [`policy.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.23/contracts/core/sources/policy.move) and [`manifest.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.23/contracts/core/sources/manifest.move). The world SDK's helpers are in [`access.ts`](https://github.com/evefrontier/world-contracts/blob/v1.1.23/sdk/world-sdk/src/packages/access.ts) and [`manifest.ts`](https://github.com/evefrontier/world-contracts/blob/v1.1.23/sdk/world-sdk/src/packages/manifest.ts). The design is in [ADR-0007: Access Control](https://github.com/evefrontier/world-contracts/blob/v1.1.23/docs/adr/0007-access-control.md).
+The code is in the `core` package: [`access.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.25/contracts/core/sources/access.move), [`policy.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.25/contracts/core/sources/policy.move) and [`manifest.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.25/contracts/core/sources/manifest.move). The world SDK's helpers are in [`access.ts`](https://github.com/evefrontier/world-contracts/blob/v1.1.25/sdk/world-sdk/src/packages/access.ts) and [`manifest.ts`](https://github.com/evefrontier/world-contracts/blob/v1.1.25/sdk/world-sdk/src/packages/manifest.ts). The design is in [ADR-0007: Access Control](https://github.com/evefrontier/world-contracts/blob/v1.1.25/docs/adr/0007-access-control.md).
 
 ---
 
@@ -116,7 +116,9 @@ The rules name the action, so the rest of the trading post stays closed. For a m
 
 ## Manifests
 
-A manifest is a shared list of up to 1,000 characters (`ETooManyCharacters`). It isn't part of any entity: policies point at it, so one list can serve many entities, and one edit applies to all of them. Manifests are never deleted, only emptied.
+A manifest is a shared list of up to 1,000 characters (`ETooManyCharacters`). It isn't part of any entity: policies point at it, so one list can serve many entities, and one edit applies to all of them.
+
+A manifest can be deleted by its author or by an admin. Delete it in two steps. First, start a request: `request_author_delete`, met with `verify_author` and the `ManifestCap`, or `request_admin_delete`. Then call `delete`, naming every character still on the list (`ECharactersLeft`). After that, a rule that needs a character on that manifest can't be met. Open rules and rules of your own are unaffected. `destroy_cap` burns a `ManifestCap`. Burning the cap of a manifest that still exists freezes its list, and then only an admin can delete it. The world SDK doesn't have helpers for these calls yet.
 
 Whoever holds the manifest's `ManifestCap` edits it. That can be a player, or a contract that keeps the cap and decides who may edit.
 
@@ -127,6 +129,7 @@ Whoever holds the manifest's `ManifestCap` edits it. That can be a player, or a 
 | `add_characters`        | `addCharacters`    | Add characters, by their entity IDs.                      |
 | `remove_characters`     | `removeCharacters` | Remove characters.                                        |
 | `verify_character`      | `verifyCharacter`  | Meet a manifest requirement as a listed character.        |
+| `delete`                | Not yet            | Delete it, with a completed delete request.               |
 
 `memberRequirement` builds a manifest requirement directly, for a rule of your own that also needs the caller on a list.
 

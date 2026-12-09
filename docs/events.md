@@ -1,7 +1,7 @@
 # Events
 
 > [!WARNING]
-> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.23` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so events may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.25` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so events may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 Every event the world contracts emit, in one place, for dashboards, alerts and bots. Events record what changed; to read the current state instead, use the packages' view functions, such as `inventory::balance_of`.
 
@@ -77,6 +77,7 @@ Who besides the owner may use an entity: its policy (`core::access`) and the sha
 | `ManifestRenamed`   | `core::manifest` | `manifest_id`, `name`                         | A manifest was renamed.                                                                                                             |
 | `CharactersAdded`   | `core::manifest` | `manifest_id`, `characters`                   | Characters were added to a manifest.                                                                                                |
 | `CharactersRemoved` | `core::manifest` | `manifest_id`, `characters`, `roster_version` | Characters were removed. `roster_version` counts removals.                                                                          |
+| `ManifestDeleted`   | `core::manifest` | `manifest_id`                                 | A manifest was deleted by its author or an admin.                                                                                   |
 
 ### Layout
 
@@ -107,27 +108,29 @@ Who besides the owner may use an entity: its policy (`core::access`) and the sha
 
 ### Power grid and modules
 
-| Event                  | Type                | Fields                                            | When                                                                                                                                                             |
-| ---------------------- | ------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PowerGridInstalled`   | `power::power_grid` | `entity_id`, `component_id`                       | The game installed a power grid.                                                                                                                                 |
-| `PowerGridUninstalled` | `power::power_grid` | `entity_id`, `component_id`                       | The game removed a power grid.                                                                                                                                   |
-| `PowerToggled`         | `power::power_grid` | `entity_id`, `on`                                 | The whole grid was switched on or off (`set_power_grid`).                                                                                                        |
-| `DrawChanged`          | `power::power_grid` | `entity_id`, `module_id`, `active_draw`           | A module's power grant changed, for example after a module was switched on or off, a generator went offline, or the grid tripped. `active_draw` is in MW at 1e9. |
-| `ModuleConnected`      | `power::grid_load`  | `entity_id`, `module_id`, `line_loss`, `priority` | A module was connected to the grid.                                                                                                                              |
-| `ModuleDisconnected`   | `power::grid_load`  | `entity_id`, `module_id`                          | A module was disconnected from the grid.                                                                                                                         |
-| `DesiredStateChanged`  | `power::grid_load`  | `entity_id`, `module_id`, `online`                | A module was switched on or off (`set_desired_state`). Whether it actually gets power shows in `DrawChanged`.                                                    |
-| `PriorityChanged`      | `power::grid_load`  | `entity_id`, `module_id`, `priority`              | A module's priority changed. The grid stores it but doesn't use it when sharing power yet.                                                                       |
+| Event                  | Type                | Fields                                                           | When                                                                                                                                                             |
+| ---------------------- | ------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PowerGridInstalled`   | `power::power_grid` | `entity_id`, `component_id`                                      | The game installed a power grid.                                                                                                                                 |
+| `PowerGridUninstalled` | `power::power_grid` | `entity_id`, `component_id`                                      | The game removed a power grid.                                                                                                                                   |
+| `PowerToggled`         | `power::power_grid` | `entity_id`, `on`                                                | The whole grid was switched on or off (`set_power_grid`).                                                                                                        |
+| `DrawChanged`          | `power::power_grid` | `entity_id`, `module_id`, `active_draw`                          | A module's power grant changed, for example after a module was switched on or off, a generator went offline, or the grid tripped. `active_draw` is in MW at 1e9. |
+| `ModuleConnected`      | `power::grid_load`  | `entity_id`, `module_id`, `line_loss`, `priority`                | A module was connected to the grid.                                                                                                                              |
+| `ModuleDisconnected`   | `power::grid_load`  | `entity_id`, `module_id`                                         | A module was disconnected from the grid.                                                                                                                         |
+| `DesiredStateChanged`  | `power::grid_load`  | `entity_id`, `module_id`, `online`                               | A module was switched on or off (`set_desired_state`). Whether it actually gets power shows in `DrawChanged`.                                                    |
+| `PriorityChanged`      | `power::grid_load`  | `entity_id`, `module_id`, `priority`                             | A module's priority changed. The grid stores it but doesn't use it when sharing power yet.                                                                       |
+| `PowerSpecChanged`     | `power::grid_load`  | `entity_id`, `entity_key`, `module_id`, `power_req`, `draw_kind` | The game changed how much power a module needs. `power_req` is in MW at 1e9.                                                                                     |
 
 ### Generators
 
-| Event                      | Type                    | Fields                                                                                                                  | When                                                                    |
-| -------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `GeneratorInstalled`       | `power::generator`      | `entity_id`, `component_id`                                                                                             | The game installed a generator component.                               |
-| `GeneratorUninstalled`     | `power::generator`      | `entity_id`, `component_id`                                                                                             | The game removed a generator component.                                 |
-| `GeneratorConnected`       | `power::grid_generator` | `entity_id`, `generator_id`, `fuel_type`, `selectable_fuel_types`, `max_output_mw`, `impulse_limit`, `volatility_limit` | A generator was connected to the grid. `max_output_mw` is in MW at 1e9. |
-| `GeneratorDisconnected`    | `power::grid_generator` | `entity_id`, `generator_id`                                                                                             | A generator was disconnected from the grid.                             |
-| `GeneratorToggled`         | `power::grid_generator` | `entity_id`, `generator_id`, `online`                                                                                   | A generator was switched on or off (`set_generator`).                   |
-| `GeneratorFuelTypeChanged` | `power::grid_generator` | `entity_id`, `generator_id`, `fuel_type`                                                                                | A generator was switched to another of its selectable fuel types.       |
+| Event                      | Type                    | Fields                                                                                                                  | When                                                                          |
+| -------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `GeneratorInstalled`       | `power::generator`      | `entity_id`, `component_id`                                                                                             | The game installed a generator component.                                     |
+| `GeneratorUninstalled`     | `power::generator`      | `entity_id`, `component_id`                                                                                             | The game removed a generator component.                                       |
+| `GeneratorConnected`       | `power::grid_generator` | `entity_id`, `generator_id`, `fuel_type`, `selectable_fuel_types`, `max_output_mw`, `impulse_limit`, `volatility_limit` | A generator was connected to the grid. `max_output_mw` is in MW at 1e9.       |
+| `GeneratorDisconnected`    | `power::grid_generator` | `entity_id`, `generator_id`                                                                                             | A generator was disconnected from the grid.                                   |
+| `GeneratorToggled`         | `power::grid_generator` | `entity_id`, `generator_id`, `online`                                                                                   | A generator was switched on or off (`set_generator`).                         |
+| `GeneratorFuelTypeChanged` | `power::grid_generator` | `entity_id`, `generator_id`, `fuel_type`                                                                                | A generator was switched to another of its selectable fuel types.             |
+| `GeneratorOutputChanged`   | `power::grid_generator` | `entity_id`, `entity_key`, `generator_id`, `max_output_mw`                                                              | The game changed a generator's rated output. `max_output_mw` is in MW at 1e9. |
 
 ### Fuel bays and fuel
 
