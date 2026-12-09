@@ -1,0 +1,28 @@
+{
+  "name": "power-automation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "localnet:start": "node ../localnet/localnet.ts start",
+    "localnet:stop": "node ../localnet/localnet.ts stop",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
+    "test": "tsx --test src/plan.test.ts",
+    "game:setup": "tsx src/game/setup.ts",
+    "owner:setup": "tsx src/setup.ts",
+    "status": "tsx src/status.ts",
+    "watch": "tsx src/watch.ts",
+    "generator": "tsx src/generator.ts",
+    "all": "tsx src/run-all.ts"
+  },
+  "dependencies": {
+    "@evefrontier/world-sdk": "1.1.25",
+    "@mysten/sui": "3.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2"
+  }
+}

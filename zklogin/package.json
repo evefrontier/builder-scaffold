@@ -1,24 +1,29 @@
 {
-    "name": "zklogin-deploy",
-    "version": "1.0.0",
-    "description": "",
-    "main": "index.js",
-    "type": "module",
-    "scripts": {
-        "zklogin": "npx tsx zkLoginTransaction.ts",
-        "test": "echo \"Error: no test specified\" && exit 1"
-    },
-    "keywords": [],
-    "author": "",
-    "license": "ISC",
-    "packageManager": "pnpm@10.17.0",
-    "dependencies": {
-        "@mysten/sui": "^2.6.0",
-        "axios": "^1.13.5",
-        "jwt-decode": "^4.0.0",
-        "typescript": "^5.9.3"
-    },
-    "devDependencies": {
-        "@types/node": "^25.0.3"
-    }
+  "name": "zklogin-deploy",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "zklogin": "tsx zkLoginTransaction.ts",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check",
+    "lint:fix": "biome check --write"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9",
+  "dependencies": {
+    "@mysten/sui": "3.1.1",
+    "axios": "^1.22.0",
+    "jwt-decode": "^4.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2"
+  }
 }

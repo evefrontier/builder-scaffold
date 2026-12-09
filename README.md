@@ -1,44 +1,38 @@
 # Builder Scaffold (Cycle 8)
 
-Templates and tools for building on EVE Frontier.
+Templates, examples and reference docs for building on EVE Frontier.
 
-> **This branch is the scaffold for Cycle 8, which is not yet live.** It is in progress and merges into `main` when Cycle 8 goes live. Until then, parts of it still describe the current game. For the current game, use the [`main` branch](https://github.com/evefrontier/builder-scaffold/tree/main).
+> **This branch is the scaffold for Cycle 8.** Cycle 8's world contracts are still in development and not yet publicly deployed. This branch is in progress, and merges into `main` when they are deployed. For the current game, use the [`main` branch](https://github.com/evefrontier/builder-scaffold/tree/main).
 
-## Prerequisites
-
-- [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)
-- [Docker](https://docs.docker.com/get-docker/) (for Docker path) **or** [Sui CLI](https://docs.sui.io/guides/developer/getting-started) + Node.js (for Host path)
+In Cycle 8, builders can program **storage** (inventories) and **power** (power grids, generators and fuel). Gates, turrets and network nodes are not part of the Cycle 8 contracts. Extensions are replaced by **actions and requirements**: the [trading post](./examples/trading-post/README.md) shows how.
 
 ## Quickstart
 
-**1. Clone the repo**:
+You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI.
 
 ```bash
-mkdir -p workspace && cd workspace
-git clone https://github.com/evefrontier/builder-scaffold.git
-cd builder-scaffold
+git clone -b cycle-8 https://github.com/evefrontier/builder-scaffold.git
+cd builder-scaffold/examples/trading-post
+pnpm localnet:start   # a local network with the world deployed; first run downloads about 2 GB
+pnpm install
+pnpm all              # every step, each checking its own result
 ```
 
-**2. Follow one flow** (world deploy → build custom contract → interact):
-
-| Path | When to use |
-|------|--------------|
-| **[Docker](./docs/builder-flow-docker.md)** | No Sui/Node on host; run everything in a container (local or testnet). Recommended for local testing  |
-| **[Host](./docs/builder-flow-host.md)** | Sui CLI + Node.js on your machine; target local or testnet. |
-| **[Building on an existing world](./docs/building-on-existing-world.md)** | World already deployed (e.g. shared server, live game); you don't deploy the world yourself. *(WIP – guide coming soon; use Docker/Host flows for now.)* |
-
-By the end you’ll have a deployed world (or use an existing one), a published custom contract (e.g. `smart_gate_extension`), and scripts that call it.
+Then follow the [trading post tutorial](./examples/trading-post/TUTORIAL.md).
 
 ## What's in this repo
 
-| Area | Purpose |
-|------|---------|
-| [docker/](./docker/readme.md) | Dev container (Sui CLI + Node.js) — used by the Docker flow. |
-| [move-contracts/](./move-contracts/readme.md) | Custom Smart Assembly examples (e.g. [smart_gate_extension](./move-contracts/smart_gate_extension/)); build & publish. |
-| [ts-scripts/](./ts-scripts/readme.md) | TypeScript scripts to call your contracts; run after publishing. |
-| [setup-world/](./setup-world/readme.md) | What “deploy world” does and what gets created (world flow steps are in the flow guides). |
-| [dapps/](./dapps/readme.md) | Reference dApp template (optional next step). |
-| [zklogin/](./zklogin/readme.md) | zkLogin CLI for OAuth-based signing (optional). |
+| Area                                      | Purpose                                                                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [examples/](./examples/README.md)         | Runnable examples, each with a tutorial: a trading post, power automation, and a dashboard with alerts. They share one local network. |
+| [docs/](./docs/README.md)                 | The Cycle 8 reference: architecture, writing your own rules, items, fuel and units, and events.                                       |
+| [AGENTS.md](./AGENTS.md)                  | Guidance for AI coding agents working in this repository.                                                                             |
+| [dapps/](./dapps/readme.md)               | A dApp template, on the Cycle 8 dapp-kit alpha.                                                                                         |
+| [docker/](./docker/readme.md)             | A dev container with the Sui CLI, Node.js and pnpm.                                                                                   |
+| [zklogin/](./zklogin/readme.md)           | zkLogin CLI for OAuth-based signing (optional).                                                                                       |
+| [rust-scripts/](./rust-scripts/readme.md) | Rust examples using the Sui Rust SDK (planned).                                                                                       |
+
+The builder documentation at [docs.evefrontier.com](https://docs.evefrontier.com/cycle/8) explains the ideas and links here for the detail.
 
 ## Contributing
 
