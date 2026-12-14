@@ -42,6 +42,10 @@ export type Network = 'localnet' | 'testnet'
 function networkFromArgs(): Network {
   const args = process.argv
   const i = args.indexOf('--network')
+  // A forgotten value would otherwise fall back to localnet without a word.
+  if (i >= 0 && (args[i + 1] === undefined || args[i + 1].startsWith('-'))) {
+    throw new Error('--network needs a value: localnet or testnet.')
+  }
   const value =
     (i >= 0
       ? args[i + 1]
@@ -79,6 +83,8 @@ export interface State {
 export interface Context {
   network: Network
   world: WorldConfig
+  /** The fullnode's gRPC URL, which `client` uses. */
+  rpcUrl: string
   client: SuiGrpcClient
   /** Owns the trading post and enables the trade actions. */
   seller: Signer
@@ -160,6 +166,9 @@ function localnetStart(): string | undefined {
   return (JSON.parse(readFileSync(path, 'utf8')) as { startId: string }).startId
 }
 
+const LOCAL_RPC_URL = 'http://127.0.0.1:9000'
+const TESTNET_RPC_URL = 'https://fullnode.testnet.sui.io:443'
+
 /** A client that resolves @evefrontier MVR names to the localnet package IDs. */
 function localClient(world: WorldConfig): SuiGrpcClient {
   const packages: Record<string, string> = {}
@@ -168,7 +177,7 @@ function localClient(world: WorldConfig): SuiGrpcClient {
   }
   return new SuiGrpcClient({
     network: 'localnet',
-    baseUrl: 'http://127.0.0.1:9000',
+    baseUrl: LOCAL_RPC_URL,
     mvr: { overrides: { packages } },
   })
 }
@@ -185,6 +194,7 @@ function localContext(): Omit<Context, 'state' | 'saveState'> {
   return {
     network: 'localnet',
     world,
+    rpcUrl: LOCAL_RPC_URL,
     client: localClient(world),
     seller: localAccount('PLAYER_A'),
     buyer: localAccount('PLAYER_B'),
@@ -241,6 +251,7 @@ function testnetContext(): Omit<Context, 'state' | 'saveState'> {
     )
   }
   const world = getWorldConfig(file.worldEnv)
+  const rpcUrl = file.grpcUrl ?? TESTNET_RPC_URL
   const assembly = (a: TestnetFile['post']): OwnedAssembly => ({
     entity: a.entity,
     inventory: BigInt(a.inventory),
@@ -249,9 +260,10 @@ function testnetContext(): Omit<Context, 'state' | 'saveState'> {
   return {
     network: 'testnet',
     world,
+    rpcUrl,
     client: new SuiGrpcClient({
       network: 'testnet',
-      baseUrl: file.grpcUrl ?? 'https://fullnode.testnet.sui.io:443',
+      baseUrl: rpcUrl,
       mvr: { url: 'https://testnet.mvr.mystenlabs.com' },
     }),
     seller: Ed25519Keypair.fromSecretKey(sellerKey),

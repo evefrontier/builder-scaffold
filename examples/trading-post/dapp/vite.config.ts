@@ -14,10 +14,8 @@ function appConfig(): AppConfig {
   const ctx = loadContext()
   return {
     network: ctx.network,
-    rpcUrl:
-      ctx.network === 'localnet'
-        ? 'http://127.0.0.1:9000'
-        : 'https://fullnode.testnet.sui.io:443',
+    // The same fullnode as the scripts, including a grpcUrl from testnet.json.
+    rpcUrl: ctx.rpcUrl,
     world: ctx.world,
     post: ctx.post,
     shipInventory: ctx.buyerShip.inventory.toString(),
