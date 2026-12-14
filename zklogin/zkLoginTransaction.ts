@@ -156,9 +156,29 @@ const fetchBalance = async (zkLoginUserAddress: string) => {
     })
 
     console.log('Requested balance from faucet. Digest:', txDigest)
+    // The test transaction needs coins for gas, so wait until they arrive.
+    return waitForBalance(zkLoginUserAddress)
   }
 
   return suiBalance.balance.balance
+}
+
+/** Poll until `owner` holds some SUI, for up to a minute. */
+const waitForBalance = async (owner: string): Promise<string> => {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const { balance } = await suiClient.core.getBalance({
+      owner,
+      coinType: '0x2::sui::SUI',
+    })
+    if (BigInt(balance.balance) > 0n) {
+      console.log('SUI balance:', balance.balance)
+      return balance.balance
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2_000))
+  }
+  throw new Error(
+    'The faucet has not sent any SUI after a minute. Try again later.',
+  )
 }
 
 // Create test transaction bytes
@@ -318,7 +338,7 @@ const main = async () => {
   }
 
   // Step 4: Execute transaction
-  console.log('\n═'.repeat(30))
+  console.log(`\n${'═'.repeat(30)}`)
   console.log('\n⚙️  Step 3: Checking balance...\n')
 
   try {
@@ -338,7 +358,7 @@ const main = async () => {
   )
 
   console.log('\n⚙️  Test transaction bytes:\n', getTxBytesString)
-  console.log('\n═'.repeat(10))
+  console.log(`\n${'═'.repeat(10)}`)
 
   console.log('\n⚙️  Step 4: Ready to execute transactions\n')
   console.log("   Type 'exit' or 'quit' to stop\n")
@@ -364,7 +384,7 @@ const main = async () => {
           jwtToAddress(jwt, USER_SALT, false),
         )
         console.log('\n⚙️  Test transaction bytes:\n', testTxBytes)
-        console.log('\n═'.repeat(10))
+        console.log(`\n${'═'.repeat(10)}`)
         continue
       }
 
@@ -377,7 +397,7 @@ const main = async () => {
       await executeTxn(txBytes, jwt, ephemeralKeyPair, maxEpoch, proof)
 
       console.log('✅ Ready for next transaction\n')
-      console.log('\n═'.repeat(10))
+      console.log(`\n${'═'.repeat(10)}`)
     } catch (error) {
       console.error('\n❌ Error:', describeError(error))
       // Don't exit - just continue to next iteration
