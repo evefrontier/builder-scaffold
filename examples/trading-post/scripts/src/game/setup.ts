@@ -57,6 +57,7 @@ import {
 } from '../lib/context.js'
 import {
   EVE,
+  eveBalance,
   type OwnedAssembly,
   paymentCoinType,
   withAssemblyCap,
@@ -123,7 +124,14 @@ async function exists(ctx: Context, objectId: string): Promise<boolean> {
   }
 }
 
+// The last step gives the buyer EVE, so a trading post without it means an
+// earlier run stopped partway. The steps can't be repeated, so start over.
 if (await exists(ctx, ctx.post.entity)) {
+  if ((await eveBalance(ctx.client, world, ctx.buyer.toSuiAddress())) === 0n) {
+    throw new Error(
+      'An earlier game setup stopped partway. Run pnpm localnet:stop, then pnpm localnet:start, and run it again.',
+    )
+  }
   console.log('The game setup has already run on this localnet. Nothing to do.')
   process.exit(0)
 }
