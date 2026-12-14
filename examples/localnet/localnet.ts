@@ -15,7 +15,8 @@
  *
  * When it is ready:
  *   - RPC is at http://127.0.0.1:9000 (faucet on 9123, GraphQL on 9125)
- *   - vendor/localnet/ has world.json and accounts.json from the image
+ *   - vendor/localnet/ has world.json and accounts.json from the image, and
+ *     start.json, an ID that is new on each start
  *   - vendor/world-contracts/contracts/ has the world's Move sources
  *   - vendor/world-contracts/Pub.localnet.toml lists the deployed packages,
  *     for `sui client test-publish`
@@ -27,6 +28,7 @@
  * The test accounts' private keys are public. Never use them anywhere else.
  */
 import { spawnSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -204,6 +206,13 @@ function start(): void {
   const worldPath = join(VENDOR, 'localnet/world.json')
   if (!existsSync(worldPath)) fail(`The image did not write ${worldPath}`)
   writePubfile(worldPath)
+  // Every start restores the same snapshot, so the chain ID stays the same.
+  // This ID is new on each start, so scripts can tell their saved IDs are from
+  // an earlier network.
+  writeFileSync(
+    join(VENDOR, 'localnet/start.json'),
+    `${JSON.stringify({ startId: randomUUID() }, null, 2)}\n`,
+  )
 
   log('Ready. RPC http://127.0.0.1:9000')
   log('World manifest: vendor/localnet/world.json')

@@ -458,7 +458,7 @@ Published the trade package
 
 The first line names the network. The scripts use localnet unless you add `--network testnet`, so check that it says `localnet`.
 
-On localnet this runs the Sui CLI inside the network's container, so the CLI's version matches the node, and your own Sui CLI's active environment is not used. It publishes with `sui client test-publish`, which looks up the world packages' addresses in a publish file that `localnet:start` wrote from `vendor/localnet/world.json`. The package ID is saved in `scripts/.state/localnet.json` for later steps.
+On localnet this runs the Sui CLI inside the network's container, so the CLI's version matches the node, and your own Sui CLI's active environment is not used. It publishes with `sui client test-publish`, which looks up the world packages' addresses in a publish file that `localnet:start` wrote from `vendor/localnet/world.json`. The package ID is saved in `scripts/.state/localnet.json` for later steps, with an ID that `localnet:start` writes. Each start writes a new one, so after a restart the scripts clear the saved IDs and ask you to publish again.
 
 ### Seller: create the list and enable the action
 

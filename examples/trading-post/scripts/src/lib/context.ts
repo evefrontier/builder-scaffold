@@ -69,6 +69,8 @@ export interface Items {
 
 /** IDs the examples create and later steps read. Saved in scripts/.state/. */
 export interface State {
+  /** Which start of the local network the IDs below were created on. Localnet only. */
+  localnetStart?: string
   tradePackage?: string
   allowlist?: string
   allowlistCap?: string
@@ -146,6 +148,16 @@ function localWorld(): WorldConfig {
     )
   }
   return loadWorldConfig(manifest)
+}
+
+/**
+ * The ID `pnpm localnet:start` writes, new on each start. Every start restores
+ * the same snapshot, so the chain ID can't tell two starts apart.
+ */
+function localnetStart(): string | undefined {
+  const path = join(LOCALNET, 'start.json')
+  if (!existsSync(path)) return undefined
+  return (JSON.parse(readFileSync(path, 'utf8')) as { startId: string }).startId
 }
 
 /** A client that resolves @evefrontier MVR names to the localnet package IDs. */
@@ -259,16 +271,34 @@ export function loadContext(): Context {
   const base = NETWORK === 'testnet' ? testnetContext() : localContext()
   const stateDir = join(ROOT, 'scripts/.state')
   const statePath = join(stateDir, `${NETWORK}.json`)
-  const state: State = existsSync(statePath)
+  let state: State = existsSync(statePath)
     ? (JSON.parse(readFileSync(statePath, 'utf8')) as State)
     : {}
+  const save = () => {
+    mkdirSync(stateDir, { recursive: true })
+    writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`)
+  }
+  // Each `pnpm localnet:start` begins again from the snapshot, so IDs saved
+  // before it no longer exist. Clear them, so the steps ask to publish again.
+  const start = NETWORK === 'localnet' ? localnetStart() : undefined
+  if (start) {
+    if (state.localnetStart !== start) {
+      const stale = Object.keys(state).length > 0
+      state = { localnetStart: start }
+      if (stale) {
+        save()
+        console.log(
+          'The local network has restarted since the last run, so the IDs saved in scripts/.state/localnet.json were cleared.',
+        )
+      }
+    }
+  }
   return {
     ...base,
     state,
     saveState(update) {
       Object.assign(state, update)
-      mkdirSync(stateDir, { recursive: true })
-      writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`)
+      save()
     },
   }
 }
