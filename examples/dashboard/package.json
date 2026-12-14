@@ -19,8 +19,8 @@
     "all": "tsx src/node/run-all.ts"
   },
   "dependencies": {
-    "@evefrontier/world-sdk": "1.1.25",
-    "@mysten/sui": "3.1.1",
+    "@evefrontier/world-sdk": "1.1.27",
+    "@mysten/sui": "3.1.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

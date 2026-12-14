@@ -1,7 +1,7 @@
 # Events
 
 > [!WARNING]
-> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.25` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so events may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.29` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so events may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 Every event the world contracts emit, in one place, for dashboards, alerts and bots. Events record what changed; to read the current state instead, use the packages' view functions, such as `inventory::balance_of`.
 
@@ -122,15 +122,15 @@ Who besides the owner may use an entity: its policy (`core::access`) and the sha
 
 ### Generators
 
-| Event                      | Type                    | Fields                                                                                                                  | When                                                                          |
-| -------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `GeneratorInstalled`       | `power::generator`      | `entity_id`, `component_id`                                                                                             | The game installed a generator component.                                     |
-| `GeneratorUninstalled`     | `power::generator`      | `entity_id`, `component_id`                                                                                             | The game removed a generator component.                                       |
-| `GeneratorConnected`       | `power::grid_generator` | `entity_id`, `generator_id`, `fuel_type`, `selectable_fuel_types`, `max_output_mw`, `impulse_limit`, `volatility_limit` | A generator was connected to the grid. `max_output_mw` is in MW at 1e9.       |
-| `GeneratorDisconnected`    | `power::grid_generator` | `entity_id`, `generator_id`                                                                                             | A generator was disconnected from the grid.                                   |
-| `GeneratorToggled`         | `power::grid_generator` | `entity_id`, `generator_id`, `online`                                                                                   | A generator was switched on or off (`set_generator`).                         |
-| `GeneratorFuelTypeChanged` | `power::grid_generator` | `entity_id`, `generator_id`, `fuel_type`                                                                                | A generator was switched to another of its selectable fuel types.             |
-| `GeneratorOutputChanged`   | `power::grid_generator` | `entity_id`, `entity_key`, `generator_id`, `max_output_mw`                                                              | The game changed a generator's rated output. `max_output_mw` is in MW at 1e9. |
+| Event                      | Type                    | Fields                                                                                                                  | When                                                                                                                                                                     |
+| -------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GeneratorInstalled`       | `power::generator`      | `entity_id`, `component_id`                                                                                             | The game installed a generator component.                                                                                                                                |
+| `GeneratorUninstalled`     | `power::generator`      | `entity_id`, `component_id`                                                                                             | The game removed a generator component.                                                                                                                                  |
+| `GeneratorConnected`       | `power::grid_generator` | `entity_id`, `generator_id`, `fuel_type`, `selectable_fuel_types`, `max_output_mw`, `impulse_limit`, `volatility_limit` | A generator was connected to the grid. `max_output_mw` is in MW at 1e9.                                                                                                  |
+| `GeneratorDisconnected`    | `power::grid_generator` | `entity_id`, `generator_id`                                                                                             | A generator was disconnected from the grid.                                                                                                                              |
+| `GeneratorToggled`         | `power::grid_generator` | `entity_id`, `generator_id`, `online`                                                                                   | A generator was switched on or off (`set_generator`).                                                                                                                    |
+| `GeneratorFuelTypeChanged` | `power::grid_generator` | `entity_id`, `generator_id`, `fuel_type`                                                                                | A generator's preferred fuel type was changed. It burns that while its pool has fuel, then falls back through its selectable types in order. No event marks a fall-back. |
+| `GeneratorOutputChanged`   | `power::grid_generator` | `entity_id`, `entity_key`, `generator_id`, `max_output_mw`                                                              | The game changed a generator's rated output. `max_output_mw` is in MW at 1e9.                                                                                            |
 
 ### Fuel bays and fuel
 

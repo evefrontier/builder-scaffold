@@ -1,11 +1,11 @@
 # Access and Manifests
 
 > [!WARNING]
-> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.25` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so details may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.29` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so details may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 Every entity has one owner: whoever holds its `AccessCap`. The owner can always do everything. Each entity also has a **policy**, which says who else may use it, permission by permission. This page is the reference for policies, rules and manifests: the Move calls, the world SDK helpers, the order a policy is checked in, and the events. For the ideas behind them, see the builder documentation's [Access Control and Manifests](https://docs.evefrontier.com/cycle/8/smart-contracts/access-control-and-manifests) page.
 
-The code is in the `core` package: [`access.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.25/contracts/core/sources/access.move), [`policy.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.25/contracts/core/sources/policy.move) and [`manifest.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.25/contracts/core/sources/manifest.move). The world SDK's helpers are in [`access.ts`](https://github.com/evefrontier/world-contracts/blob/v1.1.25/sdk/world-sdk/src/packages/access.ts) and [`manifest.ts`](https://github.com/evefrontier/world-contracts/blob/v1.1.25/sdk/world-sdk/src/packages/manifest.ts). The design is in [ADR-0007: Access Control](https://github.com/evefrontier/world-contracts/blob/v1.1.25/docs/adr/0007-access-control.md).
+The code is in the `core` package: [`access.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.29/contracts/core/sources/access.move), [`policy.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.29/contracts/core/sources/policy.move) and [`manifest.move`](https://github.com/evefrontier/world-contracts/blob/v1.1.29/contracts/core/sources/manifest.move). The world SDK's helpers are in [`access.ts`](https://github.com/evefrontier/world-contracts/blob/v1.1.29/sdk/world-sdk/src/packages/access.ts) and [`manifest.ts`](https://github.com/evefrontier/world-contracts/blob/v1.1.29/sdk/world-sdk/src/packages/manifest.ts). The design is in [ADR-0007: Access Control](https://github.com/evefrontier/world-contracts/blob/v1.1.29/docs/adr/0007-access-control.md).
 
 ---
 
@@ -13,17 +13,18 @@ The code is in the `core` package: [`access.move`](https://github.com/evefrontie
 
 Power and inventory handlers each check a **permission**. The handler pushes `access::requirement<P>()` onto the request, and the transaction has to meet it before the request completes, the same way it meets any other requirement (see [Architecture](architecture.md#how-an-action-runs)).
 
-| Permission         | Module                  | Checked by                                                    | Sent by         |
-| ------------------ | ----------------------- | ------------------------------------------------------------- | --------------- |
-| `SwitchGrid`       | `power::power_grid`     | Switching the grid on or off                                  | Any app         |
-| `OperateGenerator` | `power::grid_generator` | Bringing a generator online or offline, and choosing its fuel | Any app         |
-| `OperateFuelBay`   | `power::grid_fuel`      | Bringing a fuel bay online or offline                         | Any app         |
-| `OperateModule`    | `power::grid_load`      | Switching a module on or off, and setting its priority        | Any app         |
-| `Refuel`           | `power::grid_fuel`      | Putting fuel in                                               | The game client |
-| `CargoIn`          | `inventory::inventory`  | `deposit`: an item going into an inventory                    | Any app         |
-| `CargoOut`         | `inventory::inventory`  | `withdraw`: an item coming out of an inventory                | Any app         |
-| `GameCargoIn`      | `inventory::inventory`  | Bridging an item from the game into an inventory              | The game client |
-| `GameCargoOut`     | `inventory::inventory`  | Bridging an item from an inventory to the game                | The game client |
+| Permission         | Module                  | Checked by                                                              | Sent by         |
+| ------------------ | ----------------------- | ----------------------------------------------------------------------- | --------------- |
+| `SwitchGrid`       | `power::power_grid`     | Switching the grid on or off                                            | Any app         |
+| `OperateGenerator` | `power::grid_generator` | Bringing a generator online or offline, and choosing its preferred fuel | Any app         |
+| `OperateFuelBay`   | `power::grid_fuel`      | Bringing a fuel bay online or offline                                   | Any app         |
+| `OperateModule`    | `power::grid_load`      | Switching a module on or off, and setting its priority                  | Any app         |
+| `Refuel`           | `power::grid_fuel`      | Putting fuel in                                                         | The game client |
+| `CargoIn`          | `inventory::inventory`  | `deposit`: an item going into an inventory                              | Any app         |
+| `CargoOut`         | `inventory::inventory`  | `withdraw`: an item coming out of an inventory                          | Any app         |
+| `GameCargoIn`      | `inventory::inventory`  | Bridging an item from the game into an inventory                        | The game client |
+| `GameCargoOut`     | `inventory::inventory`  | Bridging an item from an inventory to the game                          | The game client |
+| `Dock`             | `core::docking`         | Docking a ship at this entity, through its `dock` action                | The game client |
 
 The game client sends its own permissions and pays their gas, so a policy can share them with a manifest or with anyone, but not with a rule you've written in Move.
 
