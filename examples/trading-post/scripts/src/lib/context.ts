@@ -210,8 +210,7 @@ function localContext(): Omit<Context, 'state' | 'saveState'> {
 }
 
 // ---------------------------------------------------------------------------
-// Sui testnet. Not yet verified: the v1 world packages are not yet on a public
-// server.
+// Sui testnet. Not yet verified against a public server.
 // ---------------------------------------------------------------------------
 
 interface TestnetFile {

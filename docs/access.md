@@ -1,7 +1,7 @@
 # Access and Manifests
 
 > [!WARNING]
-> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.29` (set in [`examples/world.env`](../examples/world.env)). They are still in development and not yet publicly deployed, so details may still change. Where this page disagrees with the code at that snapshot, the code is correct.
+> This page describes the Cycle 8 world contracts at the snapshot the examples run against, `v1.1.29` (set in [`examples/world.env`](../examples/world.env)). They are still in development, so details may still change. Where this page disagrees with the code at that snapshot, the code is correct.
 
 Every entity has one owner: whoever holds its `AccessCap`. The owner can always do everything. Each entity also has a **policy**, which says who else may use it, permission by permission. This page is the reference for policies, rules and manifests: the Move calls, the world SDK helpers, the order a policy is checked in, and the events. For the ideas behind them, see the builder documentation's [Access Control and Manifests](https://docs.evefrontier.com/cycle/8/smart-contracts/access-control-and-manifests) page.
 

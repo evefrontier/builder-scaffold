@@ -1,7 +1,7 @@
 # Tutorial: Trade at a Trading Post
 
 > [!WARNING]
-> This tutorial uses Cycle 8's world contracts ([world-contracts](https://github.com/evefrontier/world-contracts)), which are still in development and not yet publicly deployed, so details may still change. The example code is pinned to one world-contracts snapshot and tested against it; where this tutorial and the code disagree, the code is correct.
+> This tutorial uses Cycle 8's world contracts ([world-contracts](https://github.com/evefrontier/world-contracts)), which are still in development, so details may still change. The example code is pinned to one world-contracts snapshot and tested against it; where this tutorial and the code disagree, the code is correct.
 >
 > It runs on a **local Sui network** only.
 
@@ -20,7 +20,7 @@ Every step checks its own result: it prints balances before and after, checks th
 
 You should know the ideas in [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture): entities, components, actions, requests, and requirements.
 
-**The code** is in this folder, `examples/trading-post` on builder-scaffold's `cycle-8` branch. Its [README](README.md) is the short version of this tutorial. All the code is already written. You don't type anything into files: in each step you run the commands shown, and the code blocks show what those commands do. Each code block starts with a comment naming the file it comes from, and blocks marked _simplified_ leave parts out. To try a trade of your own, edit the trades in [`scripts/src/examples/rules.ts`](scripts/src/examples/rules.ts) and run the step again.
+**The code** is in this folder, `examples/trading-post` in builder-scaffold. Its [README](README.md) is the short version of this tutorial. All the code is already written. You don't type anything into files: in each step you run the commands shown, and the code blocks show what those commands do. Each code block starts with a comment naming the file it comes from, and blocks marked _simplified_ leave parts out. To try a trade of your own, edit the trades in [`scripts/src/examples/rules.ts`](scripts/src/examples/rules.ts) and run the step again.
 
 ---
 
@@ -64,7 +64,7 @@ You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs
 The commands are the same on macOS, Linux and Windows. On Windows, use either [WSL 2](https://learn.microsoft.com/windows/wsl/install) with the repository in your WSL home folder (not under `/mnt/c`), or a native checkout on an NTFS drive. FAT32 and exFAT drives don't work. In PowerShell, if `pnpm` fails with "running scripts is disabled on this system", allow it with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (no administrator rights needed).
 
 ```bash
-git clone -b cycle-8 https://github.com/evefrontier/builder-scaffold.git
+git clone https://github.com/evefrontier/builder-scaffold.git
 cd builder-scaffold/examples/trading-post
 pnpm localnet:start
 pnpm install
@@ -806,7 +806,7 @@ More ideas are on [Modularity Use Cases](https://docs.evefrontier.com/cycle/8/sm
 
 ### On a public server
 
-Cycle 8's contracts are not yet publicly deployed. The scripts already take `--network testnet` and read a config file with your own object IDs ([`scripts/testnet.example.json`](scripts/testnet.example.json)), but that path is not yet verified. On a real server:
+You can use Cycle 8's contracts on a server where Cycle 8 is live. Until one is, this example runs on localnet only. The scripts already take `--network testnet` and read a config file with your own object IDs ([`scripts/testnet.example.json`](scripts/testnet.example.json)), but that path is not yet verified. On a real server:
 
 - skip `game:setup`: the game creates, powers, and loads your assemblies, and records docking when you dock
 - use the variant keys of real items (your server's tenant, the type ID, and the variant ID) instead of the made-up ore and parts

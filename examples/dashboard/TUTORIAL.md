@@ -1,7 +1,7 @@
 # Tutorial: Build a Dashboard with Alerts
 
 > [!WARNING]
-> This tutorial uses Cycle 8's world contracts, which are still in development and not yet publicly deployed, so details may still change. The example code is pinned to the world-contracts snapshot set in [`examples/world.env`](../world.env), and tested against it; where this tutorial and the code disagree, the code is correct.
+> This tutorial uses Cycle 8's world contracts, which are still in development, so details may still change. The example code is pinned to the world-contracts snapshot set in [`examples/world.env`](../world.env), and tested against it; where this tutorial and the code disagree, the code is correct.
 >
 > It runs on a **local Sui network** only.
 
@@ -16,7 +16,7 @@ You'll:
 3. Turn both into alerts.
 4. Show them on a page, and from a script.
 
-**The code** is in this folder, `examples/dashboard` on builder-scaffold's `cycle-8` branch. Its [README](README.md) is the short version of this tutorial. All the code is already written: you run the commands, and the code blocks show what they do. Each block starts with a comment naming its file.
+**The code** is in this folder, `examples/dashboard` in builder-scaffold. Its [README](README.md) is the short version of this tutorial. All the code is already written: you run the commands, and the code blocks show what they do. Each block starts with a comment naming its file.
 
 ---
 

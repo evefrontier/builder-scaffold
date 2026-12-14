@@ -2,7 +2,7 @@
 
 Templates, examples and reference docs for building on EVE Frontier.
 
-> **This branch is the scaffold for Cycle 8.** Cycle 8's world contracts are still in development and not yet publicly deployed. This branch is in progress, and merges into `main` when they are deployed. For the current game, use the [`main` branch](https://github.com/evefrontier/builder-scaffold/tree/main).
+> **This is the scaffold for Cycle 8.** Cycle 8's world contracts are deployed, and you can use them on a server where Cycle 8 is live. They are still in development, so details may still change. For the Cycle 7 examples, use the [`cycle-7` tag](https://github.com/evefrontier/builder-scaffold/tree/cycle-7).
 
 In Cycle 8, builders can program **storage** (inventories) and **power** (power grids, generators and fuel). Gates, turrets and network nodes are not part of the Cycle 8 contracts. Extensions are replaced by **actions and requirements**: the [trading post](./examples/trading-post/README.md) shows how.
 
@@ -11,7 +11,7 @@ In Cycle 8, builders can program **storage** (inventories) and **power** (power 
 You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI.
 
 ```bash
-git clone -b cycle-8 https://github.com/evefrontier/builder-scaffold.git
+git clone https://github.com/evefrontier/builder-scaffold.git
 cd builder-scaffold/examples/trading-post
 pnpm localnet:start   # a local network with the world deployed; first run downloads about 2 GB
 pnpm install
@@ -27,7 +27,7 @@ Then follow the [trading post tutorial](./examples/trading-post/TUTORIAL.md).
 | [examples/](./examples/README.md)         | Runnable examples, each with a tutorial: a trading post, power automation, and a dashboard with alerts. They share one local network. |
 | [docs/](./docs/README.md)                 | The Cycle 8 reference: architecture, writing your own rules, items, fuel and units, and events.                                       |
 | [AGENTS.md](./AGENTS.md)                  | Guidance for AI coding agents working in this repository.                                                                             |
-| [dapps/](./dapps/readme.md)               | A dApp template, on the Cycle 8 dapp-kit alpha.                                                                                         |
+| [dapps/](./dapps/readme.md)               | A dApp template, on the Cycle 8 dapp-kit alpha.                                                                                       |
 | [docker/](./docker/readme.md)             | A dev container with the Sui CLI, Node.js and pnpm.                                                                                   |
 | [zklogin/](./zklogin/readme.md)           | zkLogin CLI for OAuth-based signing (optional).                                                                                       |
 | [rust-scripts/](./rust-scripts/readme.md) | Rust examples using the Sui Rust SDK (planned).                                                                                       |
