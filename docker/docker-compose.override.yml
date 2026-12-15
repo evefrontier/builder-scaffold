@@ -12,7 +12,7 @@ services:
     volumes:
       - sui-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sui -d sui_indexer"]
+      test: ['CMD-SHELL', 'pg_isready -U sui -d sui_indexer']
       interval: 2s
       timeout: 3s
       retries: 30
@@ -26,7 +26,7 @@ services:
       SUI_INDEXER_DB_URL: postgres://sui:sui@postgres:5432/sui_indexer
     ports:
       # add GraphQL exposure without changing your base compose
-      - "9125:9125"
+      - '9125:9125'
 
 volumes:
   sui-pgdata:

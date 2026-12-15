@@ -1,0 +1,38 @@
+name: zizmor
+
+# Audits the workflows and actions under .github/ for security issues
+# (unpinned actions, cache poisoning, credential leaks, template injection).
+# Same triggers as ci.yml. No path filter, so it can be a required status
+# check.
+on:
+  push:
+    branches:
+      - 'main'
+      - 'cycle-8'
+  pull_request:
+
+permissions: {}
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    permissions:
+      # Only needed for private repos; kept so this file matches the other
+      # evefrontier repos.
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          # Pinned so a new zizmor release can't fail PRs that don't touch
+          # workflows; upgrade it on purpose.
+          version: 1.32.0
+          # SARIF upload (code scanning) never fails the job; annotations show
+          # findings on the PR and the job fails on any finding.
+          advanced-security: false
+          annotations: true
