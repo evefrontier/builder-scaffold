@@ -192,14 +192,14 @@ importers:
         specifier: 0.2.1
         version: 0.2.1(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)
       '@mysten/dapp-kit-core':
-        specifier: ^2.0.4
-        version: 2.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(typescript@7.0.2)
+        specifier: ^2.0.5
+        version: 2.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(typescript@7.0.2)
       '@mysten/dapp-kit-react':
-        specifier: ^3.0.4
-        version: 3.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)
+        specifier: ^3.0.5
+        version: 3.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)
       '@mysten/sui':
-        specifier: ^3.1.1
-        version: 3.1.1(typescript@7.0.2)
+        specifier: ^3.1.2
+        version: 3.1.2(typescript@7.0.2)
       '@radix-ui/colors':
         specifier: ^3.0.0
         version: 3.0.0
@@ -210,8 +210,8 @@ importers:
         specifier: ^3.3.0
         version: 3.3.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
-        specifier: ^5.108.5
-        version: 5.108.5(@types/react@19.3.3)(react@19.3.1)
+        specifier: ^5.108.7
+        version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -565,24 +565,24 @@ packages:
   '@mysten/bcs@2.1.4':
     resolution: {integrity: sha512-ksfm0HGy82iDcuLaf4kAduaeTNqALH8D8WCdxxwU/L2Gpk4SnqoC7D8R4qMoMpCSkh56CFVG3Tme343Iz2P8PA==}
 
-  '@mysten/dapp-kit-core@2.0.4':
-    resolution: {integrity: sha512-cdv8fT4//FlRujC81zYUbioGQzdK7RGkYE2arHVPOZaZHOrH8JtgA5A/AtIsubMMuM0H7NULPAni/XeTypu43Q==}
+  '@mysten/dapp-kit-core@2.0.5':
+    resolution: {integrity: sha512-88AbB+aI8D1B2sxs72avLdz3+/T9XHNXZ+/PHA4x286NCwXmlxr9lW6w2VHz56/9OL79vtfm26jhsCx0gH4p7A==}
     peerDependencies:
-      '@mysten/sui': ^3.1.1
+      '@mysten/sui': ^3.1.2
 
-  '@mysten/dapp-kit-react@3.0.4':
-    resolution: {integrity: sha512-BOiuO+fvjH2i4b0K3Jg/OvLPLFxP2PDCZQbimXw9QXHWhWom8KB3tIoUhjYkM0EfQK0b6FG2MawHm61gC9RT0w==}
+  '@mysten/dapp-kit-react@3.0.5':
+    resolution: {integrity: sha512-f28aF9Tqgb+4P43QY68iwVmGlCHK3VwEFPuwoqw4xF7Ak6Ypa/IKWGemxELgenRVTxPpJFozllped5WzfSqexA==}
     peerDependencies:
       '@types/react': '>=17.0.0'
       react: '>=17.0.0'
 
-  '@mysten/slush-wallet@2.0.4':
-    resolution: {integrity: sha512-7IxVW3juJQk9v/mUG3Z9xuC5jkmHTECV5t2FfisMr5abeCtLAiGNi+fTgJfjo0dKlxq6RbfPK7+C7iRuGyXWNw==}
+  '@mysten/slush-wallet@2.0.5':
+    resolution: {integrity: sha512-LdALQ0d38VtxNySUlYjqfP2efXVJwtgKxQChPE1clppx8UK/itLtk3297pnGeyFotNzTVG5oCHFYIYDYPrOnng==}
     peerDependencies:
-      '@mysten/sui': ^3.1.1
+      '@mysten/sui': ^3.1.2
 
-  '@mysten/sui@3.1.1':
-    resolution: {integrity: sha512-QJpnm4jvYm09uQJD1WqngHqq8KG/Gh8olgDTk34qDdUbbH5xnu2zXVXoB3rhdpa1Z0aW1gOst/Ck/UtJpMGD3A==}
+  '@mysten/sui@3.1.2':
+    resolution: {integrity: sha512-yRSQqc8tB5hlGqKN/HfMu7LUw0xMONlNN+dS0hDmFB/IRkcOZoFBVSW+utiCIr7p5Nncl6XTWw0ocJDR9dYteQ==}
     engines: {node: '>=22'}
 
   '@mysten/utils@0.4.2':
@@ -590,6 +590,11 @@ packages:
 
   '@mysten/wallet-standard@0.22.4':
     resolution: {integrity: sha512-NWRMIkcISbhQfi+LKxLpqy2d99De9uoKBWuJ/BunN69Rl3OqQsGBSb/k7ZJP8SWlNclD6YFIjN1l3M6jVYscQA==}
+    peerDependencies:
+      '@mysten/sui': ^3.0.0
+
+  '@mysten/wallet-standard@0.22.5':
+    resolution: {integrity: sha512-ItZYcOskZBnZPU6APhyZIF0rrhLt3+Kdj1mhunpeSq2l8dtxnR5EUxTuVdrvcj7ycIlPJX5HhKXVixAUzZmruA==}
     peerDependencies:
       '@mysten/sui': ^3.0.0
 
@@ -1599,11 +1604,11 @@ packages:
   '@swc/types@0.1.28':
     resolution: {integrity: sha512-V6Mnml8v09QALx6K0elJ7o9K/MkVDtW3t6L+7Ou/JcWtb3xwId2AH4FeOceySd2JaO87IMw4+6vSZxLm34LPbw==}
 
-  '@tanstack/query-core@5.108.5':
-    resolution: {integrity: sha512-jdRxvdXnM+BnmwRtKUjeSeML/Tqi/Nwe4tzMe9OtnQAZNGDe3fi2W2OeC3Tj1v77o5BtOEJQgjMKXVz+OOxKFQ==}
+  '@tanstack/query-core@5.108.7':
+    resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
 
-  '@tanstack/react-query@5.108.5':
-    resolution: {integrity: sha512-LdEDnALG7eaWKJ0qkkdU9RsT7DCsy4p4yepOsGbXETfiwI/mXQej3kwuFBQNDN5iJSC8gpmJB+JBI7nhCPooeg==}
+  '@tanstack/react-query@5.108.7':
+    resolution: {integrity: sha512-vM3UWn7Q+0GYWrYl3ijwJMr6M77tbZfxNZjnsgT2yYAbr3D5jL7JqfLS/yWCICeAc3TWLCIvshTxH0i3+vqL5A==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -2176,12 +2181,12 @@ snapshots:
   '@evefrontier/dapp-kit@0.2.1(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)':
     dependencies:
       '@evefrontier/wallet-core': 0.3.0(typescript@7.0.2)
-      '@evefrontier/world-sdk': 1.1.27(@mysten/sui@3.1.1(typescript@7.0.2))
-      '@mysten/dapp-kit-core': 2.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(typescript@7.0.2)
-      '@mysten/dapp-kit-react': 3.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)
-      '@mysten/sui': 3.1.1(typescript@7.0.2)
-      '@mysten/wallet-standard': 0.22.4(@mysten/sui@3.1.1(typescript@7.0.2))
-      '@tanstack/react-query': 5.108.5(@types/react@19.3.3)(react@19.3.1)
+      '@evefrontier/world-sdk': 1.1.27(@mysten/sui@3.1.2(typescript@7.0.2))
+      '@mysten/dapp-kit-core': 2.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(typescript@7.0.2)
+      '@mysten/dapp-kit-react': 3.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)
+      '@mysten/sui': 3.1.2(typescript@7.0.2)
+      '@mysten/wallet-standard': 0.22.4(@mysten/sui@3.1.2(typescript@7.0.2))
+      '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@wallet-standard/ui': 1.0.3
       graphql-sse: 2.6.4(graphql@17.1.0)
       react: 19.3.1
@@ -2197,18 +2202,18 @@ snapshots:
 
   '@evefrontier/wallet-core@0.3.0(typescript@7.0.2)':
     dependencies:
-      '@mysten/sui': 3.1.1(typescript@7.0.2)
-      '@mysten/wallet-standard': 0.22.4(@mysten/sui@3.1.1(typescript@7.0.2))
-      '@mysten/webcrypto-signer': 0.3.1(@mysten/sui@3.1.1(typescript@7.0.2))
+      '@mysten/sui': 3.1.2(typescript@7.0.2)
+      '@mysten/wallet-standard': 0.22.4(@mysten/sui@3.1.2(typescript@7.0.2))
+      '@mysten/webcrypto-signer': 0.3.1(@mysten/sui@3.1.2(typescript@7.0.2))
       '@scure/bip39': 2.4.0
     transitivePeerDependencies:
       - '@gql.tada/svelte-support'
       - '@gql.tada/vue-support'
       - typescript
 
-  '@evefrontier/world-sdk@1.1.27(@mysten/sui@3.1.1(typescript@7.0.2))':
+  '@evefrontier/world-sdk@1.1.27(@mysten/sui@3.1.2(typescript@7.0.2))':
     dependencies:
-      '@mysten/sui': 3.1.1(typescript@7.0.2)
+      '@mysten/sui': 3.1.2(typescript@7.0.2)
       '@noble/hashes': 2.4.0
 
   '@floating-ui/core@1.8.0':
@@ -2270,15 +2275,15 @@ snapshots:
       '@mysten/utils': 0.4.2
       '@scure/base': 2.4.0
 
-  '@mysten/dapp-kit-core@2.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(typescript@7.0.2)':
+  '@mysten/dapp-kit-core@2.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(typescript@7.0.2)':
     dependencies:
       '@floating-ui/dom': 1.8.0
       '@lit-labs/scoped-registry-mixin': 1.0.4
       '@lit/task': 1.0.3
-      '@mysten/slush-wallet': 2.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(typescript@7.0.2)
-      '@mysten/sui': 3.1.1(typescript@7.0.2)
+      '@mysten/slush-wallet': 2.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(typescript@7.0.2)
+      '@mysten/sui': 3.1.2(typescript@7.0.2)
       '@mysten/utils': 0.4.2
-      '@mysten/wallet-standard': 0.22.4(@mysten/sui@3.1.1(typescript@7.0.2))
+      '@mysten/wallet-standard': 0.22.5(@mysten/sui@3.1.2(typescript@7.0.2))
       '@nanostores/lit': 0.2.3(lit@3.3.3)(nanostores@1.5.5)
       '@wallet-standard/ui': 1.0.3
       '@wallet-standard/ui-registry': 1.1.1
@@ -2288,10 +2293,10 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@mysten/dapp-kit-react@3.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)':
+  '@mysten/dapp-kit-react@3.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)':
     dependencies:
       '@lit/react': 1.0.8(@types/react@19.3.3)
-      '@mysten/dapp-kit-core': 2.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(typescript@7.0.2)
+      '@mysten/dapp-kit-core': 2.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(typescript@7.0.2)
       '@nanostores/react': 1.1.0(nanostores@1.5.5)(react@19.3.1)
       '@types/react': 19.3.3
       nanostores: 1.5.5
@@ -2300,17 +2305,17 @@ snapshots:
       - '@mysten/sui'
       - typescript
 
-  '@mysten/slush-wallet@2.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(typescript@7.0.2)':
+  '@mysten/slush-wallet@2.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(typescript@7.0.2)':
     dependencies:
-      '@mysten/sui': 3.1.1(typescript@7.0.2)
+      '@mysten/sui': 3.1.2(typescript@7.0.2)
       '@mysten/utils': 0.4.2
-      '@mysten/wallet-standard': 0.22.4(@mysten/sui@3.1.1(typescript@7.0.2))
+      '@mysten/wallet-standard': 0.22.5(@mysten/sui@3.1.2(typescript@7.0.2))
       '@mysten/window-wallet-core': 0.4.1(typescript@7.0.2)
       valibot: 1.5.0(typescript@7.0.2)
     transitivePeerDependencies:
       - typescript
 
-  '@mysten/sui@3.1.1(typescript@7.0.2)':
+  '@mysten/sui@3.1.2(typescript@7.0.2)':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@17.1.0)
       '@mysten/bcs': 2.1.4
@@ -2335,14 +2340,19 @@ snapshots:
 
   '@mysten/utils@0.4.2': {}
 
-  '@mysten/wallet-standard@0.22.4(@mysten/sui@3.1.1(typescript@7.0.2))':
+  '@mysten/wallet-standard@0.22.4(@mysten/sui@3.1.2(typescript@7.0.2))':
     dependencies:
-      '@mysten/sui': 3.1.1(typescript@7.0.2)
+      '@mysten/sui': 3.1.2(typescript@7.0.2)
       '@wallet-standard/core': 1.1.2
 
-  '@mysten/webcrypto-signer@0.3.1(@mysten/sui@3.1.1(typescript@7.0.2))':
+  '@mysten/wallet-standard@0.22.5(@mysten/sui@3.1.2(typescript@7.0.2))':
     dependencies:
-      '@mysten/sui': 3.1.1(typescript@7.0.2)
+      '@mysten/sui': 3.1.2(typescript@7.0.2)
+      '@wallet-standard/core': 1.1.2
+
+  '@mysten/webcrypto-signer@0.3.1(@mysten/sui@3.1.2(typescript@7.0.2))':
+    dependencies:
+      '@mysten/sui': 3.1.2(typescript@7.0.2)
       '@noble/curves': 2.4.0
 
   '@mysten/window-wallet-core@0.4.1(typescript@7.0.2)':
@@ -3310,11 +3320,11 @@ snapshots:
     dependencies:
       '@swc/counter': 0.1.3
 
-  '@tanstack/query-core@5.108.5': {}
+  '@tanstack/query-core@5.108.7': {}
 
-  '@tanstack/react-query@5.108.5(@types/react@19.3.3)(react@19.3.1)':
+  '@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.5
+      '@tanstack/query-core': 5.108.7
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.3
