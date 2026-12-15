@@ -7,3 +7,9 @@ minimumReleaseAge: 2160
 # Except our own packages, which we publish and can use straight away.
 minimumReleaseAgeExclude:
   - '@evefrontier/*'
+
+# The world SDK matches the world-contracts release that Stillness runs, the
+# same as examples/world.env and the examples' world SDK pins. They all move
+# together when Stillness is upgraded.
+overrides:
+  '@evefrontier/world-sdk': 1.1.27

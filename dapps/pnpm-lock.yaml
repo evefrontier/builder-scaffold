@@ -181,13 +181,16 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@evefrontier/world-sdk': 1.1.27
+
 importers:
 
   .:
     dependencies:
       '@evefrontier/dapp-kit':
-        specifier: 0.2.0
-        version: 0.2.0(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)
+        specifier: 0.2.1
+        version: 0.2.1(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)
       '@mysten/dapp-kit-core':
         specifier: ^2.0.4
         version: 2.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(typescript@7.0.2)
@@ -476,8 +479,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@evefrontier/dapp-kit@0.2.0':
-    resolution: {integrity: sha512-nqUGMrjf26Wc2HTg+kzGUZFvNS/q140U0eJbwJwALzUUIcx9wECDdAEphxTXRtw+jJtBemawZcYTWCad0E99JA==}
+  '@evefrontier/dapp-kit@0.2.1':
+    resolution: {integrity: sha512-evA7LctzI7QTZ7SaFAPX1Tsb5an6pzPxak16aSroS6me6B6gzFk3KjI/fRFTlC7wh99ngbK9161Y9hk+Ap612Q==}
     peerDependencies:
       '@wallet-standard/ui': ^1.0.3
 
@@ -496,8 +499,8 @@ packages:
       '@mysten/signers':
         optional: true
 
-  '@evefrontier/world-sdk@1.1.25':
-    resolution: {integrity: sha512-nBqbTkHtcAWXcatiK63c6qXstoxrryzq5Y5Hxc2ptTi74d28Kxf4u+XNlbw743tFWuHoc4x+DK5EWQ0W0jmhxA==}
+  '@evefrontier/world-sdk@1.1.27':
+    resolution: {integrity: sha512-zw+qD19epdNJzvKC1auHwK2ZCuM/wZij3T92OGRL7w5mwcET2NmQIzgvXin+1GzlO2DMBlEIV8zTJS4wsFNpcw==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@mysten/sui': ^3.0.1
@@ -2170,10 +2173,10 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
-  '@evefrontier/dapp-kit@0.2.0(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)':
+  '@evefrontier/dapp-kit@0.2.1(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)':
     dependencies:
       '@evefrontier/wallet-core': 0.3.0(typescript@7.0.2)
-      '@evefrontier/world-sdk': 1.1.25(@mysten/sui@3.1.1(typescript@7.0.2))
+      '@evefrontier/world-sdk': 1.1.27(@mysten/sui@3.1.1(typescript@7.0.2))
       '@mysten/dapp-kit-core': 2.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(typescript@7.0.2)
       '@mysten/dapp-kit-react': 3.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)
       '@mysten/sui': 3.1.1(typescript@7.0.2)
@@ -2203,7 +2206,7 @@ snapshots:
       - '@gql.tada/vue-support'
       - typescript
 
-  '@evefrontier/world-sdk@1.1.25(@mysten/sui@3.1.1(typescript@7.0.2))':
+  '@evefrontier/world-sdk@1.1.27(@mysten/sui@3.1.1(typescript@7.0.2))':
     dependencies:
       '@mysten/sui': 3.1.1(typescript@7.0.2)
       '@noble/hashes': 2.4.0

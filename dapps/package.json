@@ -11,7 +11,7 @@
     "lint:fix": "biome check --write"
   },
   "dependencies": {
-    "@evefrontier/dapp-kit": "0.2.0",
+    "@evefrontier/dapp-kit": "0.2.1",
     "@mysten/dapp-kit-core": "^2.0.4",
     "@mysten/dapp-kit-react": "^3.0.4",
     "@mysten/sui": "^3.1.1",
