@@ -34,7 +34,7 @@ pnpm game:setup
 
 `localnet:start` runs the local network all the examples share. If it is already running for another example, that's fine: this example uses its own depot.
 
-`game:setup` is a stand-in for the game. On a real server the game builds the depot when a player does; here it builds one holding 100 ore and 30 parts, with a generator that powers its storage, and only about an hour of fuel.
+`game:setup` is a stand-in for the game. On a real server the game builds the depot when a player does; here it builds one holding 100 ore and 30 kg of water, with a generator that powers its storage, and only about an hour of fuel.
 
 ---
 
@@ -72,7 +72,7 @@ const res = await source.client.simulateTransaction({
 
 `reader` can be any address, because nothing is signed.
 
-The stock levels come back as base units: a number of items here, because ore and parts are counted by units. See [Items, Fuel and Units](../../docs/items-fuel-and-units.md).
+The stock levels come back as base units. Ore is counted by units, so its base unit is one item. Water is counted by mass, like fuel, so its base unit is 1e-9 kg, and 30 kg comes back as `30_000_000_000`. Each item in [`src/shared/depot.ts`](src/shared/depot.ts) says how it's counted, and `formatQuantity` in [`src/shared/alerts.ts`](src/shared/alerts.ts) shows mass in kg. See [Items, Fuel and Units](../../docs/items-fuel-and-units.md#units).
 
 ---
 
@@ -146,7 +146,7 @@ export function alerts(
     if (item.quantity < item.minimum) {
       result.push({
         level: 'warning',
-        message: `${item.name} is low: ${item.quantity} left, minimum ${item.minimum}`,
+        message: `${item.name} is low: ${formatQuantity(item.counted, item.quantity)} left, minimum ${formatQuantity(item.counted, item.minimum)}`,
       })
     }
   }
@@ -169,8 +169,8 @@ Alerts:
 Grid on: 1 MW used of 10 MW
 Fuel: 39.98 kg, runs out …
 Stock:
-  Ore        100   minimum 50
-  Parts       30   minimum 20
+  Ore          100   minimum 50
+  Water      30 kg   minimum 20 kg
 ```
 
 ---
@@ -185,13 +185,13 @@ pnpm dev
 
 Open http://localhost:5174. The page uses the same reader and alert rules as the scripts, and reads again every 5 seconds. It needs no wallet: there is nothing to sign.
 
-In another terminal, from the same folder, move some stock and watch the page follow. This sends 15 parts out to the game and brings 20 ore in:
+In another terminal, from the same folder, move some stock and watch the page follow. This sends 15 kg of water out to the game and brings 20 ore in:
 
 ```bash
 pnpm game:activity
 ```
 
-The parts drop to 15, below their minimum of 20, so a second alert appears, and `ItemBurned` and `ItemMinted` show in the events. Then add 400 kg of fuel:
+The water drops to 15 kg, below its minimum of 20 kg, so a second alert appears, and `ItemBurned` and `ItemMinted` show in the events. Then add 400 kg of fuel:
 
 ```bash
 pnpm game:refuel

@@ -4,8 +4,10 @@
  */
 import {
   componentIdFromName,
+  MASS_UNIT,
   type VariantKeyInput,
 } from '@evefrontier/world-sdk'
+import type { Counted } from './alerts.js'
 
 export const TENANT = 'local'
 
@@ -25,21 +27,25 @@ export const FUEL_BAY = componentIdFromName('fuel')
 export interface StockItem {
   name: string
   key: VariantKeyInput
-  /** Warn when the depot holds fewer than this many. */
+  /** Units (a number of items) or mass (base units of 1e-9 kg). */
+  counted: Counted
+  /** Warn when the depot holds less than this, in the item's base units. */
   minimum: bigint
 }
 
-/** The items the dashboard tracks, each counted by units. */
+/** The items the dashboard tracks: ore counted by units, water by mass. */
 export const ITEMS: StockItem[] = [
   {
     name: 'Ore',
     key: { tenant: TENANT, typeId: 100011n, variantId: 0n },
+    counted: 'units',
     minimum: 50n,
   },
   {
-    name: 'Parts',
+    name: 'Water',
     key: { tenant: TENANT, typeId: 100012n, variantId: 0n },
-    minimum: 20n,
+    counted: 'mass',
+    minimum: 20n * MASS_UNIT,
   },
 ]
 

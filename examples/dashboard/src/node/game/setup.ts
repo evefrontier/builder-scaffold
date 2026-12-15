@@ -4,10 +4,10 @@
  * functions, because each one needs a game admin or sponsor key.
  *
  * Creates:
- *  - item variants for ore and parts, and a fuel variant
+ *  - item variants for ore and water, and a fuel variant
  *  - a character for PLAYER_A that owns the depot
  *  - a depot: a storage structure with its own generator and fuel bay,
- *    powered on, holding 100 ore and 30 parts
+ *    powered on, holding 100 ore and 30 kg of water
  * The depot gets only about an hour of fuel, so the low-fuel alert fires.
  */
 import {
@@ -74,11 +74,13 @@ try {
 // 1. Variants, the owner's character, and the depot with its power.
 {
   const tx = new Transaction()
+  // Ore takes 0.1 m³ per item. Water is counted by mass: 0.001 m³ per kg.
   for (const item of ITEMS)
     registerVariant(tx, world, {
       key: item.key,
-      kind: 'units',
-      unitVolume: VALUE_SCALE / 10n,
+      kind: item.counted,
+      unitVolume:
+        item.counted === 'units' ? VALUE_SCALE / 10n : VALUE_SCALE / 1_000n,
       values: [],
     })
   registerVariant(tx, world, {
@@ -200,7 +202,7 @@ try {
     }
     for (const [item, quantity] of [
       [ITEMS[0], 100n],
-      [ITEMS[1], 30n],
+      [ITEMS[1], 30n * MASS_UNIT],
     ] as const) {
       const request = interact(tx, world, depot, `bridge_in_${INVENTORY}`)
       verifyOwner(tx, world, depot, request, cap)
@@ -213,6 +215,6 @@ try {
   })
   await executeSponsored(ctx, tx, ctx.owner, sponsor)
   console.log(
-    'fuelled the depot, switched it on, and moved in 100 ore and 30 parts',
+    'fuelled the depot, switched it on, and moved in 100 ore and 30 kg of water',
   )
 }

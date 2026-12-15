@@ -8,6 +8,7 @@ import {
   type Context,
   check,
   execute,
+  type Items,
   report,
   simulateFailure,
 } from './context.js'
@@ -17,17 +18,18 @@ import {
   enableTradeAction,
   eveBalance,
   itemBalances,
+  kg,
   type OwnedAssembly,
   prepareShip,
   type TradeRules,
 } from './world.js'
 
-/** Item and EVE balances on both sides of a trade. */
+/** Item and EVE balances on both sides of a trade. Fuel is in base units (1e-9 kg). */
 export interface Snapshot {
   postOre: bigint
-  postParts: bigint
+  postFuel: bigint
   shipOre: bigint
-  shipParts: bigint
+  shipFuel: bigint
   sellerEve: bigint
   buyerEve: bigint
 }
@@ -37,9 +39,9 @@ export async function snapshot(
   buyer: Signer = ctx.buyer,
   ship: OwnedAssembly = ctx.buyerShip,
 ): Promise<Snapshot> {
-  const types = [ctx.items.ore, ctx.items.parts]
+  const types = [ctx.items.ore, ctx.items.fuel]
   const sender = buyer.toSuiAddress()
-  const [[postOre, postParts], [shipOre, shipParts], sellerEve, buyerEve] =
+  const [[postOre, postFuel], [shipOre, shipFuel], sellerEve, buyerEve] =
     await Promise.all([
       itemBalances(
         ctx.client,
@@ -60,7 +62,7 @@ export async function snapshot(
       eveBalance(ctx.client, ctx.world, ctx.seller.toSuiAddress()),
       eveBalance(ctx.client, ctx.world, sender),
     ])
-  return { postOre, postParts, shipOre, shipParts, sellerEve, buyerEve }
+  return { postOre, postFuel, shipOre, shipFuel, sellerEve, buyerEve }
 }
 
 function eve(amount: bigint): string {
@@ -70,9 +72,9 @@ function eve(amount: bigint): string {
 export function printSnapshot(title: string, s: Snapshot): void {
   report(title, {
     'trading post ore': s.postOre,
-    'trading post parts': s.postParts,
+    'trading post fuel': kg(s.postFuel),
     'buyer ship ore': s.shipOre,
-    'buyer ship parts': s.shipParts,
+    'buyer ship fuel': kg(s.shipFuel),
     'seller EVE': eve(s.sellerEve),
     'buyer EVE': eve(s.buyerEve),
   })
@@ -95,21 +97,23 @@ export async function enableExample(
   )
   const { digest } = await execute(ctx, tx, ctx.seller)
   report(`Enabled "${example.action}" on the trading post`, {
-    rules: describe(rules),
+    rules: describe(rules, ctx.items),
     transaction: digest,
   })
 }
 
-export function describe(rules: TradeRules): string {
-  const parts: string[] = []
-  if (rules.allowlist) parts.push('caller on allowlist')
-  if (rules.payment !== undefined) parts.push(`pay ${eve(rules.payment)}`)
-  if (rules.give)
-    parts.push(`deposit ${rules.give.quantity} x type ${rules.give.key.typeId}`)
-  parts.push(
-    `withdraw ${rules.receive.quantity} x type ${rules.receive.key.typeId}`,
-  )
-  return parts.join(', then ')
+export function describe(rules: TradeRules, items: Items): string {
+  // Fuel is counted by mass, so show its quantity in kg.
+  const amount = ({ key, quantity }: NonNullable<TradeRules['give']>) =>
+    key.typeId === items.fuel.typeId && key.variantId === items.fuel.variantId
+      ? `${kg(quantity)} of type ${key.typeId}`
+      : `${quantity} x type ${key.typeId}`
+  const steps: string[] = []
+  if (rules.allowlist) steps.push('caller on allowlist')
+  if (rules.payment !== undefined) steps.push(`pay ${eve(rules.payment)}`)
+  if (rules.give) steps.push(`deposit ${amount(rules.give)}`)
+  steps.push(`withdraw ${amount(rules.receive)}`)
+  return steps.join(', then ')
 }
 
 /** Buyer: enable the ship's cargo actions once, if they are missing. */
@@ -162,12 +166,12 @@ export async function tradeAndCheck(
     `the trading post received ${gave} ore`,
   )
   check(
-    after.shipParts === before.shipParts + got,
-    `the ship received ${got} parts`,
+    after.shipFuel === before.shipFuel + got,
+    `the ship received ${kg(got)} of fuel`,
   )
   check(
-    after.postParts === before.postParts - got,
-    `the trading post gave ${got} parts`,
+    after.postFuel === before.postFuel - got,
+    `the trading post gave ${kg(got)} of fuel`,
   )
   check(
     after.sellerEve === before.sellerEve + paid,

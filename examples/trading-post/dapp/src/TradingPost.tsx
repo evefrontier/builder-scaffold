@@ -7,6 +7,7 @@ import {
   findDockedShip,
   hasOwnerAction,
   itemBalances,
+  kg,
   type OwnedAssembly,
   ownerActionNames,
   prepareShip,
@@ -29,9 +30,8 @@ function describe(rules: TradeRules): string[] {
   if (rules.allowlist) lines.push('Only characters on the seller’s allowlist')
   if (rules.payment !== undefined) lines.push(`Pay ${eve(rules.payment)}`)
   if (rules.give) lines.push(`Give ${rules.give.quantity} ore`)
-  lines.push(
-    `Receive ${rules.receive.quantity} part${rules.receive.quantity === 1n ? '' : 's'}`,
-  )
+  // Fuel is counted by mass, in base units (1e-9 kg).
+  lines.push(`Receive ${kg(rules.receive.quantity)} of fuel`)
   return lines
 }
 
@@ -76,7 +76,7 @@ export function TradingPost({ signer }: { signer: AppSigner }) {
     queryKey: ['view', signer.address, ship.data?.entity],
     enabled: ship.data !== undefined,
     queryFn: async () => {
-      const types = [items.ore, items.parts]
+      const types = [items.ore, items.fuel]
       const s: OwnedAssembly | null = ship.data ?? null
       const [postStock, actions, eveOwned, shipCargo, ready] =
         await Promise.all([
@@ -180,8 +180,8 @@ export function TradingPost({ signer }: { signer: AppSigner }) {
         <section>
           <h2>Trading post</h2>
           <div className="row">
-            <span>Parts in stock</span>
-            <b>{v?.postStock[1]?.toString() ?? '…'}</b>
+            <span>Fuel in stock</span>
+            <b>{v?.postStock[1] !== undefined ? kg(v.postStock[1]) : '…'}</b>
           </div>
           <div className="row">
             <span>Ore received</span>
@@ -196,8 +196,8 @@ export function TradingPost({ signer }: { signer: AppSigner }) {
             <b>{v?.shipCargo?.[0]?.toString() ?? '…'}</b>
           </div>
           <div className="row">
-            <span>Parts</span>
-            <b>{v?.shipCargo?.[1]?.toString() ?? '…'}</b>
+            <span>Fuel</span>
+            <b>{v?.shipCargo?.[1] !== undefined ? kg(v.shipCargo[1]) : '…'}</b>
           </div>
           <div className="row">
             <span>EVE</span>

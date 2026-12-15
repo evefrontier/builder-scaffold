@@ -1,6 +1,6 @@
 /** Print the dashboard in the terminal: alerts, fuel, stock and recent events. */
 import { POWER_SCALE } from '@evefrontier/world-sdk'
-import { alerts } from '../shared/alerts.js'
+import { alerts, formatQuantity } from '../shared/alerts.js'
 import { FUEL_WARNING_HOURS } from '../shared/depot.js'
 import { type Depot, toReading } from '../shared/read.js'
 
@@ -29,7 +29,7 @@ export function printDepot(depot: Depot): void {
   console.log('Stock:')
   for (const s of depot.stock)
     console.log(
-      `  ${s.name.padEnd(8)} ${String(s.quantity).padStart(5)}   minimum ${s.minimum}`,
+      `  ${s.name.padEnd(8)} ${formatQuantity(s.counted, s.quantity).padStart(7)}   minimum ${formatQuantity(s.counted, s.minimum)}`,
     )
   console.log('Recent events:')
   for (const e of depot.events.slice(0, 8))

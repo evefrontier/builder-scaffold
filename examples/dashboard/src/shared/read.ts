@@ -13,7 +13,7 @@ import {
 import { bcs } from '@mysten/sui/bcs'
 import type { SuiGrpcClient } from '@mysten/sui/grpc'
 import { Transaction } from '@mysten/sui/transactions'
-import type { DepotReading } from './alerts.js'
+import type { DepotReading, StockLevel } from './alerts.js'
 import { INVENTORY, ITEMS } from './depot.js'
 
 export interface DepotSource {
@@ -41,7 +41,7 @@ export interface DepotEvent {
 
 export interface Depot {
   grid: ProjectedSnapshot
-  stock: { name: string; quantity: bigint; minimum: bigint }[]
+  stock: StockLevel[]
   events: DepotEvent[]
 }
 
@@ -73,6 +73,7 @@ export async function readDepot(source: DepotSource): Promise<Depot> {
   const grid = parseProjectedSnapshot(results[0].returnValues[0].bcs)
   const stock = ITEMS.map((item, i) => ({
     name: item.name,
+    counted: item.counted,
     quantity: BigInt(
       bcs.u64().parse(results[balanceCommands[i]].returnValues[0].bcs),
     ),

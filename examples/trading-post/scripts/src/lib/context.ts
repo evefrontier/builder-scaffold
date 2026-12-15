@@ -67,8 +67,8 @@ export const NETWORK: Network = networkFromArgs()
 export interface Items {
   /** What the buyer gives in the barter examples. */
   ore: VariantKeyInput
-  /** What the trading post sells. */
-  parts: VariantKeyInput
+  /** What the trading post sells. Fuel is counted by mass, in base units (1e-9 kg). */
+  fuel: VariantKeyInput
 }
 
 /** IDs the examples create and later steps read. Saved in scripts/.state/. */
@@ -122,10 +122,14 @@ export const LOCAL_ASSEMBLIES = {
 /** The inventory component ID on each assembly. */
 export const LOCAL_INVENTORY = 1n
 
-/** Two item types the game stand-in registers. Neither has variants, so the variant ID is 0. */
+/**
+ * The two item types the game stand-in registers. Ore has no variants, so its
+ * variant ID is 0. Fuel is the one the generators burn; a variant with values
+ * can't use ID 0, so it uses 1.
+ */
 export const LOCAL_ITEMS: Items = {
   ore: { tenant: LOCAL_TENANT, typeId: 100001n, variantId: 0n },
-  parts: { tenant: LOCAL_TENANT, typeId: 100002n, variantId: 0n },
+  fuel: { tenant: LOCAL_TENANT, typeId: 7n, variantId: 1n },
 }
 
 type LocalAccount =
@@ -219,7 +223,7 @@ interface TestnetFile {
   grpcUrl?: string
   post: { entity: string; inventory: string; character: string }
   buyerShip: { entity: string; inventory: string; character: string }
-  items: { ore: RawItem; parts: RawItem }
+  items: { ore: RawItem; fuel: RawItem }
 }
 
 type RawItem = { tenant: string; typeId: string; variantId: string }
@@ -271,7 +275,7 @@ function testnetContext(): Omit<Context, 'state' | 'saveState'> {
     buyerShip: assembly(file.buyerShip),
     items: {
       ore: parseItem(file.items.ore),
-      parts: parseItem(file.items.parts),
+      fuel: parseItem(file.items.fuel),
     },
   }
 }

@@ -18,10 +18,10 @@ A **trading post**: a player's storage structure that other players trade with w
 
 | #   | Example                                | What it adds                                                 | Move code                                             |
 | --- | -------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------- |
-| 1   | Barter: 10 ore for 1 part              | An owner action built from the game's inventory requirements | None                                                  |
+| 1   | Barter: 10 ore for 2 kg of fuel        | An owner action built from the game's inventory requirements | None                                                  |
 | 2   | Barter for allowlisted characters only | Your own requirement type: an allowlist                      | [`allowlist.move`](move/trade/sources/allowlist.move) |
 | 3   | Barter with a 5 EVE fee                | Your own requirement type: a payment                         | [`payment.move`](move/trade/sources/payment.move)     |
-| 4   | Shop: 1 part for 20 EVE                | A payment instead of an item                                 | Same as 3                                             |
+| 4   | Shop: 2 kg of fuel for 20 EVE          | A payment instead of an item                                 | Same as 3                                             |
 
 Then a **dApp** in [`dapp/`](dapp/) shows the trading post's stock, finds your docked ship, and runs any of the four trades from the browser.
 

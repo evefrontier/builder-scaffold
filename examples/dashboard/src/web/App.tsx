@@ -1,6 +1,6 @@
 import { POWER_SCALE } from '@evefrontier/world-sdk'
 import { useEffect, useState } from 'react'
-import { alerts } from '../shared/alerts'
+import { alerts, formatQuantity } from '../shared/alerts'
 import { FUEL_WARNING_HOURS } from '../shared/depot'
 import { type Depot, readDepot, toReading } from '../shared/read'
 import { source } from './config'
@@ -116,8 +116,8 @@ export function App() {
                 className={s.quantity < s.minimum ? 'low' : undefined}
               >
                 <td>{s.name}</td>
-                <td>{String(s.quantity)}</td>
-                <td>{String(s.minimum)}</td>
+                <td>{formatQuantity(s.counted, s.quantity)}</td>
+                <td>{formatQuantity(s.counted, s.minimum)}</td>
               </tr>
             ))}
           </tbody>

@@ -16,6 +16,7 @@ import {
   enableAction,
   eveCoinType,
   interact,
+  MASS_UNIT,
   mvrName,
   ownerRequirement,
   returnAccess,
@@ -559,3 +560,11 @@ export async function eveBalance(
 
 /** 1 EVE in its smallest unit (EVE has 9 decimals). */
 export const EVE = 1_000_000_000n
+
+/** A mass in base units (1e-9 kg) as kilograms, for example "2 kg" or "0.5 kg". */
+export function kg(amount: bigint): string {
+  const whole = amount / MASS_UNIT
+  const fraction = (amount % MASS_UNIT).toString().padStart(9, '0')
+  const trimmed = fraction.replace(/0+$/, '')
+  return `${whole}${trimmed ? `.${trimmed}` : ''} kg`
+}

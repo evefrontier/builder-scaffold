@@ -17,10 +17,10 @@
       "typeId": "<type ID of the item the buyer gives>",
       "variantId": "<its variant ID, or 0>"
     },
-    "parts": {
+    "fuel": {
       "tenant": "<your tenant>",
-      "typeId": "<type ID of the item the trading post sells>",
-      "variantId": "<its variant ID, or 0>"
+      "typeId": "<type ID of the fuel the trading post sells>",
+      "variantId": "<its variant ID>"
     }
   }
 }

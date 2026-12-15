@@ -1,5 +1,5 @@
 /**
- * Example 4, buyer: buy 1 part for 20 EVE.
+ * Example 4, buyer: buy 2 kg of fuel for 20 EVE.
  *
  * Then checks that paying 19 EVE aborts.
  */

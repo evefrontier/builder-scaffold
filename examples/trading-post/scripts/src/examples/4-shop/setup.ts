@@ -1,5 +1,5 @@
 /**
- * Example 4, seller: sell 1 part for 20 EVE.
+ * Example 4, seller: sell 2 kg of fuel for 20 EVE.
  *
  * No item comes in: the action is the Payment requirement followed by a
  * withdrawal.

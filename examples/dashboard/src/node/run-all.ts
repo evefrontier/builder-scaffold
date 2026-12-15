@@ -2,13 +2,14 @@
  * Run every step in order on localnet and check what the dashboard reports:
  *
  *  1. The game builds the depot with about an hour of fuel: a low-fuel alert.
- *  2. Parts go out to the game: a low-stock alert for parts, and the item
+ *  2. Water goes out to the game: a low-stock alert for water, and the item
  *     events show up.
  *  3. The owner adds fuel: the low-fuel alert clears.
  *
  * Run it on a fresh local network (pnpm localnet:stop, then localnet:start).
  */
 import { execSync } from 'node:child_process'
+import { MASS_UNIT } from '@evefrontier/world-sdk'
 import { alerts } from '../shared/alerts.js'
 import { FUEL_WARNING_HOURS } from '../shared/depot.js'
 import { type Depot, readDepot, toReading } from '../shared/read.js'
@@ -41,8 +42,8 @@ let depot = await readDepot(ctx.source)
 printDepot(depot)
 check(depot.grid.on, 'the depot has power')
 check(
-  stockOf(depot, 'Ore') === 100n && stockOf(depot, 'Parts') === 30n,
-  'the stock reads 100 ore and 30 parts',
+  stockOf(depot, 'Ore') === 100n && stockOf(depot, 'Water') === 30n * MASS_UNIT,
+  'the stock reads 100 ore and 30 kg of water',
 )
 check(
   messages(depot).some((m) => m.startsWith('Fuel runs out in')),
@@ -63,12 +64,12 @@ for (let tries = 0; !hasEvents(depot) && tries < 15; tries++) {
 }
 printDepot(depot)
 check(
-  stockOf(depot, 'Parts') === 15n && stockOf(depot, 'Ore') === 120n,
-  'the stock reads 120 ore and 15 parts',
+  stockOf(depot, 'Water') === 15n * MASS_UNIT && stockOf(depot, 'Ore') === 120n,
+  'the stock reads 120 ore and 15 kg of water',
 )
 check(
-  messages(depot).includes('Parts is low: 15 left, minimum 20'),
-  'parts below their minimum raise an alert',
+  messages(depot).includes('Water is low: 15 kg left, minimum 20 kg'),
+  'water below its minimum raises an alert',
 )
 check(hasEvents(depot), 'the events include items in, items out, and fuel')
 

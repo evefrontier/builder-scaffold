@@ -4,8 +4,8 @@
  * because each one needs a game admin or sponsor key.
  *
  * Creates:
- *  - the NeoType variants for ore, parts and fuel
- *  - a trading post owned by PLAYER_A (the seller), stocked with 100 parts
+ *  - the NeoType variants for ore and fuel
+ *  - a trading post owned by PLAYER_A (the seller), stocking 100 kg of fuel
  *  - a ship owned by PLAYER_B (the buyer) carrying 100 ore and 1,000 EVE
  *  - a ship owned by PLAYER_C (the outsider) carrying 100 ore and 1,000 EVE
  * Every assembly is powered and online, and both ships are docked at the
@@ -50,6 +50,7 @@ import {
   LOCAL_ASSEMBLIES,
   LOCAL_CHARACTERS,
   LOCAL_INVENTORY,
+  LOCAL_ITEMS,
   LOCAL_TENANT,
   loadContext,
   localAccount,
@@ -81,14 +82,12 @@ const { world } = ctx
 const GENERATOR = componentIdFromName('generator')
 const FUEL_BAY = componentIdFromName('fuel')
 const GRID = componentIdFromName('power_grid')
-const FUEL_TYPE = 7n
-/** The fuel the generators burn: a mass variant with the four fuel properties. */
-// Variant ID 0 means "no variant" and can hold no values, so fuel uses 1.
-const FUEL: VariantKeyInput = {
-  tenant: LOCAL_TENANT,
-  typeId: FUEL_TYPE,
-  variantId: 1n,
-}
+/**
+ * The fuel the generators burn, and the fuel the trading post sells: a mass
+ * variant with the four fuel properties.
+ */
+const FUEL: VariantKeyInput = LOCAL_ITEMS.fuel
+const FUEL_TYPE = FUEL.typeId
 const BRIDGE_IN = `bridge_in_${LOCAL_INVENTORY}`
 
 const players = [
@@ -148,12 +147,6 @@ if (await exists(ctx, ctx.post.entity)) {
     values: [],
   })
   registerVariant(tx, world, {
-    key: ctx.items.parts,
-    kind: 'units',
-    unitVolume: VALUE_SCALE,
-    values: [],
-  })
-  registerVariant(tx, world, {
     key: FUEL,
     kind: 'mass',
     unitVolume: VALUE_SCALE / 1_000n,
@@ -165,7 +158,7 @@ if (await exists(ctx, ctx.post.entity)) {
     ],
   })
   await execute(ctx, tx, admin)
-  console.log('registered the ore, parts and fuel variants')
+  console.log('registered the ore and fuel variants')
 }
 
 // 2. Create the three assemblies, each with an inventory of 10,000 m³
@@ -306,16 +299,18 @@ function powerOn(
   }
 }
 
-// 6. Bridge items in: parts into the trading post, ore into both ships. In the
-//    game, this is the player moving items from their container to the
-//    airlock: the owner signs, and the game sponsors the gas.
+// 6. Bridge items in: 100 kg of fuel into the trading post's inventory (not its
+//    fuel bay), and 100 ore into both ships. In the game, this is the player
+//    moving items from their container to the airlock: the owner signs, and
+//    the game sponsors the gas. Fuel is counted by mass, so its quantity is in
+//    base units (1e-9 kg); ore is counted by units.
 {
-  const loads: [Signer, OwnedAssembly, VariantKeyInput][] = [
-    [ctx.seller, ctx.post, ctx.items.parts],
-    [ctx.buyer, ctx.buyerShip, ctx.items.ore],
-    [outsider, outsiderShip, ctx.items.ore],
+  const loads: [Signer, OwnedAssembly, VariantKeyInput, bigint][] = [
+    [ctx.seller, ctx.post, ctx.items.fuel, 100n * MASS_UNIT],
+    [ctx.buyer, ctx.buyerShip, ctx.items.ore, 100n],
+    [outsider, outsiderShip, ctx.items.ore, 100n],
   ]
-  for (const [owner, a, key] of loads) {
+  for (const [owner, a, key, quantity] of loads) {
     const tx = new Transaction()
     await withAssemblyCap(
       tx,
@@ -329,7 +324,7 @@ function powerOn(
         verifyOwner(tx, world, entity, request, cap)
         gameItemToChain(tx, world, entity, request, cap, {
           variant: deriveVariantId(world, key),
-          quantity: 100n,
+          quantity,
         })
         completeRequest(tx, world, entity, request)
       },

@@ -11,7 +11,7 @@ export interface AppConfig {
   post: OwnedAssembly
   /** Inventory component ID on players' ships. */
   shipInventory: string
-  items: { ore: RawItem; parts: RawItem }
+  items: { ore: RawItem; fuel: RawItem }
   seller: string
   state: State
   testAccounts: { name: string; key: string }[]
@@ -26,7 +26,7 @@ export const config = {
   ...raw,
   post: { ...raw.post, inventory: BigInt(raw.post.inventory) },
   shipInventory: BigInt(raw.shipInventory),
-  items: { ore: parseItem(raw.items.ore), parts: parseItem(raw.items.parts) },
+  items: { ore: parseItem(raw.items.ore), fuel: parseItem(raw.items.fuel) },
 }
 
 /**

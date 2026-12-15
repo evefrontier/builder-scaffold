@@ -2,6 +2,7 @@
  * The four trade actions the examples enable on the trading post. The setup
  * scripts, the trade scripts, and the dApp all read them from here.
  */
+import { MASS_UNIT } from '@evefrontier/world-sdk'
 import type { Items, State } from '../lib/context.js'
 import { EVE, type TradeRules } from '../lib/world.js'
 
@@ -20,15 +21,18 @@ export interface RuleArgs {
   state: State
 }
 
-const ORE_FOR_PARTS = ({ items }: RuleArgs) => ({
+/** Fuel is counted by mass, so its quantity is in base units: 1e9 per kg. */
+const TWO_KG = 2n * MASS_UNIT
+
+const ORE_FOR_FUEL = ({ items }: RuleArgs) => ({
   give: { key: items.ore, quantity: 10n },
-  receive: { key: items.parts, quantity: 1n },
+  receive: { key: items.fuel, quantity: TWO_KG },
 })
 
 export const BARTER: Example = {
   action: 'example_barter',
-  title: '1. Barter: 10 ore for 1 part',
-  rules: (a) => ({ inventory: a.inventory, ...ORE_FOR_PARTS(a) }),
+  title: '1. Barter: 10 ore for 2 kg of fuel',
+  rules: (a) => ({ inventory: a.inventory, ...ORE_FOR_FUEL(a) }),
 }
 
 export const ALLOWLIST: Example = {
@@ -40,7 +44,7 @@ export const ALLOWLIST: Example = {
     return {
       inventory: a.inventory,
       allowlist: a.state.allowlist,
-      ...ORE_FOR_PARTS(a),
+      ...ORE_FOR_FUEL(a),
     }
   },
 }
@@ -52,18 +56,18 @@ export const FEE: Example = {
     inventory: a.inventory,
     payment: 5n * EVE,
     paymentRecipient: a.seller,
-    ...ORE_FOR_PARTS(a),
+    ...ORE_FOR_FUEL(a),
   }),
 }
 
 export const SHOP: Example = {
   action: 'example_shop',
-  title: '4. Shop: 1 part for 20 EVE',
+  title: '4. Shop: 2 kg of fuel for 20 EVE',
   rules: (a) => ({
     inventory: a.inventory,
     payment: 20n * EVE,
     paymentRecipient: a.seller,
-    receive: { key: a.items.parts, quantity: 1n },
+    receive: { key: a.items.fuel, quantity: TWO_KG },
   }),
 }
 

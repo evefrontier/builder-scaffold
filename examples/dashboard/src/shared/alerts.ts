@@ -9,7 +9,31 @@ export interface DepotReading {
   gridOn: boolean
   /** When the fuel runs out, in Unix milliseconds, or null if it isn't burning. */
   fuelRunsOutAt: bigint | null
-  stock: { name: string; quantity: bigint; minimum: bigint }[]
+  stock: StockLevel[]
+}
+
+/** How an item is counted: by units (items) or by mass (1e-9 kg base units). */
+export type Counted = 'units' | 'mass'
+
+export interface StockLevel {
+  name: string
+  counted: Counted
+  /** In the item's base units. */
+  quantity: bigint
+  minimum: bigint
+}
+
+/** 1 kg in base units, the same as the world SDK's MASS_UNIT. */
+const KG = 1_000_000_000n
+
+/** A quantity in base units, for people: "30" for units, "12.5 kg" for mass. */
+export function formatQuantity(counted: Counted, quantity: bigint): string {
+  if (counted === 'units') return String(quantity)
+  const fraction = (quantity % KG)
+    .toString()
+    .padStart(9, '0')
+    .replace(/0+$/, '')
+  return `${quantity / KG}${fraction ? `.${fraction}` : ''} kg`
 }
 
 export interface Alert {
@@ -49,7 +73,7 @@ export function alerts(
     if (item.quantity < item.minimum) {
       result.push({
         level: 'warning',
-        message: `${item.name} is low: ${item.quantity} left, minimum ${item.minimum}`,
+        message: `${item.name} is low: ${formatQuantity(item.counted, item.quantity)} left, minimum ${formatQuantity(item.counted, item.minimum)}`,
       })
     }
   }

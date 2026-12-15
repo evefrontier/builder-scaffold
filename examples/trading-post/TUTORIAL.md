@@ -9,10 +9,10 @@ In this tutorial you turn a storage structure into a **trading post** that other
 
 | Step                   | Trade                                            | What you learn                                               | Move code        |
 | ---------------------- | ------------------------------------------------ | ------------------------------------------------------------ | ---------------- |
-| [1](#step-1-barter)    | Barter: 10 ore for 1 part                        | Build an owner action from the game's inventory requirements | None             |
+| [1](#step-1-barter)    | Barter: 10 ore for 2 kg of fuel                  | Build an owner action from the game's inventory requirements | None             |
 | [2](#step-2-allowlist) | The same barter, for allowlisted characters only | Write your own requirement type                              | `allowlist.move` |
 | [3](#step-3-fee)       | The same barter, plus a 5 EVE fee                | A requirement that takes a payment                           | `payment.move`   |
-| [4](#step-4-shop)      | A shop: 1 part for 20 EVE                        | Sell for currency instead of items                           | Reuses step 3    |
+| [4](#step-4-shop)      | A shop: 2 kg of fuel for 20 EVE                  | Sell for currency instead of items                           | Reuses step 3    |
 
 Then you run a [dApp](#step-5-the-dapp) that shows the trading post's stock and runs any of the four trades from the browser.
 
@@ -46,9 +46,9 @@ sequenceDiagram
 
     Buyer->>Ship: ship_withdraw (owner): withdraw 10 ore
     Ship-->>Buyer: Item (10 ore)
-    Buyer->>Post: example_barter: deposit the ore, withdraw 1 part
-    Post-->>Buyer: Item (1 part)
-    Buyer->>Ship: ship_deposit (owner): deposit the part
+    Buyer->>Post: example_barter: deposit the ore, withdraw 2 kg of fuel
+    Post-->>Buyer: Item (2 kg of fuel)
+    Buyer->>Ship: ship_deposit (owner): deposit the fuel
 ```
 
 The buyer signs it, so the buyer pays the gas. Each request locks a different entity, so the three can share one transaction. If any step fails, nothing changes.
@@ -101,7 +101,7 @@ pnpm game:setup
 ```
 
 ```
-registered the ore, parts and fuel variants
+registered the ore and fuel variants
 created the trading post and two ships
 installed power and the bridge action
 minted the access caps
@@ -111,20 +111,20 @@ docked both ships at the trading post
 sent 1,000 EVE to each player
 ```
 
-Afterwards the trading post holds 100 parts, each ship holds 100 ore, and each buyer has 1,000 EVE. The script is in [`scripts/src/game/setup.ts`](scripts/src/game/setup.ts) if you want to see what the game does. Builders never call these functions.
+Afterwards the trading post's inventory holds 100 kg of fuel to sell, each ship holds 100 ore, and each buyer has 1,000 EVE. The script is in [`scripts/src/game/setup.ts`](scripts/src/game/setup.ts) if you want to see what the game does. Builders never call these functions.
 
 > [!NOTE]
-> On chain a ship is an assembly like any structure: there is no separate ship type. The stand-in builds each ship as a plain storage unit (an entity with a power grid and one inventory), as world-contracts' own tests do, because that is all a trade needs. It gives every inventory component ID `1`; on a real server the game chooses those IDs. The items are made up for the example: ore is type `100001` and parts are type `100002`, both in tenant `local` with variant ID `0` (a type with no variants), counted by units. On a real server the game registers the variants; on localnet the stand-in registers these two and a fuel.
+> On chain a ship is an assembly like any structure: there is no separate ship type. The stand-in builds each ship as a plain storage unit (an entity with a power grid and one inventory), as world-contracts' own tests do, because that is all a trade needs. It gives every inventory component ID `1`; on a real server the game chooses those IDs. The items are made up for the example, both in tenant `local`. Ore is type `100001` with variant ID `0` (a type with no variants), counted by units. Fuel is type `7` with variant ID `1`, counted by mass: it's the same fuel the stand-in puts in each assembly's fuel bay to power it, but the fuel the trading post sells is a separate stock in its inventory. On a real server the game registers the variants; on localnet the stand-in registers these two.
 
 ---
 
 ## Step 1: Barter
 
-**Goal:** players hand over exactly 10 ore and receive exactly 1 part. No Move code: the action is built from the game's inventory requirements.
+**Goal:** players hand over exactly 10 ore and receive exactly 2 kg of fuel. No Move code: the action is built from the game's inventory requirements.
 
 ### Seller: enable the action
 
-The action is two requirements, in order: a deposit of exactly 10 ore, then a withdrawal of exactly 1 part. Both target the trading post's inventory component.
+The action is two requirements, in order: a deposit of exactly 10 ore, then a withdrawal of exactly 2 kg of fuel. Both target the trading post's inventory component.
 
 The items are variant keys. On localnet they are defined once:
 
@@ -132,23 +132,25 @@ The items are variant keys. On localnet they are defined once:
 // scripts/src/lib/context.ts
 export const LOCAL_ITEMS: Items = {
   ore: { tenant: LOCAL_TENANT, typeId: 100001n, variantId: 0n },
-  parts: { tenant: LOCAL_TENANT, typeId: 100002n, variantId: 0n },
+  fuel: { tenant: LOCAL_TENANT, typeId: 7n, variantId: 1n },
 }
 ```
 
-The trade itself is defined as data: what the player gives and what they receive. This is the part to edit for a trade of your own:
+The trade itself is defined as data: what the player gives and what they receive. This is the part to edit for a trade of your own. Ore is counted by units, so 10 ore is `10n`. Fuel is counted by mass, so its quantity is in base units of 1e-9 kg, and 2 kg is `2n * MASS_UNIT` (see [Items, Fuel and Units](../../docs/items-fuel-and-units.md#units)):
 
 ```ts
 // scripts/src/examples/rules.ts
-const ORE_FOR_PARTS = ({ items }: RuleArgs) => ({
+const TWO_KG = 2n * MASS_UNIT
+
+const ORE_FOR_FUEL = ({ items }: RuleArgs) => ({
   give: { key: items.ore, quantity: 10n },
-  receive: { key: items.parts, quantity: 1n },
+  receive: { key: items.fuel, quantity: TWO_KG },
 })
 
 export const BARTER: Example = {
   action: 'example_barter',
-  title: '1. Barter: 10 ore for 1 part',
-  rules: (a) => ({ inventory: a.inventory, ...ORE_FOR_PARTS(a) }),
+  title: '1. Barter: 10 ore for 2 kg of fuel',
+  rules: (a) => ({ inventory: a.inventory, ...ORE_FOR_FUEL(a) }),
 }
 ```
 
@@ -228,7 +230,7 @@ pnpm 1:setup
 
 ```
 Enabled "example_barter" on the trading post
-  rules        deposit 10 x type 100001, then withdraw 1 x type 100002
+  rules        deposit 10 x type 100001, then withdraw 2 kg of type 7
 ```
 
 ### Buyer: prepare the ship
@@ -276,7 +278,7 @@ deposit(tx, world, shipEntity, shipRequest, shipCap, received)
 completeRequest(tx, world, shipEntity, shipRequest)
 ```
 
-`SHIP_WITHDRAW` and `SHIP_DEPOSIT` are the names `ship_withdraw` and `ship_deposit`. For step 1, `rules.give` is 10 ore and `rules.receive` is 1 part. In step 4 the player gives no items, so `rules.give` is not set and step 1 is skipped.
+`SHIP_WITHDRAW` and `SHIP_DEPOSIT` are the names `ship_withdraw` and `ship_deposit`. For step 1, `rules.give` is 10 ore and `rules.receive` is 2 kg of fuel. In step 4 the player gives no items, so `rules.give` is not set and step 1 is skipped.
 
 The SDK's `deposit` and `withdraw` take an access argument for the cargo permission: the ship's cap on the ship, where the buyer is the owner, and `{ accessBy: 'policy' }` at the trading post, where the policy's rule decides. They also call `grid_load::assert_online`, which satisfies the "online" check each inventory handler queues: an unpowered inventory can't trade.
 
@@ -288,27 +290,27 @@ pnpm 1:trade
 
 ```
 Before
-  trading post ore    0
-  trading post parts  100
-  buyer ship ore      100
-  buyer ship parts    0
+  trading post ore   0
+  trading post fuel  100 kg
+  buyer ship ore     100
+  buyer ship fuel    0 kg
 
 After
-  trading post ore    10
-  trading post parts  99
-  buyer ship ore      90
-  buyer ship parts    1
+  trading post ore   10
+  trading post fuel  98 kg
+  buyer ship ore     90
+  buyer ship fuel    2 kg
 
 Checks
   ok: the ship gave 10 ore
   ok: the trading post received 10 ore
-  ok: the ship received 1 parts
-  ok: the trading post gave 1 parts
+  ok: the ship received 2 kg of fuel
+  ok: the trading post gave 2 kg of fuel
   ...
-  ok: withdrawing 2 parts instead of 1 is refused (aborts: 'EQuantityAboveMax': Quantity above the allowed maximum)
+  ok: withdrawing 3 kg of fuel instead of 2 is refused (aborts: 'EQuantityAboveMax': Quantity above the allowed maximum)
 ```
 
-The last check builds the same trade but asks for 2 parts, and simulates it. The action's withdraw requirement allows exactly 1, so it aborts. The action enforces the price; you don't need to trust the buyer's transaction.
+The last check builds the same trade but asks for 3 kg of fuel, and simulates it. The action's withdraw requirement allows exactly 2 kg, so it aborts. The action enforces the price; you don't need to trust the buyer's transaction.
 
 ---
 
@@ -495,7 +497,7 @@ export const ALLOWLIST: Example = {
     return {
       inventory: a.inventory,
       allowlist: a.state.allowlist,
-      ...ORE_FOR_PARTS(a),
+      ...ORE_FOR_FUEL(a),
     }
   },
 }
@@ -652,7 +654,7 @@ export const FEE: Example = {
     inventory: a.inventory,
     payment: 5n * EVE,
     paymentRecipient: a.seller,
-    ...ORE_FOR_PARTS(a),
+    ...ORE_FOR_FUEL(a),
   }),
 }
 ```
@@ -728,7 +730,7 @@ The buyer also pays gas, in SUI, which is not part of these checks.
 
 ## Step 4: Shop
 
-**Goal:** sell 1 part for 20 EVE. No item comes in, so there is no deposit, and the buyer's ship only needs `ship_deposit`.
+**Goal:** sell 2 kg of fuel for 20 EVE. No item comes in, so there is no deposit, and the buyer's ship only needs `ship_deposit`.
 
 The action is the payment requirement from step 3 followed by the withdrawal. The rules have a payment and something to receive, but nothing to give:
 
@@ -736,12 +738,12 @@ The action is the payment requirement from step 3 followed by the withdrawal. Th
 // scripts/src/examples/rules.ts
 export const SHOP: Example = {
   action: 'example_shop',
-  title: '4. Shop: 1 part for 20 EVE',
+  title: '4. Shop: 2 kg of fuel for 20 EVE',
   rules: (a) => ({
     inventory: a.inventory,
     payment: 20n * EVE,
     paymentRecipient: a.seller,
-    receive: { key: a.items.parts, quantity: 1n },
+    receive: { key: a.items.fuel, quantity: TWO_KG },
   }),
 }
 ```
@@ -759,8 +761,8 @@ pnpm 4:trade
 Checks
   ok: the ship gave 0 ore
   ok: the trading post received 0 ore
-  ok: the ship received 1 parts
-  ok: the trading post gave 1 parts
+  ok: the ship received 2 kg of fuel
+  ok: the trading post gave 2 kg of fuel
   ok: the seller received 20.0 EVE
   ok: the buyer paid 20.0 EVE
   ok: paying 19 EVE instead of 20 is refused (aborts: 'EWrongAmount': The payment is not the required amount)
@@ -809,7 +811,7 @@ More ideas are on [What You Can Build](https://docs.evefrontier.com/cycle/8/smar
 You can use Cycle 8's contracts on a server where Cycle 8 is live. Until one is, this example runs on localnet only. The scripts already take `--network testnet` and read a config file with your own object IDs ([`scripts/testnet.example.json`](scripts/testnet.example.json)), but that path is not yet verified. On a real server:
 
 - skip `game:setup`: the game creates, powers, and loads your assemblies, and records docking when you dock
-- use the variant keys of real items (your server's tenant, the type ID, and the variant ID) instead of the made-up ore and parts
+- use the variant keys of real items (your server's tenant, the type ID, and the variant ID) instead of the made-up ore and fuel
 - a player using your action pays the gas; currently only game actions are sponsored
 
 With `--network testnet`, `pnpm publish:trade` runs your own Sui CLI, which publishes with its active address. It stops unless the CLI's active environment is `testnet`, and prints the environment and address it uses. To switch environment, run `sui client switch --env testnet`.

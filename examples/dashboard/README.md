@@ -36,15 +36,15 @@ pnpm dev
 
 Or one step at a time:
 
-| Command              | Who             | What it does                                                     |
-| -------------------- | --------------- | ---------------------------------------------------------------- |
-| `pnpm game:setup`    | Game (stand-in) | Builds a depot with 100 ore, 30 parts, and about an hour of fuel |
-| `pnpm status`        | Anyone          | Prints the dashboard in the terminal                             |
-| `pnpm alerts`        | Anyone          | Prints the alerts. Exit status 1 if there are any                |
-| `pnpm game:activity` | Game (stand-in) | 15 parts go out to the game and 20 ore come in                   |
-| `pnpm game:refuel`   | Game (stand-in) | Adds 400 kg of fuel                                              |
-| `pnpm dev`           |                 | The web page                                                     |
-| `pnpm test`          |                 | Unit tests for the alerts                                        |
+| Command              | Who             | What it does                                                           |
+| -------------------- | --------------- | ---------------------------------------------------------------------- |
+| `pnpm game:setup`    | Game (stand-in) | Builds a depot with 100 ore, 30 kg of water, and about an hour of fuel |
+| `pnpm status`        | Anyone          | Prints the dashboard in the terminal                                   |
+| `pnpm alerts`        | Anyone          | Prints the alerts. Exit status 1 if there are any                      |
+| `pnpm game:activity` | Game (stand-in) | 15 kg of water go out to the game and 20 ore come in                   |
+| `pnpm game:refuel`   | Game (stand-in) | Adds 400 kg of fuel                                                    |
+| `pnpm dev`           |                 | The web page                                                           |
+| `pnpm test`          |                 | Unit tests for the alerts                                              |
 
 `pnpm all` expects a fresh local network: run `pnpm localnet:stop` and `pnpm localnet:start` first if you have run it before.
 
