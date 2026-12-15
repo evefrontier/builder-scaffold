@@ -8,15 +8,17 @@ In Cycle 8, builders can program **storage** (inventories) and **power** (power 
 
 ## Quickstart
 
-You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI.
+You need [Docker](https://docs.docker.com/get-docker/), the latest [Node.js](https://nodejs.org/) 26 release, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI.
 
 ```bash
 git clone https://github.com/evefrontier/builder-scaffold.git
 cd builder-scaffold/examples/trading-post
-pnpm localnet:start   # a local network with the world deployed; first run downloads about 2 GB
+pnpm localnet:start
 pnpm install
-pnpm all              # every step, each checking its own result
+pnpm all
 ```
+
+`pnpm localnet:start` runs a local network with the world deployed. Its first run downloads about 2 GB. `pnpm all` runs every step, each checking its own result.
 
 Then follow the [trading post tutorial](./examples/trading-post/TUTORIAL.md).
 

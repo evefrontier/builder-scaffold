@@ -17,12 +17,14 @@ All the examples run on one local Sui network, set up in this folder:
 - `vendor/` is created by `localnet:start`. It holds the deployment details and the world's Move sources.
 - One pnpm workspace covers all the examples, so `pnpm install` from any folder installs them all.
 
-You need Docker, Node.js 26 or later and pnpm 12 or later. You don't need the Sui CLI.
+You need Docker, the latest Node.js 26 release and pnpm 12 or later. You don't need the Sui CLI.
 
 ```bash
-pnpm localnet:start   # first run downloads the image: about 2 GB
+pnpm localnet:start
 pnpm install
-pnpm typecheck        # every example
+pnpm typecheck
 ```
+
+The first `localnet:start` downloads the image, about 2 GB. `pnpm typecheck` checks every example.
 
 To run against your own world-contracts changes, see [The local network](trading-post/README.md#the-local-network) in the trading post's README.

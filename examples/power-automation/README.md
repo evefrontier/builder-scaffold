@@ -19,17 +19,19 @@ No Move code is needed: the owner action is built from the power package's own r
 
 ## Requirements
 
-Docker, [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI. The commands work the same on macOS, Linux and Windows.
+Docker, the latest [Node.js](https://nodejs.org/) 26 release, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI. The commands work the same on macOS, Linux and Windows.
 
 ## Run it
 
 From this folder:
 
 ```bash
-pnpm localnet:start   # the local network all the examples share
+pnpm localnet:start
 pnpm install
-pnpm all              # every step below, each checking its result
+pnpm all
 ```
+
+`pnpm localnet:start` starts the local network all the examples share. `pnpm all` runs every step below, each checking its result.
 
 Or one step at a time:
 

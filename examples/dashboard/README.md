@@ -19,18 +19,20 @@ The page and the scripts share the reader and the alerts.
 
 ## Requirements
 
-Docker, [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI. The commands work the same on macOS, Linux and Windows.
+Docker, the latest [Node.js](https://nodejs.org/) 26 release, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI. The commands work the same on macOS, Linux and Windows.
 
 ## Run it
 
 From this folder:
 
 ```bash
-pnpm localnet:start   # the local network all the examples share
+pnpm localnet:start
 pnpm install
-pnpm all              # the steps below, each checking what the dashboard reports
-pnpm dev              # the web page, at http://localhost:5174
+pnpm all
+pnpm dev
 ```
+
+`pnpm localnet:start` starts the local network all the examples share. `pnpm all` runs the steps below, each checking what the dashboard reports. `pnpm dev` serves the web page, at http://localhost:5174.
 
 Or one step at a time:
 

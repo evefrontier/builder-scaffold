@@ -10,7 +10,7 @@ This is the scaffold for Cycle 8. Cycle 8's world contracts are deployed, and ca
 
 In Cycle 8, builders can program **storage** (inventories) and **power** (power grids, generators and fuel). Gates, turrets and network nodes are not part of the Cycle 8 contracts, so don't write code for them. Extensions are replaced by **actions and requirements**: see [`examples/trading-post`](examples/trading-post/README.md) and [Writing Your Own Rules](docs/writing-rules.md).
 
-Work in `examples/` and use the docs in `docs/`. `dapps/` is a dApp template on the Cycle 8 dapp-kit alpha; there is no public world for it to read yet.
+Work in `examples/` and use the docs in `docs/`. `dapps/` is a dApp template on the Cycle 8 dapp-kit (0.2.0); with `VITE_EVE_WORLD_TIER` left empty it reads Stillness.
 
 ## Where things are
 
@@ -28,17 +28,17 @@ Work in `examples/` and use the docs in `docs/`. `dapps/` is a dApp template on 
 
 From the example's folder, for example `examples/trading-post`:
 
-```bash
-pnpm localnet:start   # a local Sui network with the world deployed, in Docker
-pnpm install
-pnpm all              # every step, each checking its own result
-pnpm move:test        # Move unit tests, inside the local network's container
-pnpm typecheck
-pnpm lint             # Biome: lint and format check (pnpm lint:fix to fix)
-pnpm localnet:stop    # removes the network and all its state
-```
+| Command               | What it does                                                   |
+| --------------------- | -------------------------------------------------------------- |
+| `pnpm localnet:start` | Starts a local Sui network with the world deployed, in Docker  |
+| `pnpm install`        | Installs the examples' packages                                |
+| `pnpm all`            | Runs every step, each checking its own result                  |
+| `pnpm move:test`      | Runs the Move unit tests, inside the local network's container |
+| `pnpm typecheck`      | Typechecks the TypeScript                                      |
+| `pnpm lint`           | Biome's lint and format check (`pnpm lint:fix` fixes)          |
+| `pnpm localnet:stop`  | Removes the network and all its state                          |
 
-You need Docker, Node.js 26 or later and pnpm 12 or later. You don't need the Sui CLI: on localnet the Sui commands run inside the container. The commands work the same on macOS, Linux and Windows.
+You need Docker, the latest Node.js 26 release and pnpm 12 or later. You don't need the Sui CLI: on localnet the Sui commands run inside the container. The commands work the same on macOS, Linux and Windows.
 
 The examples run against the world-contracts release in `examples/world.env`, the one Stillness runs. To try a newer release, put its image in `examples/world.local.env` (not committed) and restart the network: see the README's "Trying a newer world-contracts release". Don't change `world.env` for that.
 

@@ -53,13 +53,13 @@ sequenceDiagram
 
 The buyer signs it, so the buyer pays the gas. Each request locks a different entity, so the three can share one transaction. If any step fails, nothing changes.
 
-**Ownership.** The game keeps an assembly's `AccessCap` on its owner's **character**, not in their wallet. The player's wallet holds their character's cap. To act as an assembly's owner, a transaction borrows the assembly's cap from the character and returns it before the transaction ends (`entity::borrow_access` and `entity::return_access`; see [Ownership Model](https://docs.evefrontier.com/cycle/8/smart-contracts/ownership-model)). Every owner step in this tutorial does that.
+**Ownership.** The game keeps an assembly's `AccessCap` on its owner's **character**, not in their wallet. The player's wallet holds their character's cap. To act as an assembly's owner, a transaction borrows the assembly's cap from the character and returns it before the transaction ends (`entity::borrow_access` and `entity::return_access`; see [Smart Character](https://docs.evefrontier.com/cycle/8/smart-assemblies/smart-character#the-character-holds-your-assemblies)). Every owner step in this tutorial does that.
 
 ---
 
 ## Step 0: Set up
 
-You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI: on localnet, the Sui commands run inside the local network's container.
+You need [Docker](https://docs.docker.com/get-docker/), the latest [Node.js](https://nodejs.org/) 26 release, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI: on localnet, the Sui commands run inside the local network's container.
 
 The commands are the same on macOS, Linux and Windows. On Windows, use either [WSL 2](https://learn.microsoft.com/windows/wsl/install) with the repository in your WSL home folder (not under `/mnt/c`), or a native checkout on an NTFS drive. FAT32 and exFAT drives don't work. In PowerShell, if `pnpm` fails with "running scripts is disabled on this system", allow it with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (no administrator rights needed).
 
@@ -802,7 +802,7 @@ Ideas that use the same parts:
 - **Sales dashboard:** read the `Paid` events and the inventory events (`ItemDeposited`, `ItemWithdrawn`).
 - **Restock alert:** a bot that watches the trading post's balance with `inventory::balance_of`.
 
-More ideas are on [Modularity Use Cases](https://docs.evefrontier.com/cycle/8/smart-contracts/modularity-use-cases).
+More ideas are on [What You Can Build](https://docs.evefrontier.com/cycle/8/smart-contracts/modularity-use-cases).
 
 ### On a public server
 
@@ -841,7 +841,7 @@ Once in a while, `pnpm localnet:start` fails because the Sui node inside the con
 ## See also
 
 - [Modular Architecture](https://docs.evefrontier.com/cycle/8/smart-contracts/modular-architecture)
-- [Modularity Use Cases](https://docs.evefrontier.com/cycle/8/smart-contracts/modularity-use-cases)
+- [What You Can Build](https://docs.evefrontier.com/cycle/8/smart-contracts/modularity-use-cases)
 - [Items, Fuel and Units](https://docs.evefrontier.com/cycle/8/smart-contracts/items-fuel-and-units)
 - [ADR-0003: On-Chain Inventory: Airlock Model](https://github.com/evefrontier/world-contracts/blob/v1.1.27/docs/adr/0003-onchain-inventory-design.md)
 - [ADR-0006: NeoTypes on chain](https://github.com/evefrontier/world-contracts/blob/v1.1.27/docs/adr/0006-neotypes-on-chain.md)

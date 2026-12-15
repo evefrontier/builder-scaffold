@@ -28,7 +28,7 @@ Then a **dApp** in [`dapp/`](dapp/) shows the trading post's stock, finds your d
 ## Requirements
 
 - [Docker](https://docs.docker.com/get-docker/)
-- [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later
+- the latest [Node.js](https://nodejs.org/) 26 release, and [pnpm](https://pnpm.io/installation) 12 or later
 
 You don't need the Sui CLI. On localnet, the Sui commands run inside the local network's container.
 
@@ -37,10 +37,12 @@ The commands work the same on macOS, Linux and Windows. On Windows, use either [
 ## Run it
 
 ```bash
-pnpm localnet:start   # first run downloads the image: about 2 GB
+pnpm localnet:start
 pnpm install
-pnpm all              # every step below, in order, stopping at the first failure
+pnpm all
 ```
+
+The first `localnet:start` downloads the image, about 2 GB. `pnpm all` runs every step below, in order, and stops at the first failure.
 
 Or one step at a time:
 

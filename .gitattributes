@@ -1,0 +1,4 @@
+# Check out text files with LF line endings on every platform, so Biome's
+# format check and Move.lock stay clean on Windows (Git for Windows defaults
+# to CRLF). Git detects binary files, such as images, and leaves them alone.
+* text=auto eol=lf

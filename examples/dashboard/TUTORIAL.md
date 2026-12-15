@@ -22,7 +22,7 @@ You'll:
 
 ## Step 0: Set up
 
-You need Docker, [Node.js](https://nodejs.org/) 26 or later, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI.
+You need Docker, the latest [Node.js](https://nodejs.org/) 26 release, and [pnpm](https://pnpm.io/installation) 12 or later. You don't need the Sui CLI.
 
 Run it, from `examples/dashboard`:
 
@@ -185,16 +185,16 @@ pnpm dev
 
 Open http://localhost:5174. The page uses the same reader and alert rules as the scripts, and reads again every 5 seconds. It needs no wallet: there is nothing to sign.
 
-In another terminal, from the same folder, move some stock and watch the page follow:
+In another terminal, from the same folder, move some stock and watch the page follow. This sends 15 parts out to the game and brings 20 ore in:
 
 ```bash
-pnpm game:activity   # 15 parts go out to the game, 20 ore come in
+pnpm game:activity
 ```
 
-The parts drop to 15, below their minimum of 20, so a second alert appears, and `ItemBurned` and `ItemMinted` show in the events. Then refuel:
+The parts drop to 15, below their minimum of 20, so a second alert appears, and `ItemBurned` and `ItemMinted` show in the events. Then add 400 kg of fuel:
 
 ```bash
-pnpm game:refuel     # adds 400 kg of fuel
+pnpm game:refuel
 ```
 
 The fuel alert clears.
