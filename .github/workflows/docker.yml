@@ -1,0 +1,44 @@
+name: Dev container
+
+# Builds the dev container image when docker/ changes. Building it takes a few
+# minutes, so it doesn't run for other changes.
+on:
+  push:
+    branches:
+      - 'main'
+      - 'cycle-8'
+    paths:
+      - 'docker/**'
+      - '.github/workflows/docker.yml'
+  pull_request:
+    paths:
+      - 'docker/**'
+      - '.github/workflows/docker.yml'
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: docker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build --tag builder-scaffold-dev .
+
+      - name: Check the tools
+        run: >-
+          docker run --rm --entrypoint sh builder-scaffold-dev -c
+          'sui --version && node --version && pnpm --version'
+
+      - name: Check the compose files
+        run: docker compose config --quiet
