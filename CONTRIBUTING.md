@@ -26,21 +26,16 @@ Thanks for your interest in contributing. This project is open source and we wel
 
 ## Code and documentation guidelines
 
-**General** — Match the style and patterns of the code you’re changing. Update the relevant readme and flow docs when you add or change behaviour. Run the project’s linter and any tests before submitting.
+**General** — Match the style and patterns of the code you're changing. Update the relevant README, tutorial and reference docs when you add or change behaviour. Run each example's checks before submitting: `pnpm typecheck`, `pnpm lint`, `pnpm all`, and `pnpm move:test` or `pnpm test` where the example has them.
 
-**By Folder:**
+**By folder:**
 
-- **Move contracts** (`move-contracts/`) — Follow [Sui Move conventions](https://docs.sui.io/concepts/sui-move-concepts/conventions) and the [Move code quality checklist](https://move-book.com/guides/code-quality-checklist).
-  - For design context, see [evefrontier/world-contracts](https://github.com/evefrontier/world-contracts) and its [architecture docs](https://github.com/evefrontier/world-contracts/blob/main/docs/architechture.md) where relevant.
-- **TypeScript scripts** (`ts-scripts/`) — Keep scripts consistent with existing style; ensure they work with the Docker and host flows in `docs/builder-flow-docker.md` and `docs/builder-flow-host.md`.
-
-- **Dapps** (`dapps/`) — The reference dApp uses React, TypeScript, Vite, and `@evefrontier/dapp-kit` / `@mysten/dapp-kit-react`. Keep changes consistent with that stack and the patterns in `dapps/readme.md`. Preserve compatibility with the existing scripts and world flow.
-
-- **zkLogin** (`zklogin/`) — The zkLogin CLI is for OAuth-based signing. Keep the CLI flow and usage clear; document any new config (e.g. env vars, OAuth settings) in the zklogin readme and in `.env.example` if applicable.
-
-- **Documentation** — Update the relevant flow guides and area readmes when you add or change features (e.g. new scripts, env vars, extension examples, or dApp/zkLogin behaviour).
-
-- **`.env` and config** — Document new env vars in `.env.example` and in the docs.
+- **Examples** (`examples/`) — Each example has a `README.md` (the short version) and a `TUTORIAL.md` (the full walkthrough), and runs on the shared local network in `examples/`. Tutorials quote the code, so when you change quoted code, update the tutorial to match. Each example's `pnpm all` should check its own results, including what must be refused.
+  - **Move code:** follow [Sui Move conventions](https://docs.sui.io/concepts/sui-move-concepts/conventions) and the [Move code quality checklist](https://move-book.com/guides/code-quality-checklist). For design context, see [evefrontier/world-contracts](https://github.com/evefrontier/world-contracts) and its ADRs.
+- **Reference docs** (`docs/`) — Each page names the world-contracts snapshot it describes. Check names and signatures against that snapshot.
+- **dApps** (`dapps/` and the examples' dApps) — React, TypeScript and Vite, with `@mysten/dapp-kit-react` for the wallet.
+- **zkLogin** (`zklogin/`) — The zkLogin CLI is for OAuth-based signing. Keep the CLI flow and usage clear; document any new config (e.g. env vars, OAuth settings) in the zklogin readme.
+- **Config** — Document new settings next to where they're read, such as `examples/world.env`, and in the relevant README.
 
 ## License and conduct
 
