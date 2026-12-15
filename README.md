@@ -20,6 +20,23 @@ pnpm all              # every step, each checking its own result
 
 Then follow the [trading post tutorial](./examples/trading-post/TUTORIAL.md).
 
+## Trying a newer world-contracts release
+
+The examples run against the world-contracts release that Stillness runs, `v1.1.27`, set in [`examples/world.env`](./examples/world.env). Newer releases add features that a server gets when it is upgraded to them. To try one on your local network, create `examples/world.local.env` (it is not committed) with the release's snapshot image:
+
+```bash
+WORLD_IMAGE=ghcr.io/evefrontier/world-contracts:1.1.29-snapshot
+```
+
+Then restart the network, from any example's folder:
+
+```bash
+pnpm localnet:stop
+pnpm localnet:start
+```
+
+The [releases](https://github.com/evefrontier/world-contracts/releases) say what each version changes, and the [image list](https://github.com/evefrontier/world-contracts/pkgs/container/world-contracts) has every snapshot. The examples are tested against `world.env`'s release, and the world SDK stays at the version they pin, so a newer release may need changes. Delete `world.local.env` and restart to go back.
+
 ## What's in this repo
 
 | Area                                      | Purpose                                                                                                                               |
@@ -27,7 +44,7 @@ Then follow the [trading post tutorial](./examples/trading-post/TUTORIAL.md).
 | [examples/](./examples/README.md)         | Runnable examples, each with a tutorial: a trading post, power automation, and a dashboard with alerts. They share one local network. |
 | [docs/](./docs/README.md)                 | The Cycle 8 reference: architecture, writing your own rules, items, fuel and units, and events.                                       |
 | [AGENTS.md](./AGENTS.md)                  | Guidance for AI coding agents working in this repository.                                                                             |
-| [dapps/](./dapps/readme.md)               | A dApp template, on the Cycle 8 dapp-kit alpha.                                                                                       |
+| [dapps/](./dapps/readme.md)               | A dApp template, on the Cycle 8 dapp-kit.                                                                                             |
 | [docker/](./docker/readme.md)             | A dev container with the Sui CLI, Node.js and pnpm.                                                                                   |
 | [zklogin/](./zklogin/readme.md)           | zkLogin CLI for OAuth-based signing (optional).                                                                                       |
 | [rust-scripts/](./rust-scripts/readme.md) | Rust examples using the Sui Rust SDK (planned).                                                                                       |

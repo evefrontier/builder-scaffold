@@ -40,6 +40,8 @@ pnpm localnet:stop    # removes the network and all its state
 
 You need Docker, Node.js 26 or later and pnpm 12 or later. You don't need the Sui CLI: on localnet the Sui commands run inside the container. The commands work the same on macOS, Linux and Windows.
 
+The examples run against the world-contracts release in `examples/world.env`, the one Stillness runs. To try a newer release, put its image in `examples/world.local.env` (not committed) and restart the network: see the README's "Trying a newer world-contracts release". Don't change `world.env` for that.
+
 To check a change, run `pnpm typecheck`, `pnpm lint`, `pnpm move:test` and `pnpm all`. Biome formats and lints the code with the settings in the root `biome.json`; `pnpm lint:fix` applies its fixes. If an example has a `TUTORIAL.md`, its code blocks quote the code: when you change quoted code, update the tutorial to match.
 
 ## Safety
@@ -51,6 +53,6 @@ To check a change, run `pnpm typecheck`, `pnpm lint`, `pnpm move:test` and `pnpm
 
 ## Conventions
 
-- Reader-facing text says "Cycle 8". Name a world-contracts version (such as `v1.1.29`) only in technical detail.
+- Reader-facing text says "Cycle 8". Name a world-contracts version (such as `v1.1.27`) only in technical detail.
 - Things that are not settled yet say "currently" or "not yet".
 - Keep pull requests small, one change each. See [CONTRIBUTING.md](CONTRIBUTING.md).
