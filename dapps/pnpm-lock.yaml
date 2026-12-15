@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@evefrontier/dapp-kit':
-        specifier: 0.2.0-alpha.2
-        version: 0.2.0-alpha.2(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)
+        specifier: 0.2.0
+        version: 0.2.0(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)
       '@mysten/dapp-kit-core':
         specifier: ^2.0.4
         version: 2.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(typescript@7.0.2)
@@ -476,13 +476,13 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@evefrontier/dapp-kit@0.2.0-alpha.2':
-    resolution: {integrity: sha512-wagEEOA+VGsIYsohylmh2Vix6WyDs9ubt9BkFG/QV5whCdr+UkkJsPEJLUVWnq4hNVHhfMVJkyBdOZ48opLFYA==}
+  '@evefrontier/dapp-kit@0.2.0':
+    resolution: {integrity: sha512-nqUGMrjf26Wc2HTg+kzGUZFvNS/q140U0eJbwJwALzUUIcx9wECDdAEphxTXRtw+jJtBemawZcYTWCad0E99JA==}
     peerDependencies:
       '@wallet-standard/ui': ^1.0.3
 
-  '@evefrontier/wallet-core@0.2.1-alpha.2':
-    resolution: {integrity: sha512-kT2OASEzOE95oHafIRUehFIgZkPYcHjZm8h3mP6UgL6BkGETZnakPSgP5Q+TGvgP4TEVQ64u8JEDUDLPkh1njA==}
+  '@evefrontier/wallet-core@0.3.0':
+    resolution: {integrity: sha512-LQhKN24SDOd6loVyksIR5b+zIUwZm+KHdKPMo2fi3kSJwAwoqPOQPdeLhhSZCTJkWqyFcdkTmYYGzrpJQuHzmw==}
     engines: {node: '>=22'}
     peerDependencies:
       '@ledgerhq/hw-transport-webhid': ^6.0.0
@@ -2170,9 +2170,9 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
-  '@evefrontier/dapp-kit@0.2.0-alpha.2(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)':
+  '@evefrontier/dapp-kit@0.2.0(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)':
     dependencies:
-      '@evefrontier/wallet-core': 0.2.1-alpha.2(typescript@7.0.2)
+      '@evefrontier/wallet-core': 0.3.0(typescript@7.0.2)
       '@evefrontier/world-sdk': 1.1.25(@mysten/sui@3.1.1(typescript@7.0.2))
       '@mysten/dapp-kit-core': 2.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(typescript@7.0.2)
       '@mysten/dapp-kit-react': 3.0.4(@mysten/sui@3.1.1(typescript@7.0.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)
@@ -2192,7 +2192,7 @@ snapshots:
       - graphql
       - typescript
 
-  '@evefrontier/wallet-core@0.2.1-alpha.2(typescript@7.0.2)':
+  '@evefrontier/wallet-core@0.3.0(typescript@7.0.2)':
     dependencies:
       '@mysten/sui': 3.1.1(typescript@7.0.2)
       '@mysten/wallet-standard': 0.22.4(@mysten/sui@3.1.1(typescript@7.0.2))

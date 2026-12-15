@@ -1,7 +1,7 @@
 # Reference DApp Starter Template
 
 > [!NOTE]
-> **Cycle 8 preview.** This template uses `@evefrontier/dapp-kit` 0.2.0-alpha.2, the Cycle 8 version that reads world entities. Cycle 8 is still in development, so the API may still change, and this template has not yet been run against a public world tier. For a Cycle 8 dApp you can run now, against a local network, see the [trading post's dApp](../examples/trading-post/dapp/).
+> **Cycle 8.** This template uses `@evefrontier/dapp-kit` 0.2.0, the Cycle 8 version that reads world entities. With `VITE_EVE_WORLD_TIER` left empty, it reads Stillness. Cycle 8 is still in development, so the API may still change, and this template has not yet been tried against a Stillness entity. For a Cycle 8 dApp you can run now, against a local network, see the [trading post's dApp](../examples/trading-post/dapp/).
 
 This dApp was created using `@mysten/create-dapp` that sets up a basic React
 Client dApp using the following tools:
