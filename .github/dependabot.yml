@@ -55,9 +55,8 @@ updates:
       - dependency-name: '@mysten/*'
         update-types:
           - version-update:semver-major
-      # dapps/ pins a dapp-kit 0.2 alpha. For a 0.x version a minor update can
-      # break things, so 0.3 needs a deliberate move; newer 0.2 alphas and
-      # patches still get PRs.
+      # dapps/ pins dapp-kit 0.2. For a 0.x version a minor update can break
+      # things, so 0.3 needs a deliberate move; 0.2 patches still get PRs.
       - dependency-name: '@evefrontier/dapp-kit'
         update-types:
           - version-update:semver-minor
