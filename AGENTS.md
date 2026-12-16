@@ -40,7 +40,7 @@ From the example's folder, for example `examples/trading-post`:
 
 You need Docker, the latest Node.js 26 release and pnpm 12 or later. You don't need the Sui CLI: on localnet the Sui commands run inside the container. The commands work the same on macOS, Linux and Windows.
 
-The examples run against the world-contracts release in `examples/world.env`, the one Stillness runs. To try a newer release, put its image in `examples/world.local.env` (not committed) and restart the network: see the README's "Trying a newer world-contracts release". Don't change `world.env` for that. When Stillness moves to a new world-contracts release, these move together to that release: `WORLD_IMAGE` in `examples/world.env`, the world-contracts links, the examples' `@evefrontier/world-sdk` pins, and the world SDK override in `dapps/pnpm-workspace.yaml`.
+The examples run against the world-contracts release in `examples/world.env`, the one Stillness runs. To try a newer release, put its image in `examples/world.local.env` (not committed) and restart the network: see the README's "Trying a newer world-contracts release". Don't change `world.env` for that. When Stillness moves to a new world-contracts release, these move together to that release: `WORLD_IMAGE` in `examples/world.env`, the world-contracts links, the examples' `@evefrontier/world-sdk` pins, and the world SDK override in `dapps/pnpm-workspace.yaml`. If that release has no world SDK on npm, use the next one whose SDK code is the same: Stillness runs `v1.1.31`, and the SDK pins are 1.1.32.
 
 To check a change, run `pnpm typecheck`, `pnpm lint`, `pnpm move:test` and `pnpm all`. Biome formats and lints the code with the settings in the root `biome.json`; `pnpm lint:fix` applies its fixes. If an example has a `TUTORIAL.md`, its code blocks quote the code: when you change quoted code, update the tutorial to match.
 
@@ -53,6 +53,6 @@ To check a change, run `pnpm typecheck`, `pnpm lint`, `pnpm move:test` and `pnpm
 
 ## Conventions
 
-- Reader-facing text says "Cycle 8". Name a world-contracts version (such as `v1.1.27`) only in technical detail.
+- Reader-facing text says "Cycle 8". Name a world-contracts version (such as `v1.1.31`) only in technical detail.
 - Things that are not settled yet say "currently" or "not yet".
 - Keep pull requests small, one change each. See [CONTRIBUTING.md](CONTRIBUTING.md).

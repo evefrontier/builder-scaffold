@@ -90,8 +90,27 @@ export interface TradeRules {
 // Access caps
 // ---------------------------------------------------------------------------
 
+/** The core package's latest ID, for call targets. */
 function coreId(world: WorldConfig): string {
   return world.packageOverrides?.core ?? mvrName(world.env, 'core')
+}
+
+/**
+ * The core package's original ID, for Move type names. Types keep the ID of
+ * the package that first published them, so after an upgrade it differs from
+ * the latest one.
+ */
+function coreTypeId(world: WorldConfig): string {
+  return (
+    world.packageOriginalIds?.core ??
+    world.packageOverrides?.core ??
+    mvrName(world.env, 'core')
+  )
+}
+
+/** The permission to dock at an entity (`core::docking::Dock`). */
+export function dockPermission(world: WorldConfig): string {
+  return `${coreTypeId(world)}::docking::Dock`
 }
 
 /**
@@ -111,7 +130,7 @@ export async function findAccessCap(
       ReturnType<typeof client.core.listOwnedObjects<{ json: true }>>
     > = await client.core.listOwnedObjects({
       owner,
-      type: `${coreId(world)}::access_cap::AccessCap`,
+      type: `${coreTypeId(world)}::access_cap::AccessCap`,
       include: { json: true },
       cursor,
     })
@@ -254,6 +273,11 @@ export async function enableTradeAction(
     for (const permission of ['CargoIn', 'CargoOut'] as const) {
       setRule(tx, world, entity, cap, permission, name, [])
     }
+    // Docking at someone else's structure checks its Dock permission, with
+    // the same default. An empty rule on every action lets anyone dock, so
+    // any ship can reach the trade. The world SDK doesn't name Dock yet, so
+    // pass its full Move type.
+    setRule(tx, world, entity, cap, dockPermission(world), null, [])
   })
   return tx
 }
@@ -485,7 +509,7 @@ export async function accessCapEntities(
       ReturnType<typeof client.core.listOwnedObjects<{ json: true }>>
     > = await client.core.listOwnedObjects({
       owner,
-      type: `${coreId(world)}::access_cap::AccessCap`,
+      type: `${coreTypeId(world)}::access_cap::AccessCap`,
       include: { json: true },
       cursor,
     })

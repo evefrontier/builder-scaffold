@@ -10,6 +10,8 @@ minimumReleaseAgeExclude:
 
 # The world SDK matches the world-contracts release that Stillness runs, the
 # same as examples/world.env and the examples' world SDK pins. They all move
-# together when Stillness is upgraded.
+# together when Stillness is upgraded. Stillness runs v1.1.31, which has no
+# world SDK on npm; 1.1.32's SDK is the same code, and the first with the
+# Stillness (live) preset.
 overrides:
-  '@evefrontier/world-sdk': 1.1.27
+  '@evefrontier/world-sdk': 1.1.32

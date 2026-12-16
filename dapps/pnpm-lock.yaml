@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@evefrontier/world-sdk': 1.1.27
+  '@evefrontier/world-sdk': 1.1.32
 
 importers:
 
@@ -343,8 +343,8 @@ packages:
       '@mysten/signers':
         optional: true
 
-  '@evefrontier/world-sdk@1.1.27':
-    resolution: {integrity: sha512-zw+qD19epdNJzvKC1auHwK2ZCuM/wZij3T92OGRL7w5mwcET2NmQIzgvXin+1GzlO2DMBlEIV8zTJS4wsFNpcw==}
+  '@evefrontier/world-sdk@1.1.32':
+    resolution: {integrity: sha512-LW9ti5+x94jKPwewP52Lj5QiNhZ5tKnjDPaMGLfi3mNUFAj6GAWV95U6ZBT6YDTUh1Vg3cH7c6XgBtr816nNYA==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@mysten/sui': ^3.0.1
@@ -1988,7 +1988,7 @@ snapshots:
   '@evefrontier/dapp-kit@0.2.1(@types/react@19.3.3)(@wallet-standard/ui@1.0.3)(graphql@17.1.0)(typescript@7.0.2)':
     dependencies:
       '@evefrontier/wallet-core': 0.3.0(typescript@7.0.2)
-      '@evefrontier/world-sdk': 1.1.27(@mysten/sui@3.1.2(typescript@7.0.2))
+      '@evefrontier/world-sdk': 1.1.32(@mysten/sui@3.1.2(typescript@7.0.2))
       '@mysten/dapp-kit-core': 2.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(typescript@7.0.2)
       '@mysten/dapp-kit-react': 3.0.5(@mysten/sui@3.1.2(typescript@7.0.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)
       '@mysten/sui': 3.1.2(typescript@7.0.2)
@@ -2018,7 +2018,7 @@ snapshots:
       - '@gql.tada/vue-support'
       - typescript
 
-  '@evefrontier/world-sdk@1.1.27(@mysten/sui@3.1.2(typescript@7.0.2))':
+  '@evefrontier/world-sdk@1.1.32(@mysten/sui@3.1.2(typescript@7.0.2))':
     dependencies:
       '@mysten/sui': 3.1.2(typescript@7.0.2)
       '@noble/hashes': 2.4.0
