@@ -808,7 +808,7 @@ More ideas are on [What You Can Build](https://docs.evefrontier.com/cycle/8/smar
 
 ### On a public server
 
-You can use Cycle 8's contracts on a server where Cycle 8 is live. Until one is, this example runs on localnet only. The scripts already take `--network testnet` and read a config file with your own object IDs ([`scripts/testnet.example.json`](scripts/testnet.example.json)), but that path is not yet verified. On a real server:
+Cycle 8's contracts are live on Stillness, but this example has only been tested on localnet. The scripts already take `--network testnet` and read a config file with your own object IDs ([`scripts/testnet.example.json`](scripts/testnet.example.json)), but that path is not yet verified. On a real server:
 
 - skip `game:setup`: the game creates, powers, and loads your assemblies, and records docking when you dock
 - use the variant keys of real items (your server's tenant, the type ID, and the variant ID) instead of the made-up ore and fuel
