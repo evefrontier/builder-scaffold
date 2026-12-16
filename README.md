@@ -24,10 +24,10 @@ Then follow the [trading post tutorial](./examples/trading-post/TUTORIAL.md).
 
 ## Trying a newer world-contracts release
 
-The examples run against the world-contracts release that Stillness runs, `v1.1.27`, set in [`examples/world.env`](./examples/world.env). Newer releases add features that a server gets when it is upgraded to them. To try one on your local network, create `examples/world.local.env` (it is not committed) with the release's snapshot image:
+The examples run against the world-contracts release that Stillness runs, `v1.1.31`, set in [`examples/world.env`](./examples/world.env), with world SDK 1.1.32 (the same SDK code; 1.1.31 isn't on npm). Newer releases add features that a server gets when it is upgraded to them. To try one on your local network, create `examples/world.local.env` (it is not committed) with the release's snapshot image:
 
 ```bash
-WORLD_IMAGE=ghcr.io/evefrontier/world-contracts:1.1.29-snapshot
+WORLD_IMAGE=ghcr.io/evefrontier/world-contracts:1.1.32-snapshot
 ```
 
 Then restart the network, from any example's folder:
