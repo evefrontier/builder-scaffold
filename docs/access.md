@@ -26,7 +26,7 @@ Power and inventory handlers each check a **permission**. The handler pushes `ac
 | `GameCargoOut`     | `inventory::inventory`  | Bridging an item from an inventory to the game                          | The game client |
 | `Dock`             | `core::docking`         | Docking a ship at the entity. Docking at your own needs no permission   | The game client |
 
-Docking at your own structure needs no permission. To dock at someone else's, the structure's `Dock` permission must allow it, so its owner decides who may dock: by default, only characters on its main manifest. The game and the chain both check it. The world SDK's `setRule` doesn't list `Dock` yet, so pass its full Move type, `<core package>::docking::Dock` (the trading post's `dockPermission` builds it).
+Docking at your own structure needs no permission. To dock at someone else's, the structure's `Dock` permission must allow it, so its owner decides who may dock: by default, only characters on its main manifest. The game and the chain both check it. The world SDK's `setRule` doesn't list `Dock` yet, so pass its full Move type, `<core package>::docking::Dock`. Use the core package's original ID, which differs from its latest one after an upgrade, as it does on Stillness (the trading post's `dockPermission` builds it).
 
 The game client sends its own permissions and pays their gas, so a policy can share them with a manifest or with anyone, but not with a rule you've written in Move.
 

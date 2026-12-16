@@ -146,8 +146,11 @@ export async function executeSponsored(
 
 /** The `AccessCap` for `entity` held by `owner` (a wallet or a character). */
 async function findAccessCap(ctx: Context, owner: string, entity: string) {
+  // Types keep the core package's original ID, which differs after an upgrade.
   const core =
-    ctx.world.packageOverrides?.core ?? mvrName(ctx.world.env, 'core')
+    ctx.world.packageOriginalIds?.core ??
+    ctx.world.packageOverrides?.core ??
+    mvrName(ctx.world.env, 'core')
   let cursor: string | null = null
   do {
     const page: Awaited<

@@ -60,7 +60,11 @@ async function findAccessCap(
   owner: string,
   entity: string,
 ): Promise<CapObjectRef> {
-  const core = world.packageOverrides?.core ?? mvrName(world.env, 'core')
+  // Types keep the core package's original ID, which differs after an upgrade.
+  const core =
+    world.packageOriginalIds?.core ??
+    world.packageOverrides?.core ??
+    mvrName(world.env, 'core')
   let cursor: string | null = null
   do {
     const page: Awaited<
