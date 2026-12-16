@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@mysten/sui':
-        specifier: 3.1.1
-        version: 3.1.1(typescript@7.0.2)
+        specifier: 3.1.2
+        version: 3.1.2(typescript@7.0.2)
       axios:
         specifier: ^1.22.0
         version: 1.22.0(debug@4.4.3)
@@ -477,8 +477,8 @@ packages:
   '@mysten/bcs@2.1.4':
     resolution: {integrity: sha512-ksfm0HGy82iDcuLaf4kAduaeTNqALH8D8WCdxxwU/L2Gpk4SnqoC7D8R4qMoMpCSkh56CFVG3Tme343Iz2P8PA==}
 
-  '@mysten/sui@3.1.1':
-    resolution: {integrity: sha512-QJpnm4jvYm09uQJD1WqngHqq8KG/Gh8olgDTk34qDdUbbH5xnu2zXVXoB3rhdpa1Z0aW1gOst/Ck/UtJpMGD3A==}
+  '@mysten/sui@3.1.2':
+    resolution: {integrity: sha512-yRSQqc8tB5hlGqKN/HfMu7LUw0xMONlNN+dS0hDmFB/IRkcOZoFBVSW+utiCIr7p5Nncl6XTWw0ocJDR9dYteQ==}
     engines: {node: '>=22'}
 
   '@mysten/utils@0.4.2':
@@ -958,7 +958,7 @@ snapshots:
       '@mysten/utils': 0.4.2
       '@scure/base': 2.4.0
 
-  '@mysten/sui@3.1.1(typescript@7.0.2)':
+  '@mysten/sui@3.1.2(typescript@7.0.2)':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@17.1.0)
       '@mysten/bcs': 2.1.4
