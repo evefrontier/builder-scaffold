@@ -41,15 +41,14 @@ The [releases](https://github.com/evefrontier/world-contracts/releases) say what
 
 ## What's in this repo
 
-| Area                                      | Purpose                                                                                                                               |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| [examples/](./examples/README.md)         | Runnable examples, each with a tutorial: a trading post, power automation, and a dashboard with alerts. They share one local network. |
-| [docs/](./docs/README.md)                 | The Cycle 8 reference: architecture, writing your own rules, items, fuel and units, and events.                                       |
-| [AGENTS.md](./AGENTS.md)                  | Guidance for AI coding agents working in this repository.                                                                             |
-| [dapps/](./dapps/readme.md)               | A dApp template, on the Cycle 8 dapp-kit.                                                                                             |
-| [docker/](./docker/readme.md)             | A dev container with the Sui CLI, Node.js and pnpm.                                                                                   |
-| [zklogin/](./zklogin/readme.md)           | zkLogin CLI for OAuth-based signing (optional).                                                                                       |
-| [rust-scripts/](./rust-scripts/readme.md) | Rust examples using the Sui Rust SDK (planned).                                                                                       |
+| Area                              | Purpose                                                                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [examples/](./examples/README.md) | Runnable examples, each with a tutorial: a trading post, power automation, and a dashboard with alerts. They share one local network. |
+| [docs/](./docs/README.md)         | The Cycle 8 reference: architecture, writing your own rules, items, fuel and units, and events.                                       |
+| [AGENTS.md](./AGENTS.md)          | Guidance for AI coding agents working in this repository.                                                                             |
+| [dapps/](./dapps/readme.md)       | A dApp template, on the Cycle 8 dapp-kit.                                                                                             |
+| [docker/](./docker/readme.md)     | A dev container with the Sui CLI, Node.js and pnpm.                                                                                   |
+| [zklogin/](./zklogin/readme.md)   | zkLogin CLI for OAuth-based signing (optional).                                                                                       |
 
 The builder documentation at [docs.evefrontier.com](https://docs.evefrontier.com/cycle/8) explains the ideas and links here for the detail.
 
