@@ -94,6 +94,11 @@ function coreId(world: WorldConfig): string {
   return world.packageOverrides?.core ?? mvrName(world.env, 'core')
 }
 
+/** The permission to dock at an entity (`core::docking::Dock`). */
+export function dockPermission(world: WorldConfig): string {
+  return `${coreId(world)}::docking::Dock`
+}
+
 /**
  * Find the `AccessCap` for `entity` held by `owner` (a wallet address or a
  * character's object ID). Returns its current object reference, which a
@@ -254,6 +259,11 @@ export async function enableTradeAction(
     for (const permission of ['CargoIn', 'CargoOut'] as const) {
       setRule(tx, world, entity, cap, permission, name, [])
     }
+    // Docking at someone else's structure checks its Dock permission, with
+    // the same default. An empty rule on every action lets anyone dock, so
+    // any ship can reach the trade. The world SDK doesn't name Dock yet, so
+    // pass its full Move type.
+    setRule(tx, world, entity, cap, dockPermission(world), null, [])
   })
   return tx
 }

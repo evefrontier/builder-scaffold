@@ -33,7 +33,7 @@ Every item is a NeoType **variant**, identified by a key of tenant, type ID and 
 A trade moves items between two airlocks: the buyer's ship's and the trading post's. Three rules shape it:
 
 - **Items can't be held by your contract.** An on-chain `Item` only comes out of an inventory through `withdraw`, and can only go back in through `deposit`, in the same transaction. Your contract can't keep one or throw it away.
-- **The ship must be docked.** `deposit` only accepts an item from the same entity or from one docked with it. Players dock in the game, and the game records the docking on-chain.
+- **The ship must be docked.** `deposit` only accepts an item from the same entity or from one docked with it. Players dock in the game, and the game records the docking on-chain. Docking at someone else's structure needs that structure's `Dock` permission, so the trading post opens it to everyone.
 - **Each owner controls their own airlock.** Taking an item out of the buyer's ship needs the ship's owner. Taking one out of the trading post needs an action the trading post's owner enabled, and a cargo rule that lets anyone move items through it (see [Access and Manifests](../../docs/access.md)).
 
 So a trade is one transaction with three requests:
@@ -211,12 +211,19 @@ await withAssemblyCap(tx, client, world, owner, post, (cap) => {
   for (const permission of ['CargoIn', 'CargoOut'] as const) {
     setRule(tx, world, entity, cap, permission, name, [])
   }
+  // Docking at someone else's structure checks its Dock permission, with
+  // the same default. An empty rule on every action lets anyone dock, so
+  // any ship can reach the trade. The world SDK doesn't name Dock yet, so
+  // pass its full Move type.
+  setRule(tx, world, entity, cap, dockPermission(world), null, [])
 })
 ```
 
 If an action with that name already exists, it is disabled first, so running a setup step again replaces the action.
 
 The two `setRule` calls matter. Every `deposit` and `withdraw` checks a cargo permission, `CargoIn` or `CargoOut`. The owner meets it with their cap, but a buyer isn't the owner, so the trading post's policy decides, and by default it only lets the owner and characters on its main manifest move cargo. An empty rule for `CargoIn` and `CargoOut` on this one action lets anyone through, once they meet the action's own requirements. The rest of the trading post stays closed. To make a shop members-only with no Move code, use a manifest rule (`setListRule`) instead of an empty one.
+
+The last `setRule` opens docking. Docking at your own structure needs no permission, but a buyer docking at your trading post is checked against its `Dock` permission, which also defaults to the owner and the main manifest. The empty rule names no action, so it lets any ship dock. On localnet the game stand-in docks the ships itself, so the example would work without it, but a trading post on a real server needs it.
 
 `borrowAccess`, `enableAction`, `setRule`, and `returnAccess` come from the world SDK. `enableAction` creates the action, satisfies its owner requirement with the cap, and completes the request.
 

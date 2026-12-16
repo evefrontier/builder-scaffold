@@ -24,9 +24,9 @@ Power and inventory handlers each check a **permission**. The handler pushes `ac
 | `CargoOut`         | `inventory::inventory`  | `withdraw`: an item coming out of an inventory                          | Any app         |
 | `GameCargoIn`      | `inventory::inventory`  | Bridging an item from the game into an inventory                        | The game client |
 | `GameCargoOut`     | `inventory::inventory`  | Bridging an item from an inventory to the game                          | The game client |
-| `Dock`             | `core::docking`         | Docking a ship at the entity, through its `dock` action                 | The game client |
+| `Dock`             | `core::docking`         | Docking a ship at the entity. Docking at your own needs no permission   | The game client |
 
-`Dock` lets an entity's policy decide who may dock a ship there. The game doesn't dock through the `dock` action yet: it still records docking itself, so for now a policy's `Dock` setting doesn't change who can dock. Details may still change.
+Docking at your own structure needs no permission. To dock at someone else's, the structure's `Dock` permission must allow it, so its owner decides who may dock: by default, only characters on its main manifest. The game and the chain both check it. The world SDK's `setRule` doesn't list `Dock` yet, so pass its full Move type, `<core package>::docking::Dock` (the trading post's `dockPermission` builds it).
 
 The game client sends its own permissions and pays their gas, so a policy can share them with a manifest or with anyone, but not with a rule you've written in Move.
 
@@ -102,18 +102,20 @@ A policy holds at most 100 rules (`ETooManyRules`). The open switch only lets ot
 
 ### Example: opening a shop
 
-Cargo defaults to the owner and the main manifest. A shop needs anyone to move cargo through its trade action, and nothing else. The trading post does this when it enables an action (`enableTradeAction` in [`world.ts`](../examples/trading-post/scripts/src/lib/world.ts)):
+Cargo defaults to the owner and the main manifest. A shop needs anyone to move cargo through its trade action, and nothing else. Visitors must also be able to dock, and `Dock` has the same default, so a shop open to everyone also needs an empty `Dock` rule. The trading post does both when it enables an action (`enableTradeAction` in [`world.ts`](../examples/trading-post/scripts/src/lib/world.ts)):
 
 ```ts
 import { enableAction, setRule } from '@evefrontier/world-sdk'
+import { dockPermission } from './world.js' // the trading post's own helper
 
 enableAction(tx, world, post, name, requirements, cap)
 for (const permission of ['CargoIn', 'CargoOut'] as const) {
   setRule(tx, world, post, cap, permission, name, [])
 }
+setRule(tx, world, post, cap, dockPermission(world), null, [])
 ```
 
-The rules name the action, so the rest of the trading post stays closed. For a members-only shop with no Move code, use `setListRule` with a manifest in place of the empty rule.
+The cargo rules name the action, so the rest of the trading post stays closed. The `Dock` rule names no action, so it covers docking however the game asks. For a members-only shop with no Move code, use `setListRule` with a manifest in place of the empty rule.
 
 ---
 
