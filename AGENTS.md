@@ -21,7 +21,7 @@ Work in `examples/` and use the docs in `docs/`. `dapps/` is a dApp template on 
   - Every page is also served as Markdown: add `.md` to its URL.
   - https://docs.evefrontier.com/llms.txt lists every page.
   - Its MCP server, at https://docs.evefrontier.com/~gitbook/mcp, searches and reads the docs.
-  - Stick to the pages under `/cycle/8/`. The pages under `/cycle/7/` describe Cycle 7, whose code is at the `cycle-7` tag.
+  - Stick to the pages under `/cycle-8/`, as `llms.txt` lists them. The pages under `/cycle-7-historic/` describe Cycle 7, whose code is at the `cycle-7` tag. Links that start with `/cycle/8/` redirect to the same pages.
   - [Building with an AI Agent](https://docs.evefrontier.com/cycle/8/building-with-an-ai-agent) covers setting up an agent for EVE Frontier.
 
 ## Running an example
@@ -49,7 +49,7 @@ To check a change, run `pnpm typecheck`, `pnpm lint`, `pnpm move:test` and `pnpm
 - **Localnet first.** Build and test on the local network. Its test accounts' private keys are public: never use them on any other network.
 - **Never put a private key or seed phrase in chat,** in a file you commit, or in a command line. If the user pastes one, tell them to treat it as exposed.
 - **Check what you sign.** Before publishing a package or sending a transaction on a public network, say which network, which address signs, and what the transaction does, and wait for the user to confirm. `publish:trade` prints the network first; on testnet it stops unless the Sui CLI's active environment is `testnet`.
-- Until a server has Cycle 8 live, the examples run on localnet only. The trading post's testnet path is not yet verified.
+- Cycle 8 is live on Stillness, but the examples are tested on localnet only. The trading post's testnet path is not yet verified.
 
 ## Conventions
 

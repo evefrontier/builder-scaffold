@@ -137,7 +137,7 @@ Swap the type for `<inventory original ID>::item::ItemDeposited` to see items ar
 
 ## Public servers
 
-You can use Cycle 8's contracts on a server where Cycle 8 is live. Until one is, this example runs on localnet only. The scripts already take `--network testnet` (for example `pnpm publish:trade --network testnet`) and read [`scripts/testnet.example.json`](scripts/testnet.example.json) for a server on Sui testnet, but that path is not yet verified. With `--network testnet`, `publish:trade` uses your own Sui CLI and stops unless its active environment is `testnet`. On a real server, the game does everything `game:setup` does, so you skip that step and fill in your own object IDs.
+Cycle 8's contracts are live on Stillness, but this example has only been tested on localnet. The scripts already take `--network testnet` (for example `pnpm publish:trade --network testnet`) and read [`scripts/testnet.example.json`](scripts/testnet.example.json) for a server on Sui testnet, but that path is not yet verified. With `--network testnet`, `publish:trade` uses your own Sui CLI and stops unless its active environment is `testnet`. On a real server, the game does everything `game:setup` does, so you skip that step and fill in your own object IDs. To build calls for Stillness with the world SDK at the version pinned here, see [Pointing the SDK at Stillness](https://docs.evefrontier.com/cycle/8/tools/interfacing-with-the-eve-frontier-world): `getWorldConfig('live')` doesn't work in that version yet.
 
 ## Wallets
 
