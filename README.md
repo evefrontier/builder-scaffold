@@ -2,7 +2,7 @@
 
 Templates, examples and reference docs for building on EVE Frontier.
 
-> **This is the scaffold for Cycle 8.** Cycle 8's world contracts are deployed, and you can use them on a server where Cycle 8 is live. They are still in development, so details may still change. For the Cycle 7 examples, use the [`cycle-7` tag](https://github.com/evefrontier/builder-scaffold/tree/cycle-7).
+> **This is the scaffold for Cycle 8.** Cycle 8's world contracts are live on Stillness. They are still in development, so details may still change. For the Cycle 7 examples, use the [`cycle-7` tag](https://github.com/evefrontier/builder-scaffold/tree/cycle-7).
 
 In Cycle 8, builders can program **storage** (inventories) and **power** (power grids, generators and fuel). Gates, turrets and network nodes are not part of the Cycle 8 contracts. Extensions are replaced by **actions and requirements**: the [trading post](./examples/trading-post/README.md) shows how.
 
