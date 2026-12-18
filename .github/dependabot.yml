@@ -66,8 +66,11 @@ updates:
         update-types:
           - version-update:semver-major
     # Packages that must move together, majors included, get one PR each.
-    # They come first because Dependabot puts each update in the first group
-    # that matches.
+    # Order does not decide which group a package lands in: when several
+    # groups match, Dependabot picks the one it rates most specific, and it
+    # rates npm-minor-and-patch (with update-types) above a wildcard like
+    # '@mysten/*'. npm-minor-and-patch therefore excludes these packages
+    # itself; keep its exclude-patterns in step with the patterns here.
     groups:
       # The Sui SDK packages are released together and depend on each other.
       mysten:
@@ -85,9 +88,20 @@ updates:
           - 'vite'
           - '@vitejs/*'
       # Minor and patch updates of everything else in one PR per folder; each
-      # major update gets its own PR. A Biome update also needs
-      # `biome migrate --write` for the schema version in biome.json.
+      # major update outside the groups above gets its own PR. A Biome update
+      # also needs `biome migrate --write` for the schema version in
+      # biome.json.
       npm-minor-and-patch:
+        patterns:
+          - '*'
+        exclude-patterns:
+          - '@mysten/*'
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+          - 'vite'
+          - '@vitejs/*'
         update-types:
           - minor
           - patch
