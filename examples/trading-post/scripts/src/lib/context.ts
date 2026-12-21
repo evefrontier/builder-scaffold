@@ -133,12 +133,7 @@ export const LOCAL_ITEMS: Items = {
 }
 
 type LocalAccount =
-  | 'ADMIN'
-  | 'SPONSOR'
-  | 'EXCHANGE'
-  | 'PLAYER_A'
-  | 'PLAYER_B'
-  | 'PLAYER_C'
+  'ADMIN' | 'SPONSOR' | 'EXCHANGE' | 'PLAYER_A' | 'PLAYER_B' | 'PLAYER_C'
 
 /** A localnet genesis account. These keys are public: never use them elsewhere. */
 export function localAccount(name: LocalAccount): Ed25519Keypair {
