@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@evefrontier/world-sdk": "1.1.32",
-    "@mysten/sui": "3.1.2"
+    "@mysten/sui": "3.2.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
